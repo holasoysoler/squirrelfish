@@ -1,0 +1,2462 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Los 10 juegos incrementales/idle más famosos y su game loop explicado: Cookie Clicker, Candy Box!, A Dark Room, Kittens Game, Clicker Heroes, AdVenture Capitalist, Egg Inc., Universal Paperclips, Antimatter Dimensions y Melvor Idle. Demo jugable incluida.">
+<meta name="color-scheme" content="dark light">
+<title>Incrementales: Top 10 · Guía de Game Dev</title>
+<style>/* ============================================================
+   Manual de Campo · Game Dev con PICO-8 y Godot
+   Estilos base (tema oscuro por defecto, tema claro opcional)
+   ============================================================ */
+
+:root {
+  --bg: #090b14;
+  --bg-2: #0d1020;
+  --panel: #131829;
+  --panel-2: #1a2038;
+  --panel-3: #222a48;
+  --border: #2a3356;
+  --border-soft: #1d2440;
+  --fg: #e9edfb;
+  --muted: #9aa5c6;
+  --dim: #6c7699;
+  --pico: #ff77a8;
+  --pico-2: #ff004d;
+  --godot: #4aa8e0;
+  --zine: #ffd94a;
+  --green: #38d980;
+  --yellow: #ffec27;
+  --red: #ff5c5c;
+  --blue: #29adff;
+  --accent: #ff77a8;
+  --code-bg: #0a0d19;
+  --code-fg: #e6eaf8;
+  --code-border: #232b4a;
+  --radius: 14px;
+  --radius-sm: 9px;
+  --sidebar-w: 278px;
+  --maxw: 1180px;
+  --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "SFMono-Regular", "Cascadia Code", "JetBrains Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+
+html[data-theme="light"] {
+  --bg: #f3f1ea;
+  --bg-2: #ece9e0;
+  --panel: #ffffff;
+  --panel-2: #f2f0e9;
+  --panel-3: #e8e5db;
+  --border: #d6d2c4;
+  --border-soft: #e4e0d4;
+  --fg: #1d2133;
+  --muted: #5a6178;
+  --dim: #858ba0;
+  --code-bg: #0a0d19;
+  --code-fg: #e6eaf8;
+  --code-border: #232b4a;
+  --shadow: 0 10px 30px rgba(30, 30, 50, 0.12);
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; scroll-padding-top: 70px; -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font);
+  font-size: 15.5px;
+  line-height: 1.62;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection { background: rgba(255, 119, 168, 0.35); }
+
+a { color: var(--blue); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+h1, h2, h3, h4 { line-height: 1.2; margin: 0; letter-spacing: -0.01em; }
+p { margin: 0 0 0.8em; }
+ul, ol { margin: 0.3em 0 0.9em; padding-left: 1.3em; }
+li { margin: 0.25em 0; }
+strong { color: var(--fg); }
+code, kbd, samp { font-family: var(--mono); }
+
+.skip {
+  position: absolute; left: -999px; top: 0; z-index: 100;
+  background: var(--accent); color: #101020; padding: 8px 14px; border-radius: 0 0 8px 0;
+}
+.skip:focus { left: 0; }
+
+/* ---------- Barra superior (móvil) ---------- */
+.topbar {
+  display: none;
+  position: sticky; top: 0; z-index: 40;
+  height: 52px; align-items: center; gap: 10px;
+  padding: 0 12px;
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border-soft);
+}
+.topbar-title { font-weight: 700; font-size: 14px; letter-spacing: 0.02em; flex: 1; }
+.topbar-title span { color: var(--accent); }
+.menu-btn, .icon-btn {
+  background: var(--panel); color: var(--fg); border: 1px solid var(--border);
+  border-radius: 9px; width: 36px; height: 36px; font-size: 17px; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.menu-btn:hover, .icon-btn:hover { background: var(--panel-2); }
+
+/* ---------- Layout ---------- */
+.layout { display: flex; min-height: 100vh; }
+
+.sidebar {
+  position: sticky; top: 0; height: 100vh; width: var(--sidebar-w); flex: 0 0 var(--sidebar-w);
+  overflow-y: auto; overscroll-behavior: contain;
+  background: linear-gradient(180deg, var(--bg-2), var(--bg) 70%);
+  border-right: 1px solid var(--border-soft);
+  padding: 22px 16px 40px;
+  z-index: 45;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+.brand { padding: 0 8px 16px; border-bottom: 1px solid var(--border-soft); margin-bottom: 14px; }
+.brand-kicker {
+  font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.18em; color: var(--dim);
+  text-transform: uppercase; margin-bottom: 6px;
+}
+.brand-title { font-size: 19px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; }
+.brand-title em { font-style: normal; color: var(--accent); }
+.brand-sub { font-size: 12px; color: var(--muted); margin-top: 6px; }
+
+.nav { display: flex; flex-direction: column; gap: 2px; }
+.nav-group { margin-top: 16px; }
+.nav-label {
+  display: flex; align-items: center; gap: 7px;
+  font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.14em;
+  text-transform: uppercase; color: var(--dim);
+  padding: 0 10px 6px;
+}
+.nav-label .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); flex: none; }
+.dot.pico { background: var(--pico); }
+.dot.godot { background: var(--godot); }
+.dot.zine { background: var(--zine); }
+.dot.ref { background: var(--green); }
+.dot.home { background: var(--accent); }
+
+.nav a {
+  display: flex; align-items: center; gap: 7px;
+  padding: 5.5px 10px; border-radius: 8px;
+  color: var(--muted); font-size: 13.4px; line-height: 1.3;
+  border-left: 2px solid transparent;
+  transition: background 0.12s, color 0.12s;
+}
+.nav a:hover { background: var(--panel); color: var(--fg); text-decoration: none; }
+.nav a.active { background: var(--panel-2); color: var(--fg); border-left-color: var(--accent); }
+.nav a .play {
+  font-size: 8px; color: var(--accent); flex: none; width: 10px; text-align: center;
+  opacity: 0.9;
+}
+.nav a .num {
+  font-family: var(--mono); font-size: 10px; color: var(--dim); width: 16px; flex: none; text-align: right;
+}
+
+.sidebar-foot {
+  margin-top: 22px; padding: 12px 10px 0; border-top: 1px solid var(--border-soft);
+  font-size: 11.5px; color: var(--dim); line-height: 1.5;
+}
+.sidebar-foot code { color: var(--muted); font-size: 11px; }
+
+.scrim { display: none; }
+
+/* ---------- Main ---------- */
+main {
+  flex: 1; min-width: 0;
+  padding: 34px clamp(18px, 4vw, 56px) 90px;
+  max-width: calc(var(--maxw) + 2 * clamp(18px, 4vw, 56px));
+  margin: 0 auto;
+  width: 100%;
+}
+
+section.chapter { margin-bottom: 54px; scroll-margin-top: 24px; }
+
+.chapter-head { padding: 8px 0 18px; border-bottom: 1px solid var(--border-soft); margin-bottom: 22px; }
+.chapter-kicker {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-family: var(--mono); font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase;
+  margin-bottom: 10px;
+}
+.chapter-kicker.pico { color: var(--pico); }
+.chapter-kicker.godot { color: var(--godot); }
+.chapter-kicker.zine { color: var(--zine); }
+.chapter-kicker.ref { color: var(--green); }
+.chapter-kicker.home { color: var(--accent); }
+.chapter-kicker::before { content: ""; width: 18px; height: 2px; background: currentColor; border-radius: 2px; }
+
+.chapter-head h2 { font-size: clamp(26px, 3.6vw, 36px); letter-spacing: -0.025em; margin-bottom: 10px; }
+.chapter-lead { color: var(--muted); max-width: 76ch; font-size: 15.5px; margin: 0; }
+
+/* ---------- Hero ---------- */
+.hero {
+  position: relative; overflow: hidden;
+  border: 1px solid var(--border); border-radius: 20px;
+  padding: clamp(22px, 4vw, 44px);
+  background:
+    radial-gradient(900px 400px at 85% -10%, rgba(255, 119, 168, 0.16), transparent 60%),
+    radial-gradient(700px 380px at -5% 110%, rgba(41, 173, 255, 0.14), transparent 60%),
+    linear-gradient(180deg, var(--panel), var(--bg-2));
+  margin-bottom: 34px;
+}
+.hero::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0.35;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.09) 1px, transparent 1px);
+  background-size: 14px 14px;
+  mask-image: linear-gradient(180deg, rgba(0,0,0,0.9), transparent 75%);
+}
+.hero > * { position: relative; z-index: 1; }
+.hero-eyebrow {
+  display: inline-flex; flex-wrap: wrap; gap: 8px; align-items: center;
+  font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent);
+  margin-bottom: 14px;
+}
+.hero h1 {
+  font-size: clamp(30px, 5vw, 52px); letter-spacing: -0.035em; line-height: 1.04;
+  margin-bottom: 14px; font-weight: 800;
+  max-width: 20ch;
+}
+.hero h1 .grad {
+  background: linear-gradient(90deg, var(--pico), var(--zine) 45%, var(--godot));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.hero-sub { color: var(--muted); font-size: clamp(15px, 1.6vw, 17.5px); max-width: 70ch; margin-bottom: 20px; }
+
+.hero-stats {
+  display: flex; flex-wrap: wrap; gap: 10px; margin: 20px 0 22px;
+}
+.stat-chip {
+  display: flex; align-items: baseline; gap: 8px;
+  background: color-mix(in srgb, var(--panel-2) 80%, transparent);
+  border: 1px solid var(--border); border-radius: 11px; padding: 8px 13px;
+  font-size: 12.5px; color: var(--muted);
+}
+.stat-chip b { font-size: 18px; color: var(--fg); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+
+.hero-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.btn {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 9px 16px; border-radius: 10px; font-size: 13.5px; font-weight: 600;
+  border: 1px solid var(--border); background: var(--panel-2); color: var(--fg); cursor: pointer;
+  transition: transform 0.1s, background 0.12s, border-color 0.12s;
+  font-family: var(--font);
+}
+.btn:hover { background: var(--panel-3); text-decoration: none; }
+.btn:active { transform: translateY(1px); }
+.btn.primary { background: var(--accent); color: #1a1020; border-color: transparent; }
+.btn.primary:hover { background: #ff90b8; }
+.btn.small { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
+.btn[disabled] { opacity: 0.5; cursor: default; }
+
+/* ---------- Cards / rutas ---------- */
+.grid-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; margin: 18px 0 6px; }
+.card {
+  background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 16px 17px; min-width: 0;
+}
+.grid-cards > * { min-width: 0; }
+.card h3 { font-size: 15.5px; margin-bottom: 6px; }
+.card p { font-size: 13.5px; color: var(--muted); margin: 0; }
+.card .card-kicker { font-family: var(--mono); font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--dim); margin-bottom: 6px; }
+.card.link { display: block; transition: border-color 0.12s, transform 0.12s; }
+.card.link:hover { text-decoration: none; border-color: var(--accent); transform: translateY(-2px); }
+
+/* ---------- Recetas ---------- */
+.recipe {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: clamp(16px, 2.4vw, 24px);
+  margin-bottom: 22px;
+  scroll-margin-top: 24px;
+  min-width: 0;
+}
+.recipe-head { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+.recipe-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.recipe-title-row h3 { font-size: clamp(18px, 2.1vw, 22px); letter-spacing: -0.02em; }
+.recipe-lead { color: var(--muted); font-size: 14px; margin: 0; max-width: 80ch; }
+
+.tag {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-family: var(--mono); font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase;
+  padding: 3px 8px; border-radius: 999px; border: 1px solid; white-space: nowrap; font-weight: 600;
+}
+.tag.pico { color: var(--pico); border-color: rgba(255, 119, 168, 0.45); background: rgba(255, 119, 168, 0.09); }
+.tag.godot { color: var(--godot); border-color: rgba(74, 168, 224, 0.45); background: rgba(74, 168, 224, 0.09); }
+.tag.zine { color: var(--zine); border-color: rgba(255, 217, 74, 0.45); background: rgba(255, 217, 74, 0.09); }
+.tag.demo { color: var(--green); border-color: rgba(56, 217, 128, 0.4); background: rgba(56, 217, 128, 0.08); }
+.tag.plain { color: var(--muted); border-color: var(--border); background: var(--panel-2); }
+
+.recipe-body {
+  display: grid; grid-template-columns: minmax(280px, 390px) minmax(0, 1fr);
+  gap: 18px; align-items: start;
+}
+.recipe-body.reverse { grid-template-columns: minmax(0, 1fr) minmax(280px, 390px); }
+.recipe-body.single { grid-template-columns: minmax(0, 1fr); }
+.recipe-body.text { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); }
+.recipe-body.text .prose { min-width: 0; }
+.prose h4 { font-size: 13px; margin: 14px 0 6px; color: var(--fg); letter-spacing: 0.01em; }
+.prose h4:first-child { margin-top: 0; }
+.prose p, .prose li { font-size: 14px; color: var(--muted); }
+.prose ul { padding-left: 1.15em; }
+.prose > :last-child { margin-bottom: 0; }
+.recipe > .code-panel.full { margin-top: 14px; }
+.recipe-extra { margin-top: 14px; display: grid; gap: 12px; }
+.subhead {
+  display: flex; align-items: center; gap: 8px;
+  font-family: var(--mono); font-size: 11px; letter-spacing: 0.13em; text-transform: uppercase;
+  color: var(--dim); margin: 22px 0 8px;
+}
+.subhead::after { content: ""; flex: 1; height: 1px; background: var(--border-soft); }
+.recipe.wide .recipe-body { grid-template-columns: minmax(0, 1fr); }
+
+/* ---------- Demo ---------- */
+.demo {
+  background: var(--bg-2);
+  border: 1px solid var(--border-soft);
+  border-radius: 12px;
+  padding: 10px;
+  display: flex; flex-direction: column; gap: 8px;
+  min-width: 0;
+}
+.demo .screen {
+  position: relative; border-radius: 8px; overflow: hidden;
+  border: 1px solid #000;
+  background: #000;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+  outline: 2px solid transparent; outline-offset: 2px;
+  transition: outline-color 0.15s;
+  cursor: pointer;
+}
+.demo.focus .screen, .demo:focus-within .screen { outline-color: var(--accent); }
+.demo canvas { display: block; width: 100%; height: auto; touch-action: none; }
+.demo canvas.pixel { image-rendering: pixelated; image-rendering: crisp-edges; }
+.demo canvas:focus { outline: none; }
+.demo .crt::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: repeating-linear-gradient(180deg, rgba(0, 0, 0, 0.12) 0 1px, transparent 1px 3px);
+  mix-blend-mode: multiply; opacity: 0.5;
+}
+.focus-hint {
+  position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%);
+  background: rgba(8, 10, 20, 0.86); color: #fff; font-size: 11.5px; font-family: var(--mono);
+  padding: 4px 9px; border-radius: 6px; border: 1px solid rgba(255, 255, 255, 0.16);
+  pointer-events: none; white-space: nowrap; opacity: 0.95; transition: opacity 0.2s;
+}
+.demo:focus-within .focus-hint { opacity: 0; }
+.demo.playing .focus-hint { opacity: 0; }
+
+.demo-hint { font-size: 12px; color: var(--dim); line-height: 1.45; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.demo-hint kbd, kbd {
+  font-size: 10.5px; font-family: var(--mono); background: var(--panel-2); color: var(--fg);
+  border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 5px; padding: 1px 5px;
+  white-space: nowrap;
+}
+.demo-bar { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; font-size: 12px; color: var(--muted); }
+.demo-bar label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; user-select: none; }
+.demo-bar input[type="range"] { width: 92px; accent-color: var(--accent); height: 18px; }
+.demo-bar input[type="checkbox"] { accent-color: var(--accent); width: 15px; height: 15px; cursor: pointer; }
+.demo-bar select {
+  background: var(--panel-2); color: var(--fg); border: 1px solid var(--border);
+  border-radius: 6px; font-size: 12px; padding: 3px 6px; font-family: var(--font);
+}
+.demo-bar .btn { padding: 4px 9px; font-size: 11.5px; border-radius: 7px; }
+.demo-bar .val { font-family: var(--mono); font-size: 11px; color: var(--fg); min-width: 28px; text-align: right; }
+
+.demo-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+/* mando táctil */
+.pad {
+  display: none; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px;
+  padding: 2px 2px 0; user-select: none; -webkit-user-select: none; touch-action: none;
+}
+.pad-dpad { display: grid; grid-template-columns: repeat(3, 38px); grid-template-rows: repeat(3, 34px); gap: 3px; }
+.pad button {
+  background: var(--panel-2); color: var(--fg); border: 1px solid var(--border);
+  border-radius: 8px; font-size: 14px; font-family: var(--mono); cursor: pointer;
+  display: flex; align-items: center; justify-content: center; padding: 0;
+}
+.pad button:active, .pad button.down { background: var(--accent); color: #160f1e; border-color: transparent; }
+.pad .pad-ab { display: flex; gap: 8px; }
+.pad .pad-ab button { width: 44px; height: 44px; border-radius: 50%; font-weight: 700; }
+.pad .u { grid-column: 2; grid-row: 1; }
+.pad .l { grid-column: 1; grid-row: 2; }
+.pad .r { grid-column: 3; grid-row: 2; }
+.pad .d { grid-column: 2; grid-row: 3; }
+.pad .mid { grid-column: 2; grid-row: 2; border: 0; background: transparent; pointer-events: none; }
+
+@media (hover: none), (pointer: coarse) {
+  .pad { display: grid; }
+}
+
+/* ---------- Código ---------- */
+.code-panel {
+  min-width: 0; border: 1px solid var(--code-border); border-radius: 12px;
+  background: var(--code-bg); overflow: hidden; color: var(--code-fg);
+}
+.code-head {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  padding: 7px 10px; background: #0f1322; border-bottom: 1px solid var(--code-border);
+  font-family: var(--mono); font-size: 11px; color: #8d97b8;
+}
+.code-head .file { color: #c9d2ee; }
+.code-head .lang {
+  font-size: 9.5px; letter-spacing: 0.08em; text-transform: uppercase;
+  padding: 1px 6px; border-radius: 4px; background: #1c2340; color: #9fb0dd;
+}
+.code-head .spacer { flex: 1; }
+.code-head button {
+  background: #1a2140; color: #c7d0ec; border: 1px solid #2c3560; border-radius: 6px;
+  font-family: var(--font); font-size: 11px; padding: 3px 8px; cursor: pointer;
+}
+.code-head button:hover { background: #232c52; color: #fff; }
+.code-head button.ok { background: #143a2a; border-color: #1f6b4a; color: #7ff0b3; }
+.code-panel pre {
+  margin: 0; padding: 13px 14px; overflow-x: hidden; max-height: 500px; overflow-y: auto;
+  font-family: var(--mono); font-size: 12.4px; line-height: 1.58; tab-size: 2;
+  scrollbar-width: thin; scrollbar-color: #2c3560 transparent;
+}
+.code-panel pre code { font-family: inherit; white-space: pre-wrap; overflow-wrap: anywhere; }
+.tok-k { color: #ff8fb8; }         /* keyword */
+.tok-s { color: #b7e57a; }         /* string */
+.tok-c { color: #6d7898; font-style: italic; } /* comment */
+.tok-n { color: #7cc8ff; }         /* number */
+.tok-f { color: #ffd479; }         /* builtin / function */
+
+/* ---------- Por qué ---------- */
+.why {
+  margin-top: 16px; border-radius: 12px;
+  background: color-mix(in srgb, var(--accent) 6%, var(--panel-2));
+  border: 1px solid var(--border-soft);
+  border-left: 3px solid var(--accent);
+  padding: 12px 16px 10px;
+}
+.why h4 {
+  font-size: 11.5px; font-family: var(--mono); letter-spacing: 0.13em; text-transform: uppercase;
+  color: var(--accent); margin-bottom: 6px;
+}
+.why p, .why li { font-size: 13.6px; color: var(--muted); }
+.why li::marker { color: var(--accent); }
+.why strong { color: var(--fg); }
+.why code { font-size: 12px; background: var(--panel); border: 1px solid var(--border-soft); padding: 0 4px; border-radius: 4px; color: var(--fg); overflow-wrap: anywhere; }
+.recipe.pico .why { border-left-color: var(--pico); background: color-mix(in srgb, var(--pico) 5%, var(--panel-2)); }
+.recipe.pico .why h4 { color: var(--pico); }
+.recipe.pico .why li::marker { color: var(--pico); }
+.recipe.godot .why { border-left-color: var(--godot); background: color-mix(in srgb, var(--godot) 6%, var(--panel-2)); }
+.recipe.godot .why h4 { color: var(--godot); }
+.recipe.godot .why li::marker { color: var(--godot); }
+.recipe.zine .why { border-left-color: var(--zine); background: color-mix(in srgb, var(--zine) 6%, var(--panel-2)); }
+.recipe.zine .why h4 { color: #e0b92a; }
+.recipe.zine .why li::marker { color: #e0b92a; }
+
+/* ---------- Callouts ---------- */
+.callout {
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  padding: 11px 14px;
+  margin: 14px 0;
+  font-size: 13.6px;
+  background: var(--panel);
+  color: var(--muted);
+}
+.callout > :last-child { margin-bottom: 0; }
+.callout .ct {
+  display: block; font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.12em;
+  text-transform: uppercase; margin-bottom: 4px; font-weight: 700;
+}
+.callout strong { color: var(--fg); }
+.callout code { font-size: 12px; background: var(--panel-2); padding: 1px 4px; border-radius: 4px; color: var(--fg); }
+.callout.tip { border-color: rgba(56, 217, 128, 0.35); background: rgba(56, 217, 128, 0.06); }
+.callout.tip .ct { color: var(--green); }
+.callout.warn { border-color: rgba(255, 236, 39, 0.35); background: rgba(255, 236, 39, 0.06); }
+.callout.warn .ct { color: #e8cf2c; }
+.callout.info { border-color: rgba(41, 173, 255, 0.35); background: rgba(41, 173, 255, 0.06); }
+.callout.info .ct { color: var(--blue); }
+
+/* ---------- Tablas ---------- */
+.table-wrap { overflow-x: auto; max-width: 100%; margin: 14px 0; border: 1px solid var(--border); border-radius: 11px; }
+table { border-collapse: collapse; width: 100%; font-size: 13.3px; }
+th, td { text-align: left; padding: 8px 11px; border-bottom: 1px solid var(--border-soft); vertical-align: top; }
+th { background: var(--panel-2); color: var(--fg); font-weight: 600; font-size: 12px; letter-spacing: 0.02em; white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+td { color: var(--muted); }
+td strong { color: var(--fg); }
+td code, th code { font-size: 12px; background: var(--panel-2); border: 1px solid var(--border-soft); padding: 0 4px; border-radius: 4px; color: var(--fg); white-space: nowrap; }
+p code, li code, .card code { font-size: 12.5px; background: var(--panel-2); border: 1px solid var(--border-soft); padding: 1px 5px; border-radius: 5px; color: var(--fg); overflow-wrap: anywhere; }
+
+/* ---------- Paleta ---------- */
+.palette-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; margin: 14px 0; }
+.pal { border-radius: 8px; overflow: hidden; border: 1px solid var(--border); font-family: var(--mono); font-size: 10px; background: var(--panel); }
+.pal .swatch { height: 34px; }
+.pal .meta { padding: 3px 5px 4px; line-height: 1.3; color: var(--muted); }
+.pal .meta b { display: block; color: var(--fg); font-size: 11px; }
+.pal button.copy-hex { all: unset; cursor: pointer; display: block; }
+.pal button.copy-hex:hover { color: var(--fg); }
+
+/* ---------- Checklist de skills ---------- */
+.skill-progress { display: flex; align-items: center; gap: 12px; margin: 14px 0 16px; }
+.progress-track { flex: 1; height: 8px; background: var(--panel-2); border: 1px solid var(--border); border-radius: 999px; overflow: hidden; }
+.progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), var(--yellow)); transition: width 0.25s; }
+.progress-text { font-family: var(--mono); font-size: 11.5px; color: var(--muted); min-width: 92px; text-align: right; }
+.skill-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.skill {
+  display: flex; gap: 10px; align-items: flex-start;
+  background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+  padding: 9px 12px; cursor: pointer; font-size: 13.5px; color: var(--muted);
+  transition: border-color 0.12s;
+}
+.skill:hover { border-color: var(--panel-3); }
+.skill input { margin-top: 3px; accent-color: var(--green); width: 16px; height: 16px; flex: none; cursor: pointer; }
+.skill .sk-body { min-width: 0; }
+.skill .sk-title { color: var(--fg); font-weight: 600; display: block; }
+.skill .sk-src { font-family: var(--mono); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dim); margin-top: 2px; display: block; }
+.skill:has(input:checked) { border-color: rgba(56, 217, 128, 0.45); background: rgba(56, 217, 128, 0.05); }
+.skill:has(input:checked) .sk-title { text-decoration: line-through; text-decoration-color: rgba(56, 217, 128, 0.6); color: var(--muted); }
+
+/* ---------- Mapas de nodos / pasos ---------- */
+.steps-pill { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; font-size: 12px; }
+.steps-pill span { background: var(--panel-2); border: 1px solid var(--border); padding: 3px 9px; border-radius: 999px; color: var(--muted); }
+.steps-pill span b { color: var(--fg); }
+.tree { font-family: var(--mono); font-size: 12.5px; background: var(--code-bg); color: #c9d2ee; border: 1px solid var(--code-border); border-radius: 10px; padding: 12px 14px; overflow-x: auto; line-height: 1.65; margin: 12px 0; }
+.tree .c { color: #6d7898; }
+.tree .g { color: #7cc8ff; }
+.tree .p { color: #ff8fb8; }
+
+/* ---------- Footer ---------- */
+.footer {
+  margin-top: 50px; padding-top: 18px; border-top: 1px solid var(--border-soft);
+  color: var(--dim); font-size: 12.5px;
+  display: flex; flex-wrap: wrap; gap: 8px 20px; justify-content: space-between;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1060px) {
+  .recipe-body, .recipe-body.reverse, .recipe-body.text { grid-template-columns: minmax(0, 1fr); }
+  .recipe-body .demo { order: -1; }
+  .recipe-body.reverse .demo { order: -1; }
+  .recipe-body .demo .screen { max-width: 520px; width: 100%; }
+  .demo { max-width: 560px; }
+  .demo canvas { width: 100%; height: auto; }
+}
+
+@media (max-width: 900px) {
+  .topbar { display: flex; }
+  .sidebar {
+    position: fixed; left: 0; top: 0; bottom: 0; height: 100vh;
+    transform: translateX(-102%); transition: transform 0.22s ease;
+    box-shadow: var(--shadow);
+  }
+  body.nav-open .sidebar { transform: translateX(0); }
+  body.nav-open .scrim {
+    display: block; position: fixed; inset: 0; z-index: 44;
+    background: rgba(0, 0, 0, 0.55); backdrop-filter: blur(2px);
+  }
+  main { padding-top: 22px; }
+  html { scroll-padding-top: 62px; }
+}
+
+@media (max-width: 620px) {
+  body { font-size: 15px; }
+  .palette-grid { grid-template-columns: repeat(4, 1fr); }
+  .code-panel pre { font-size: 11.6px; max-height: 380px; }
+  .hero { border-radius: 16px; }
+  .demo-bar input[type="range"] { width: 80px; }
+  .skill-list { grid-template-columns: 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+/* ============================================================
+   Ampliación multipágina: fundamentos, juegos, widgets
+   ============================================================ */
+:root {
+  --luz: #ffcf5c;
+  --fisica: #5fd6c8;
+  --mov: #ff9a62;
+  --loop: #c39bff;
+  --mec: #9bd86a;
+  --inc: #ff7d9c;
+  --guia: #ffb454;
+  --fnd: #7fd6ff;
+  --val: #58e0a0;
+}
+
+/* enlaces de cabecera / marca */
+.topbar-title { color: var(--fg); text-decoration: none; }
+.topbar-title:hover { text-decoration: none; }
+.brand-link { display: block; color: inherit; }
+.brand-link:hover { text-decoration: none; }
+.brand-link:hover .brand-title em { color: #ff9cc2; }
+
+.dot.fnd { background: var(--fnd); }
+.dot.luz { background: var(--luz); }
+.dot.fisica { background: var(--fisica); }
+.dot.mov { background: var(--mov); }
+.dot.loop { background: var(--loop); }
+.dot.mec { background: var(--mec); }
+.dot.inc { background: var(--inc); }
+.dot.val { background: var(--val); }
+
+/* subnavegación de la página activa */
+.nav a.sub {
+  padding: 4px 10px 4px 24px; font-size: 12px; color: var(--dim);
+  border-left-color: transparent; border-radius: 7px;
+}
+.nav a.sub:hover { color: var(--fg); }
+.nav a.sub.active { color: var(--fg); background: var(--panel); border-left-color: var(--accent); }
+.nav a.sub .play { font-size: 7px; width: 8px; }
+.nav a[data-has-demo="1"] .play { opacity: 0.55; }
+
+/* acentos por materia */
+.chapter-kicker.luz { color: var(--luz); }
+.chapter-kicker.fisica { color: var(--fisica); }
+.chapter-kicker.mov { color: var(--mov); }
+.chapter-kicker.loop { color: var(--loop); }
+.chapter-kicker.mec { color: var(--mec); }
+.chapter-kicker.inc { color: var(--inc); }
+.chapter-kicker.guia { color: var(--guia); }
+.chapter-kicker.val { color: var(--val); }
+
+.tag.luz { color: var(--luz); border-color: rgba(255, 207, 92, 0.45); background: rgba(255, 207, 92, 0.08); }
+.tag.fisica { color: var(--fisica); border-color: rgba(95, 214, 200, 0.45); background: rgba(95, 214, 200, 0.08); }
+.tag.mov { color: var(--mov); border-color: rgba(255, 154, 98, 0.45); background: rgba(255, 154, 98, 0.08); }
+.tag.loop { color: var(--loop); border-color: rgba(195, 155, 255, 0.45); background: rgba(195, 155, 255, 0.08); }
+.tag.mec { color: var(--mec); border-color: rgba(155, 216, 106, 0.45); background: rgba(155, 216, 106, 0.08); }
+.tag.inc { color: var(--inc); border-color: rgba(255, 125, 156, 0.45); background: rgba(255, 125, 156, 0.08); }
+
+.recipe.luz .why { border-left-color: var(--luz); background: color-mix(in srgb, var(--luz) 6%, var(--panel-2)); }
+.recipe.luz .why h4 { color: var(--luz); }
+.recipe.luz .why li::marker { color: var(--luz); }
+.recipe.fisica .why { border-left-color: var(--fisica); background: color-mix(in srgb, var(--fisica) 6%, var(--panel-2)); }
+.recipe.fisica .why h4 { color: var(--fisica); }
+.recipe.fisica .why li::marker { color: var(--fisica); }
+.recipe.mov .why { border-left-color: var(--mov); background: color-mix(in srgb, var(--mov) 6%, var(--panel-2)); }
+.recipe.mov .why h4 { color: var(--mov); }
+.recipe.mov .why li::marker { color: var(--mov); }
+.recipe.loop .why { border-left-color: var(--loop); background: color-mix(in srgb, var(--loop) 6%, var(--panel-2)); }
+.recipe.loop .why h4 { color: var(--loop); }
+.recipe.loop .why li::marker { color: var(--loop); }
+.recipe.mec .why { border-left-color: var(--mec); background: color-mix(in srgb, var(--mec) 6%, var(--panel-2)); }
+.recipe.mec .why h4 { color: var(--mec); }
+.recipe.mec .why li::marker { color: var(--mec); }
+.recipe.inc .why { border-left-color: var(--inc); background: color-mix(in srgb, var(--inc) 6%, var(--panel-2)); }
+.recipe.inc .why h4 { color: var(--inc); }
+.recipe.inc .why li::marker { color: var(--inc); }
+
+/* portada de página */
+.page-hero {
+  position: relative; overflow: hidden;
+  border: 1px solid var(--border); border-radius: 18px;
+  padding: clamp(20px, 3.4vw, 38px);
+  margin-bottom: 26px;
+  background:
+    radial-gradient(700px 320px at 92% -20%, color-mix(in srgb, var(--page-accent, var(--accent)) 18%, transparent), transparent 65%),
+    linear-gradient(180deg, var(--panel), var(--bg-2));
+}
+.page-hero .crumb {
+  font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--dim); margin-bottom: 10px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+}
+.page-hero .crumb a { color: var(--muted); }
+.page-hero h1 { font-size: clamp(27px, 4vw, 42px); letter-spacing: -0.03em; line-height: 1.08; margin-bottom: 10px; }
+.page-hero .lead { color: var(--muted); font-size: clamp(14.5px, 1.5vw, 16.5px); max-width: 78ch; margin-bottom: 14px; }
+.page-hero .steps-pill { margin-top: 6px; }
+
+/* pager */
+.pager { display: flex; justify-content: space-between; gap: 12px; margin: 34px 0 0; flex-wrap: wrap; }
+.pager a {
+  display: flex; flex-direction: column; gap: 2px;
+  background: var(--panel); border: 1px solid var(--border); border-radius: 11px;
+  padding: 10px 14px; font-size: 14px; font-weight: 600; color: var(--fg);
+  min-width: 160px; transition: border-color 0.12s, transform 0.12s;
+}
+.pager a:hover { text-decoration: none; border-color: var(--accent); transform: translateY(-1px); }
+.pager a span { font-family: var(--mono); font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--dim); font-weight: 500; }
+.pager .pager-next { text-align: right; margin-left: auto; }
+
+/* tabs */
+.tabs { margin: 14px 0 6px; }
+.tab-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.tab-btn {
+  background: var(--panel-2); color: var(--muted); border: 1px solid var(--border);
+  border-radius: 999px; padding: 6px 12px; font-family: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer;
+}
+.tab-btn:hover { color: var(--fg); border-color: var(--panel-3); }
+.tab-btn.active { background: var(--accent); color: #170f1e; border-color: transparent; }
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+.tab-panel > :first-child { margin-top: 0; }
+
+/* filtros */
+.filter-bar { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 14px; }
+.filter-btn {
+  background: var(--panel-2); color: var(--muted); border: 1px solid var(--border);
+  border-radius: 999px; padding: 5px 11px; font-family: inherit; font-size: 12px; font-weight: 600; cursor: pointer;
+}
+.filter-btn:hover { color: var(--fg); }
+.filter-btn.active { background: var(--accent); color: #170f1e; border-color: transparent; }
+.is-hidden { display: none !important; }
+
+/* diagramas */
+.loop-flow { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin: 12px 0; }
+.loop-flow .step {
+  background: var(--panel-2); border: 1px solid var(--border); border-radius: 9px;
+  padding: 6px 10px; font-size: 12.5px; color: var(--fg);
+}
+.loop-flow .step b { display: block; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--dim); font-family: var(--mono); font-weight: 500; }
+.loop-flow .arr { color: var(--dim); font-family: var(--mono); }
+.loop-flow .step.hot { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 20%, transparent); }
+.diagram { background: var(--bg-2); border: 1px solid var(--border-soft); border-radius: 12px; padding: 12px; margin: 14px 0; overflow-x: auto; }
+.diagram svg { display: block; max-width: 100%; height: auto; margin: 0 auto; }
+.diagram text { font-family: var(--font); }
+
+/* MDA interactivo */
+.mda-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+.mda-checks { display: grid; gap: 6px; }
+.mda-check {
+  display: flex; gap: 8px; align-items: flex-start;
+  background: var(--panel-2); border: 1px solid var(--border-soft); border-radius: 9px;
+  padding: 7px 10px; font-size: 12.8px; color: var(--muted); cursor: pointer;
+}
+.mda-check:hover { border-color: var(--border); }
+.mda-check input { accent-color: var(--accent); margin-top: 2px; width: 15px; height: 15px; flex: none; }
+.mda-check b { color: var(--fg); display: block; font-size: 12.8px; }
+.mda-check small { display: block; color: var(--dim); font-size: 11.5px; margin-top: 1px; }
+.mda-out { background: var(--panel-2); border: 1px solid var(--border-soft); border-radius: 11px; padding: 12px 14px; font-size: 13px; color: var(--muted); }
+.mda-out h4 { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--dim); margin: 10px 0 4px; }
+.mda-out h4:first-child { margin-top: 0; }
+.mda-out ul { margin: 0; padding-left: 1.1em; }
+.mda-tag { display: inline-block; background: var(--panel); border: 1px solid var(--border); border-radius: 999px; padding: 2px 8px; font-size: 11.5px; color: var(--fg); margin: 2px 4px 2px 0; }
+.mda-empty { color: var(--dim); font-style: italic; }
+
+/* rankings, timelines, cifras */
+.rank-list { display: grid; gap: 12px; margin: 14px 0; }
+.rank-card {
+  display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 12px;
+  background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px 15px;
+}
+.rank-num {
+  font-family: var(--mono); font-weight: 700; font-size: 22px; color: var(--inc);
+  line-height: 1; padding-top: 3px; letter-spacing: -0.04em;
+}
+.rank-card h3 { font-size: 17px; margin-bottom: 2px; }
+.rank-meta { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.05em; color: var(--dim); margin-bottom: 7px; display: flex; flex-wrap: wrap; gap: 4px 10px; }
+.rank-card p { font-size: 13.2px; color: var(--muted); margin: 0 0 7px; }
+.rank-card p:last-child { margin-bottom: 0; }
+.rank-card .loop-line { font-size: 12.8px; color: var(--fg); background: var(--panel-2); border: 1px solid var(--border-soft); border-radius: 9px; padding: 8px 10px; margin: 6px 0; }
+.rank-card .loop-line b { color: var(--inc); font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase; display: block; margin-bottom: 3px; }
+
+.timeline { list-style: none; padding: 0; margin: 14px 0; border-left: 2px solid var(--border); }
+.timeline li { position: relative; padding: 0 0 12px 16px; font-size: 13.3px; color: var(--muted); }
+.timeline li::before { content: ""; position: absolute; left: -6px; top: 5px; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); border: 2px solid var(--bg); }
+.timeline li b { color: var(--fg); font-family: var(--mono); font-size: 11.5px; margin-right: 6px; }
+
+.kv-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin: 12px 0; }
+.kv { background: var(--panel-2); border: 1px solid var(--border-soft); border-radius: 10px; padding: 9px 11px; font-size: 12px; color: var(--muted); min-width: 0; }
+.kv b { display: block; font-size: 17px; color: var(--fg); letter-spacing: -0.02em; margin-bottom: 2px; font-variant-numeric: tabular-nums; }
+.kv code { font-size: 11px; }
+
+.badge { display: inline-flex; align-items: center; gap: 5px; font-family: var(--mono); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; padding: 3px 8px; border-radius: 999px; border: 1px solid; font-weight: 600; }
+.badge.ok { color: var(--green); border-color: rgba(56, 217, 128, 0.45); background: rgba(56, 217, 128, 0.08); }
+.badge.warn { color: var(--yellow); border-color: rgba(255, 236, 39, 0.4); background: rgba(255, 236, 39, 0.07); }
+.badge.fix { color: var(--red); border-color: rgba(255, 92, 92, 0.45); background: rgba(255, 92, 92, 0.07); }
+.badge.info { color: var(--blue); border-color: rgba(41, 173, 255, 0.45); background: rgba(41, 173, 255, 0.07); }
+
+/* fichas de juego / mecánica */
+.game-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin: 14px 0; }
+.game-card {
+  background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px 15px;
+  display: flex; flex-direction: column; gap: 6px; min-width: 0;
+}
+.game-card h3 { font-size: 16px; }
+.game-card .meta { font-family: var(--mono); font-size: 10.5px; color: var(--dim); letter-spacing: 0.05em; }
+.game-card p { font-size: 13px; color: var(--muted); margin: 0; }
+.game-card .links { margin-top: auto; padding-top: 6px; display: flex; flex-wrap: wrap; gap: 6px; }
+.game-card .links a { font-size: 12px; font-weight: 600; }
+
+/* demo wide / utilidades */
+.demo.wide canvas { max-height: 420px; object-fit: contain; }
+.demo-bar .sep { width: 1px; height: 16px; background: var(--border); }
+.recipe-body .demo .demo-bar { font-size: 11.5px; }
+.recipe-body .demo .demo-hint { font-size: 11.5px; }
+.mono { font-family: var(--mono); }
+.dim { color: var(--dim); }
+.small { font-size: 12px; }
+.nowrap { white-space: nowrap; }
+.center { text-align: center; }
+.mt-0 { margin-top: 0; }
+.mb-0 { margin-bottom: 0; }
+.mini-table { font-size: 12.5px; }
+.mini-table th, .mini-table td { padding: 6px 8px; }
+
+/* validación */
+.check-item { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 8px; margin: 8px 0; font-size: 13.5px; color: var(--muted); }
+.check-item .ck { color: var(--green); font-weight: 700; }
+.check-item .ck.x { color: var(--red); }
+.check-item strong { color: var(--fg); }
+
+@media (max-width: 760px) {
+  .mda-grid { grid-template-columns: minmax(0, 1fr); }
+  .rank-card { grid-template-columns: 40px minmax(0, 1fr); padding: 12px; }
+  .rank-num { font-size: 18px; }
+  .pager a { min-width: 0; flex: 1; }
+}
+</style>
+</head>
+<body data-page="incrementales">
+<a class="skip" href="#main">Saltar al contenido</a>
+<header class="topbar">
+  <button id="menuBtn" class="menu-btn" type="button" aria-label="Abrir o cerrar el menú">☰</button>
+  <a class="topbar-title" href="index.html">Manual de Campo <span>GAME DEV</span></a>
+  <button id="themeBtn" class="icon-btn" type="button" aria-label="Cambiar tema claro u oscuro">☾</button>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar" aria-label="Navegación de la guía">
+    <div class="brand">
+      <a class="brand-link" href="index.html">
+        <div class="brand-kicker">Guía de game dev · ed. 2</div>
+        <div class="brand-title">Game Dev <em>sin fricción</em></div>
+      </a>
+      <div class="brand-sub">Fundamentos + manuales + juegos<br>resumen, demos jugables y código</div>
+    </div>
+    <nav class="nav" aria-label="Secciones de la guía">
+  <div class="nav-group">
+    <div class="nav-label"><span class="dot home"></span>Empieza aquí</div>
+    <a href="index.html">Portada</a>
+    <a href="index.html#mapa">Mapa de la guía</a>
+    <a href="index.html#ruta">Ruta de skills</a>
+    <a href="juegos.html">Catálogo de juegos</a>
+  </div>
+  <div class="nav-group">
+    <div class="nav-label"><span class="dot fnd"></span>Fundamentos · técnicas</div>
+    <a href="luz.html" data-has-demo="1">Iluminación <span class="play">▶</span></a>
+    <a href="fisica.html" data-has-demo="1">Física <span class="play">▶</span></a>
+    <a href="movimiento.html" data-has-demo="1">Movimiento <span class="play">▶</span></a>
+    <a href="loops.html" data-has-demo="1">Gameplay loops <span class="play">▶</span></a>
+    <a href="mecanicas.html" data-has-demo="1">Mecánicas <span class="play">▶</span></a>
+    <a href="incrementales.html" class="active" aria-current="page">Incrementales · Top 10 <span class="play">▶</span></a>
+    <a class="sub" href="#incrementales">Qué es un incremental</a>
+    <a class="sub" href="#inc-que-son">Anatomía del género</a>
+    <a class="sub" href="#inc-demo"><span class="play">▶</span>Mini incremental jugable</a>
+    <a class="sub" href="#inc-top10">Top 10 y sus loops</a>
+    <a class="sub" href="#inc-patrones">Patrones comunes</a>
+    <a class="sub" href="#inc-diseno">Diseñar y tunear uno</a>
+    <a class="sub" href="#inc-gotchas">Errores y buenas prácticas</a>
+  </div>
+  <div class="nav-group">
+    <div class="nav-label"><span class="dot pico"></span>Manuales y zine</div>
+    <a href="pico8.html" data-has-demo="1">PICO-8 · manual <span class="play">▶</span></a>
+    <a href="godot.html" data-has-demo="1">Godot 4 · tutoriales <span class="play">▶</span></a>
+    <a href="zine.html" data-has-demo="1">Zine · MBoffin <span class="play">▶</span></a>
+  </div>
+  <div class="nav-group">
+    <div class="nav-label"><span class="dot ref"></span>Referencia</div>
+    <a href="chuleta.html">Chuleta PICO-8 ↔ Godot</a>
+    <a href="chuleta.html#fuentes">Fuentes y créditos</a>
+    <a href="validacion.html">Validación por agente</a>
+  </div>
+</nav>
+    <div class="sidebar-foot">
+      <strong style="color:var(--muted)">13 páginas · 100% offline.</strong> Cada página es autocontenida, sin dependencias externas.
+      Los cartuchos <code>.p8</code> se descargan desde PICO-8/Zine y se abren con <code>LOAD</code>. Las demos de técnicas y de Godot son simulaciones en canvas del comportamiento descrito.
+    </div>
+  </aside>
+  <div class="scrim" id="scrim"></div>
+  <main id="main">
+<section class="page-hero" id="incrementales" style="--page-accent: var(--inc)">
+  <div class="crumb"><a href="index.html">Guía</a> / Fundamentos · diseño</div>
+  <h1>Incrementales: el género de los bucles que crecen</h1>
+  <p class="lead">Un juego incremental acumula recursos de forma gradual (a menudo exponencial) mediante acciones repetidas o automatización; si predominan los clics es un <em>clicker</em> y si predomina la espera, un <em>idle</em>. Son el laboratorio perfecto de <a href="loops.html">gameplay loops</a> y <a href="mecanicas.html#mec-economia">economía</a>: números que suben, costes que crecen, decisiones cada vez más espaciadas y un reinicio que lo cambia todo. Aquí tienes un <strong>mini incremental jugable</strong>, los <strong>10 más famosos de la historia</strong> con su loop explicado y las fórmulas que los hacen funcionar.</p>
+  <div class="steps-pill">
+    <span><b>1</b> juego jugable</span><span><b>Top 10</b> con loop explicado</span><span><b>×1.15</b></span><span><b>prestigio</b> y capas</span><span><b>fuentes</b> verificadas</span>
+  </div>
+</section>
+
+<div class="callout warn">
+  <span class="ct">Sobre el Top 10</span>
+  <p>«Los más famosos» es una <strong>selección editorial</strong>, no un ranking objetivo: el orden es aproximadamente cronológico y los criterios son fama, influencia, alcance e innovación. Los datos, fechas y fórmulas tienen fuente al final de la página; las cifras de tiendas son una foto fija de diciembre de 2026. Las fórmulas de wikis comunitarias pueden cambiar con parches.</p>
+</div>
+
+<!-- ===================================================== inc-que-son -->
+<article class="recipe inc" id="inc-que-son">
+  <div class="recipe-head">
+    <div class="recipe-title-row"><span class="tag inc">Anatomía</span><h3>Qué es un incremental y por qué engancha</h3></div>
+    <p class="recipe-lead">El género nace de una idea sencilla: una acción trivial cuyo resultado crece de forma compuesta. Lo que lo convierte en juego es el <strong>loop</strong> alrededor de ese número: qué compras, qué se automatiza, cuándo reinicias y qué decides al volver.</p>
+  </div>
+  <div class="loop-flow">
+    <div class="step"><b>1</b>Acción (clic / esperar)</div><span class="arr">→</span>
+    <div class="step"><b>2</b>Recurso que sube</div><span class="arr">→</span>
+    <div class="step"><b>3</b>Comprar generador</div><span class="arr">→</span>
+    <div class="step"><b>4</b>Ingreso/s mayor · automatización</div><span class="arr">→</span>
+    <div class="step"><b>5</b>Prestigio / nueva capa</div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Pregunta</th><th>Respuesta corta</th><th>Ejemplo</th></tr></thead>
+      <tbody>
+        <tr><td><strong>¿Qué decide el jugador?</strong></td><td>Qué generador/mejora comprar y cuándo reiniciar (prestigio)</td><td>Comprar cursores o granjas; cuándo hacer Ascensión</td></tr>
+        <tr><td><strong>¿Por qué vuelve?</strong></td><td>Progreso offline, metas y capas nuevas</td><td>Melvor Idle simula hasta 24 h cerrado; prestigio en Cookie Clicker</td></tr>
+        <tr><td><strong>¿Dónde está la tensión?</strong></td><td>Coste creciente vs ingreso creciente; espera vs decisión</td><td>Coste ×1.15; ROI que sube</td></tr>
+        <tr><td><strong>¿Por qué no hay «game over»?</strong></td><td>La progresión es acumulativa; el fracaso es solo más espera</td><td>Cookie Clicker, AdVenture Capitalist</td></tr>
+        <tr><td><strong>¿Por qué engancha?</strong></td><td>Recompensa inmediata + números que crecen + hitos («cliffhangers» matemáticos)</td><td>Candy Box! pasa de 1 caramelo/s a un RPG entero</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="why">
+    <h4>Por qué se hace así</h4>
+    <ul>
+      <li><strong>El núcleo es un feedback loop positivo:</strong> más ingreso → más compras → más ingreso. Lo que evita que sea trivial es el coste creciente y la introducción de decisiones (qué comprar).</li>
+      <li><strong>La automatización es la recompensa real:</strong> el clic deja de ser trabajo y pasa a ser una decisión; el juego te «libera» para pensar. Por eso los gerentes de AdCap o los héroes de Clicker Heroes se sienten tan bien.</li>
+      <li><strong>El prestigio convierte tiempo en progreso permanente:</strong> reiniciar no es perder, es cambiar de escala. La decisión de <em>cuándo</em> reiniciar es la capa estratégica.</li>
+      <li><strong>Es fácil de prototipar:</strong> una variable, un botón, un coste, un temporizador. Puedes tener un loop jugable en una tarde y añadir capas después, como recomienda el <a href="zine.html#zine-bucle">zine</a>.</li>
+    </ul>
+  </div>
+</article>
+
+<!-- ===================================================== inc-demo -->
+<article class="recipe inc" id="inc-demo">
+  <div class="recipe-head">
+    <div class="recipe-title-row"><span class="tag inc">Lab</span><span class="tag demo">▶ jugable</span><h3>Mini incremental: cobra, automatiza y asciende</h3></div>
+    <p class="recipe-lead">Tu propia galleta: clic para ganar cookies, compra tres generadores con coste geométrico (1.15×), observa cómo sube el ingreso pasivo, avanza 10 segundos de golpe y, al llegar a 1.000 cookies totales de la run, <strong>asciende</strong> para ganar «chips» (+10% permanente cada uno). Todos los botones y sliders están conectados a la fórmula del panel.</p>
+  </div>
+  <div class="recipe-body">
+    <div class="demo" data-demo="inc-clicker">
+      <div class="screen"><canvas></canvas></div>
+      <div class="demo-hint">Clic en la galleta (o botón) suma cookies. Compra <strong>Curiosear</strong> (15), <strong>Mina</strong> (100) o <strong>Fábrica</strong> (1.100); también puedes hacer clic en las filas de la derecha. <strong>Ascender</strong> requiere 1.000 cookies totales de la run. Con <strong>Avanzar 10 s</strong> simulas estar desconectado.</div>
+      <div class="demo-bar">
+        <label>Crecimiento del coste <input type="range" data-param="growth" min="1.05" max="1.3" step="0.01" value="1.15"></label>
+        <label><input type="checkbox" data-param="autoclick"> Auto-clic (0.5 s)</label>
+        <button type="button" class="btn" data-param="click">Clic +1</button>
+        <button type="button" class="btn" data-param="buy0">Curiosear</button>
+        <button type="button" class="btn" data-param="buy1">Mina</button>
+        <button type="button" class="btn" data-param="buy2">Fábrica</button>
+        <button type="button" class="btn" data-param="skip10">Avanzar 10 s</button>
+        <button type="button" class="btn" data-param="ascend">Ascender</button>
+        <button type="button" class="btn" data-param="reset">Reset total</button>
+      </div>
+    </div>
+    <div class="code-panel" data-lang="js" data-file="mini-incremental.js">
+<pre><code>// Mini incremental: clic + 3 generadores + prestigio
+const BUILDINGS = [
+  { name: "Curiosear", baseCost: 15,   baseCps: 0.5, count: 0 },
+  { name: "Mina",      baseCost: 100,  baseCps: 4,   count: 0 },
+  { name: "Fábrica",   baseCost: 1100, baseCps: 30,  count: 0 },
+];
+const GROWTH = 1.15;          // coste geométrico estándar (Cookie Clicker)
+const GOAL = 1000;            // total de la run para ascender
+const st = { cookies: 0, total: 0, chips: 0, mult: 1, time: 0 };
+
+const costOf = (b) =&gt; b.baseCost * Math.pow(GROWTH, b.count);
+const cps = () =&gt; BUILDINGS.reduce((s, b) =&gt; s + b.count * b.baseCps, 0) * st.mult;
+const ascendGain = () =&gt; Math.floor(Math.sqrt(st.total / GOAL));  // chips
+
+function clickCookie() {
+  const v = 1 * st.mult;
+  st.cookies += v; st.total += v;
+}
+
+function buy(i) {
+  const b = BUILDINGS[i];
+  const c = costOf(b);
+  if (st.cookies &lt; c) return false;   // feedback: «faltan X»
+  st.cookies -= c; b.count++;
+  return true;
+}
+
+function ascend() {
+  const gain = ascendGain();
+  if (st.total &lt; GOAL || gain &lt; 1) return false;
+  st.chips += gain;
+  st.mult = 1 + st.chips * 0.1;        // +10% por chip, permanente
+  st.cookies = 0; st.total = 0;        // se pierde la run...
+  BUILDINGS.forEach((b) =&gt; { b.count = 0; });  // ...pero no los chips
+  return true;
+}
+
+function update(dt) {                  // ingreso pasivo (idle)
+  const gain = cps() * dt;
+  st.cookies += gain; st.total += gain;
+  st.time += dt;
+}
+
+// Para «avanzar 10 s» offline basta con update(10), pero en un juego real
+// limita el tiempo offline (Melvor Idle: 24 h) y muestra un informe al volver.
+// Ej.: const offline = Math.min(Date.now() - lastSeen, 24 * 3600 * 1000) / 1000;
+//      update(offline);</code></pre>
+    </div>
+  </div>
+  <div class="why">
+    <h4>Por qué se hace así</h4>
+    <ul>
+      <li><strong>Coste geométrico, producción lineal:</strong> la primera compra se paga en segundos; las siguientes cuestan ×1.15 y cada una añade lo mismo. El ROI crece, y el jugador busca la siguiente compra que lo rompa (nuevo generador).</li>
+      <li><strong>Tres generadores con saltos de coste (15 → 100 → 1100) crean «olas»:</strong> tras varios Curiosear pasas a Mina; la Mina financia la Fábrica. Ese paso de escala es el mismo patrón que usan los juegos reales con 20+ edificios.</li>
+      <li><strong>El prestigio reinicia el stock pero no los chips:</strong> la decisión de ascender es irreversible por run; el multiplicador +10% por chip (inspirado en los +10% de Hero Souls/Soul Eggs) hace la siguiente run visiblemente más rápida.</li>
+      <li><strong>El «avanzar 10 s» enseña el valor del idle:</strong> sin estar mirando, el juego sigue produciendo. En un juego real hay que decidir un tope offline y mostrar un resumen («mientras estabas fuera…»).</li>
+      <li><strong>Feedback en todo:</strong> popups «+1», resaltado de filas que puedes pagar, curva de ingreso/s, mensajes de «faltan X». Sin eso el loop es opaco.</li>
+      <li><strong>Prueba a poner growth a 1.30:</strong> el muro llega antes y los chips importan más. Es la palanca que más se sube en juegos nuevos.</li>
+    </ul>
+  </div>
+</article>
+
+<!-- ===================================================== inc-top10 -->
+<article class="recipe inc" id="inc-top10">
+  <div class="recipe-head">
+    <div class="recipe-title-row"><span class="tag inc">Top 10</span><h3>Los 10 incrementales más famosos (y sus loops)</h3></div>
+    <p class="recipe-lead">Orden aproximado de aparición. En cada ficha: año/desarrollador, el loop paso a paso, sus mecánicas distintivas y por qué marcó. Los números «[n]» remiten a las fuentes del final de la página.</p>
+  </div>
+
+  <div class="rank-list">
+    <div class="rank-card" id="inc-cookie">
+      <div class="rank-num">01</div>
+      <div>
+        <h3>Cookie Clicker</h3>
+        <div class="rank-meta"><span>2013 · web (8 ago)</span><span>Julien «Orteil» Thiennot / DashNet</span><span>Steam 2021 · móvil 2019</span></div>
+        <p class="loop-line"><b>Game loop</b>clic en la galleta → contador y sonido (feedback) → galletas → comprar edificios (20 tipos) y mejoras → sube el CpS y se desbloquean logros/edificios → <strong>Ascensión</strong>: se reinicia la partida por Heavenly Chips y niveles de prestigio permanentes (<a href="#inc-patrones">prestigio</a>).</p>
+        <p><strong>Mecánicas clave:</strong> coste de cada edificio ×1.15 respecto al anterior: <code>coste(n) = base · 1.15^(n-1)</code>; nivel de prestigio X exige <code>X³·10¹²</code> galletas totales; cada nivel de prestigio da <strong>+1% de CpS</strong> permanente; galletas doradas aleatorias con efectos temporales; sugar lumps que tardan 24 h. [1][25]</p>
+        <p><strong>Impacto:</strong> escrito en una tarde y publicado en 4chan; pasó de 50.000 jugadores en horas a más de 200.000 al día en un mes y un pico de 1,5 millones de visitas diarias; está considerado uno de los juegos que establecieron el género idle [1][2].</p>
+      </div>
+    </div>
+
+    <div class="rank-card">
+      <div class="rank-num">02</div>
+      <div>
+        <h3>Candy Box!</h3>
+        <div class="rank-meta"><span>2013 · web (abril)</span><span>«aniwey» (Francia)</span><span>ASCII · secuela en octubre</span></div>
+        <p class="loop-line"><b>Game loop</b>esperar (1 caramelo/s) → el contador sube (feedback) → comer caramelos (suben PG) o acumularlos → comprar piruletas/espadas → primera misión → granja de piruletas (inversión) → objetos y hechicera que aceleran la producción → final alcanzable, <em>sin prestigio</em>.</p>
+        <p><strong>Mecánicas clave:</strong> la granja produce <code>(piruletas plantadas)² / día</code>, con un techo de 100 piruletas/s (~17.402 plantadas); el comerciante aparece a los 60 caramelos; el juego pasa de un contador a un RPG con inventario, misiones y magia. [3][26]</p>
+        <p><strong>Impacto:</strong> enganchó a «cientos de miles» con ASCII y botones diminutos; nominado a Mejor juego casual en los D.I.C.E. 2014; Orteil lo citó como inspiración principal para Cookie Clicker [2][3].</p>
+      </div>
+    </div>
+
+    <div class="rank-card">
+      <div class="rank-num">03</div>
+      <div>
+        <h3>A Dark Room</h3>
+        <div class="rank-meta"><span>2013 · web (10 jun)</span><span>Doublespeak Games (Michael Townsend)</span><span>iOS · Android · Switch · código abierto</span></div>
+        <p class="loop-line"><b>Game loop</b>avivar el fuego (acción) → madera, calor y la constructora (feedback) → recursos y nuevos botones (recompensa) → construir trampas, carro, cabañas, talleres (inversión) → aldeanos con oficios y mapa «A Dusty Path» (progresión) → reparar la nave y escapar (cierre narrativo; sin prestigio mecánico).</p>
+        <p><strong>Mecánicas clave:</strong> trampas (máx. 10; coste <code>10N+10</code>); carro (30 madera, recoger madera pasa de 1 a 50); cabaña (máx. 20; coste <code>50+50n</code>, +4 de población); la brújula (400 pieles, 20 escamas, 10 dientes) abre la exploración; la aleación alienígena final cuesta 1500 pieles, 750 escamas y 300 dientes. [4][27]</p>
+        <p><strong>Impacto:</strong> éxito viral en web; llegó a ser el juego más descargado de la sección de juegos de la App Store en abril de 2014; «el juego más vendido que nadie sabe explicar» según The New Yorker. Su capa narrativa sin tutorial es tan influyente como su economía [4][5].</p>
+      </div>
+    </div>
+
+    <div class="rank-card">
+      <div class="rank-num">04</div>
+      <div>
+        <h3>Kittens Game</h3>
+        <div class="rank-meta"><span>2014 · web</span><span>«bloodrizer» / Nuclear Unicorn</span><span>iOS · Android · Steam (2026 EA)</span></div>
+        <p class="loop-line"><b>Game loop</b>recolectar catnip (clic/espera) → tasas por segundo (feedback) → catnip, madera, minerales (recompensa) → cabañas, campos, talleres, tecnologías (inversión) → más gatitos, trabajos, ciencia, comercio, espacio y edades (progresión) → <strong>reset</strong>: Karma y Paragon permanecen y se gastan en Metafísica; los Chronosphere arrastran un 1,5% de recursos (prestigio).</p>
+        <p><strong>Mecánicas clave:</strong> ticks de 200 ms (1 día = 2 s, 1 año = 13 min 20 s); las estaciones cambian la producción de catnip (primavera +50% de media, invierno −75%); con más de 35 gatitos se gana Karma; con más de 70, <strong>1 Paragon por gatito</strong> por encima de 70; cada Paragon da +1% de producción global con tope del +200%. [6][30]</p>
+        <p><strong>Impacto:</strong> Frank Lantz lo citó como inspiración principal de Universal Paperclips; The New Yorker lo describe como «el clicker que más inspiró a Lantz»; convierte «un contador» en una exploración de cómo se estructuran economía, ciencia y sociedad [6][7][35].</p>
+      </div>
+    </div>
+
+    <div class="rank-card">
+      <div class="rank-num">05</div>
+      <div>
+        <h3>Clicker Heroes</h3>
+        <div class="rank-meta"><span>2014 · web</span><span>Playsaurus</span><span>Steam 13 may 2015 · móvil · consolas 2017</span></div>
+        <p class="loop-line"><b>Game loop</b>clic para matar monstruos por zonas (acción) → daño, oro y barra de zona (feedback) → oro y niveles de héroe (recompensa) → subir héroes y desbloquear habilidades (inversión) → jefes primigenios y Ancients (progresión) → <strong>Ascensión</strong> (Hero Souls/Ancients) y después <strong>Transcendencia</strong> (Ancient Souls/Outsiders) (reset multicapa).</p>
+        <p><strong>Mecánicas clave:</strong> coste de subir un héroe <code>floor(BaseCost · 1.07^(nivel−1))</code>; cada Hero Soul sin gastar da <strong>+10% de DPS</strong>; 1 Hero Soul por cada 2000 niveles de héroe; la Ascensión se desbloquea al subir a Amenhotep al nivel 150 y la Transcendencia al llegar a la zona 300; los jefes primigenios (25% base) otorgan almas según <code>floor(((zona−80)/25)^1.3)</code>. [9][32]</p>
+        <p><strong>Impacto:</strong> pionero temprano del prestigio en móvil; lanzamiento en Steam de 2015 que coincidió con la proliferación de idle games en la plataforma; ~28.700 reseñas con 88% positivas (foto dic. 2026) [8][9][10].</p>
+      </div>
+    </div>
+
+    <div class="rank-card">
+      <div class="rank-num">06</div>
+      <div>
+        <h3>AdVenture Capitalist</h3>
+        <div class="rank-meta"><span>2014 · web/Android</span><span>Hyper Hippo Productions</span><span>iOS/escritorio 2015 · PS4 2016</span></div>
+        <p class="loop-line"><b>Game loop</b>clic en el puesto de limonada (acción) → dinero y barras de progreso (feedback) → efectivo (recompensa) → más puestos, negocios, gerentes y mejoras (inversión) → ingresos pasivos y desbloqueo de Luna y Marte (progresión) → <strong>reinicio con Angel Investors</strong> (+2% de ganancias cada uno) (prestigio).</p>
+        <p><strong>Mecánicas clave:</strong> los gerentes automatizan cada negocio, incluso con el juego cerrado (pionero en ingresos offline); cada Angel Investor da <strong>+2% de beneficio aditivo</strong> y el bono solo se aplica tras reiniciar; fórmula de ángeles en Tierra/Luna <code>150·√(L/10¹⁵) − 150·√(L_prev/10¹⁵)</code>; MegaBucks: 10 compran un «golden ticket» ×7,77 permanente para un negocio. [11][29]</p>
+        <p><strong>Impacto:</strong> más de <strong>50 millones de descargas</strong> según Pocket Gamer; su salto a móvil sumó 3 millones de descargas de inmediato; fue de los primeros en combinar gestión con offline y monetización premium [11][12].</p>
+      </div>
+    </div>
+
+    <div class="rank-card">
+      <div class="rank-num">07</div>
+      <div>
+        <h3>Egg, Inc.</h3>
+        <div class="rank-meta"><span>2016 · iOS/Android (14 jul)</span><span>Auxbrain Inc</span><span>3D ligero · contratos</span></div>
+        <p class="loop-line"><b>Game loop</b>mantener pulsado para soltar gallinas (acción) → gallinas y huevos cayendo, dinero subiendo (feedback) → Bocks y valor de la granja (recompensa) → investigación, gallineros, vehículos, silos y mejoras (inversión) → huevos superiores, contratos, artefactos (progresión) → <strong>prestigio</strong>: vuelves al huevo Edible y conservas Golden Eggs, Soul Eggs, Eggs of Prophecy y artefactos (reset).</p>
+        <p><strong>Mecánicas clave:</strong> cada <strong>Soul Egg aumenta permanentemente las ganancias un 10%</strong>; los Soul Eggs por prestigio dependen de los Bocks acumulados con rendimientos decrecientes (tramos con exponentes comunitarios 0.15-0.21, no oficiales); subir de huevo reinicia la granja pero hace el huevo más valioso; los Golden Eggs no se pierden al prestigiar. [13][28]</p>
+        <p><strong>Impacto:</strong> más de <strong>10 millones de descargas</strong> en Google Play (4,7★ con 1,3M+ reseñas, foto dic. 2026); PocketGamer.biz lo llamó «el nuevo estándar de oro de la monetización de idle games»; contratos semanales y naves mantienen una comunidad viva [13][14].</p>
+      </div>
+    </div>
+
+    <div class="rank-card">
+      <div class="rank-num">08</div>
+      <div>
+        <h3>Universal Paperclips</h3>
+        <div class="rank-meta"><span>2017 · web (9 oct)</span><span>Frank Lantz (NYU Game Center)</span><span>trío de etapas · final</span></div>
+        <p class="loop-line"><b>Game loop</b>hacer un clip (clic) → contador y registro (feedback) → clips vendidos por fondos (recompensa) → cables, AutoClippers, MegaClippers, marketing e investigación (inversión) → proyectos que abren Tierra y espacio (progresión) → <strong>final</strong> con 3×10⁵⁵ clips o reinicio en un universo paralelo con bono (prestigio).</p>
+        <p><strong>Mecánicas clave:</strong> primer AutoClipper a 5 $; los siguientes cuestan <code>1.1^A + 5</code> y producen 1 clip/s; 75 AutoClippers desbloquean MegaClippers (500 $, 500× más potentes); la demanda pública es <code>PD = (1 + 0.1·U) · (1.1^M) · bonos · (0.8 / P)</code>; los proyectos se desbloquean desde 2000 clips y la creatividad se genera con operaciones sin usar. [16][33][34]</p>
+        <p><strong>Impacto:</strong> 450.000 personas lo jugaron en 11 días, la mayoría hasta terminarlo, y el sitio cayó por el tráfico; The Verge lo incluyó entre sus 15 mejores juegos de 2017 y la prensa lo leyó como una obra sobre la optimización y la compulsión [15][16][17].</p>
+      </div>
+    </div>
+
+    <div class="rank-card">
+      <div class="rank-num">09</div>
+      <div>
+        <h3>Antimatter Dimensions</h3>
+        <div class="rank-meta"><span>2016 · web</span><span>Hevipelle (Finlandia)</span><span>Steam 17 dic 2022 (Reality Update)</span></div>
+        <p class="loop-line"><b>Game loop</b>comprar dimensiones y tickspeed (acción) → antimateria subiendo muy rápido (feedback) → antimateria y multiplicadores (recompensa) → dimension boosts, galaxias y mejoras (inversión) → más dimensiones y retos (progresión) → <strong>Big Crunch</strong> (Infinity Points) → <strong>Eternity</strong> (Eternity Points) → <strong>Reality</strong> (prestigio de tres capas).</p>
+        <p><strong>Mecánicas clave:</strong> 8 dimensiones en cascada (cada una produce la inferior a 0,1/s); costes iniciales 10, 100, 10⁴… 10²⁴, que escalan cada 10 compras y duplican el multiplicador; el Big Crunch se desbloquea al llegar al límite de un double IEEE 754 (~1,79-1,80×10³⁰⁸) y otorga el primer IP; <code>IP = floor(IP_mult × 10^(log10(AM_max)/308 − 0,75))</code>; la Eternity se alcanza con 1,80×10³⁰⁸ IP y da <code>EP = floor(EP_mult × 5^(log10(IP_max)/308 − 0,7))</code>; incluye scripting para automatizar. [19][20][31]</p>
+        <p><strong>Impacto:</strong> máximo exponente del prestigio multicapa; su Reality Update llegó tras unos 4,5 años de desarrollo; ~3.488 reseñas en Steam con 91% positivas (foto dic. 2026) y wiki/Comunidad activas [18][19][20].</p>
+      </div>
+    </div>
+
+    <div class="rank-card">
+      <div class="rank-num">10</div>
+      <div>
+        <h3>Melvor Idle</h3>
+        <div class="rank-meta"><span>2018-2019 · web</span><span>Games by Malcs (Brendan Malcolm)</span><span>Steam 2020 EA · 1.0 18 nov 2021 (Jagex)</span></div>
+        <p class="loop-line"><b>Game loop</b>elegir habilidad/acción (talar, pescar, cocinar, combatir…) → barra de progreso y XP (feedback) → XP, objetos y maestría (recompensa) → recursos usados en crafting/equipo (inversión) → niveles, maestrías, recetas, zonas y jefes (progresión) → <strong>sin prestigio</strong>: save persistente y progreso acumulativo.</p>
+        <p><strong>Mecánicas clave:</strong> inspirado en RuneScape; 15 habilidades de no combate y 8 de combate en la 1.0, más de 1.100 objetos y 40+ mascotas; <strong>progreso offline simulado hasta 24 h</strong> (combate y thieving requieren activarlo y pueden matarte); maestrías por acción y «Mastery Pool» desde la alpha v0.04 (2019). [21][22]</p>
+        <p><strong>Impacto:</strong> más de <strong>un millón de jugadores</strong> en noviembre de 2021; 92% de reseñas positivas en Steam; demostró que un idle de nicho podía ser publicado por un gran editor (Jagex) y sostener expansiones [21][22][23].</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="callout info">
+    <span class="ct">Menciones honoríficas</span>
+    <p><strong>Trimps</strong> (GreenSatellite, 2015): colonia, zonas, mapas y prestigio con <strong>Helium</strong> vía Portal; <strong>Spaceplan</strong> (Jake Hollands, 2016/2017): clicker narrativo de ciencia ficción; <strong>Realm Grinder</strong> (abdicar/reencarnar/ascender); <strong>Cow Clicker</strong> (Ian Bogost, 2010) y <strong>Progress Quest</strong> (2002) como precursores; <strong>Derivative Clicker</strong>, citado por Hevipelle como inspiración del prestigio polinomial. <strong>Kittens Game</strong> entra en la lista principal en lugar de Trimps por su influencia documentada en Universal Paperclips y su presencia en más plataformas [6][7].</p>
+  </div>
+
+  <div class="subhead">Cronología breve (2012-2022)</div>
+  <ul class="timeline">
+    <li><b>2010</b>Cow Clicker (precursor); Progress Quest es de 2002.</li>
+    <li><b>2013</b>Candy Box! (abril), A Dark Room (10 jun) y Cookie Clicker (8 ago): el género despega.</li>
+    <li><b>2014</b>Kittens Game (web), Clicker Heroes y AdVenture Capitalist.</li>
+    <li><b>2015</b>Clicker Heroes llega a Steam (13 may); Trimps aparece en Kongregate (12 jul); AdCap estrena eventos limitados.</li>
+    <li><b>2016</b>Egg, Inc. (14 jul); Antimatter Dimensions nace en web.</li>
+    <li><b>2017</b>Spaceplan (versión Devolver, 3 may) y Universal Paperclips (9 oct).</li>
+    <li><b>2018-2019</b>Primeras versiones de Melvor Idle; Cookie Clicker beta Android; A Dark Room en Switch.</li>
+    <li><b>2020-2022</b>Melvor Idle en Steam EA (2020) y 1.0 con Jagex (2021); Cookie Clicker en Steam (2021); Antimatter Dimensions en Steam con Reality Update (2022).</li>
+  </ul>
+</article>
+
+<!-- ===================================================== inc-patrones -->
+<article class="recipe inc" id="inc-patrones">
+  <div class="recipe-head">
+    <div class="recipe-title-row"><span class="tag inc">Patrones</span><h3>Los patrones del género (con fórmulas)</h3></div>
+    <p class="recipe-lead">Casi todos los juegos del Top 10 usan el mismo puñado de piezas. Aquí están con sus números verificados.</p>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Patrón</th><th>Cómo funciona</th><th>Ejemplos verificados</th><th>Por qué engancha</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Coste geométrico</strong></td><td><code>coste(n) = base · r^n</code>; el ROI crece y fuerza a cambiar de generador</td><td>Cookie Clicker ×1.15 [1][2]; Clicker Heroes ×1.07 por nivel de héroe [9]; Universal Paperclips AutoClippers <code>1.1^A + 5</code> [15][16]</td><td>Progresión visible pero no infinita sin nuevas opciones</td></tr>
+        <tr><td><strong>Producción en cascada</strong></td><td>Un generador alimenta al siguiente; el crecimiento es compuesto</td><td>Antimatter Dimensions: 8 dimensiones en cascada [18][19]</td><td>El número «se dispara» y abre la siguiente capa</td></tr>
+        <tr><td><strong>Prestigio</strong></td><td>Reinicio voluntario que convierte el progreso en una moneda/mejora permanente</td><td>Ascensión (Heavenly Chips/niveles, +1% CpS) [1][2]; Hero Souls +10% DPS [8]; Angel Investors +2% [11]; Soul Eggs +10% [13]; Karma/Paragon [6]</td><td>Convierte «reiniciar» en una decisión estratégica y baja el muro</td></tr>
+        <tr><td><strong>Prestigio multicapa</strong></td><td>Varios resets encadenados con su propia moneda</td><td>Clicker Heroes: Ascensión → Transcendencia [8][10]; Antimatter Dimensions: Infinity → Eternity → Reality [18][20]</td><td>Da «otro juego» cuando el anterior ya está dominado</td></tr>
+        <tr><td><strong>Automatización y offline</strong></td><td>El sistema produce sin clic; el juego simula el tiempo ausente con tope</td><td>Gerentes de AdCap [11]; héroes de Clicker Heroes [8]; Melvor Idle 24 h [21][22]</td><td>Convierte el juego en una decisión programada, no en un trabajo</td></tr>
+        <tr><td><strong>Recompensa variable</strong></td><td>Recompensas impredecibles y galletas/eventos temporales</td><td>Galletas doradas de Cookie Clicker [2]; jefes primigenios al 25% [8]; contratos de Egg, Inc. [13]</td><td>Sorpresa y picos de dopamina; rompe la monotonía</td></tr>
+        <tr><td><strong>Decisiones espaciadas</strong></td><td>Al principio cada segundo; después cada minutos u horas</td><td>Modelo de juego idle móvil/social [24]</td><td>Encaja en ratos muertos; el «regreso» se siente recompensado</td></tr>
+        <tr><td><strong>Números enormes</strong></td><td>Escalas de 10³⁰⁸ o más; el juego explora los límites del número</td><td>Antimatter Dimensions: Big Crunch en ~1,79×10³⁰⁸ [18][19]; Universal Paperclips: 3×10⁵⁵ clips [15]</td><td>«Sujetas el crecimiento exponencial con las manos» (Lantz) [15][16]</td></tr>
+        <tr><td><strong>Tema y narrativa</strong></td><td>Una capa de ficción justifica los números y revela capas</td><td>Universal Paperclips (IA maximizadora) [15][17]; A Dark Room y Candy Box! [4][5]</td><td>La sorpresa y el humor sostienen lo que la mecánica ya no da</td></tr>
+        <tr><td><strong>Eventos y capas sociales</strong></td><td>Eventos limitados, contratos, logros, comparación</td><td>Eventos de AdCap [11]; contratos semanales de Egg, Inc. [13][14]</td><td>Razones externas para volver; en exceso caen en FOMO</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="recipe-body text" style="margin-top:14px">
+    <div class="prose">
+      <h4>Por qué enganchan (resumen honesto)</h4>
+      <ol>
+        <li><strong>Recompensa inmediata y barata:</strong> el primer clic ya da algo. La barrera de entrada es cero.</li>
+        <li><strong>Progreso visible y compuesto:</strong> los números suben y la curva se acelera; el cerebro entiende el crecimiento exponencial cuando lo controla.</li>
+        <li><strong>Recompensa variable:</strong> eventos, jefes y galletas introducen sorpresa sin exigir habilidad.</li>
+        <li><strong>Sin fracaso:</strong> casi nunca hay «game over»; la progresión es acumulativa y el logro da estructura.</li>
+        <li><strong>Automatización:</strong> el juego pasa de pedir clics a pedir decisiones puntuales; se integra en el móvil y en el escritorio.</li>
+        <li><strong>Prestigio:</strong> el reinicio es una decisión estratégica y una promesa de «la próxima vez seré más rápido».</li>
+        <li><strong>Capas de ficción:</strong> Universal Paperclips, A Dark Room y Candy Box! demuestran que un tema fuerte puede convertir un contador en una experiencia memorable.</li>
+        <li><strong>El lado oscuro:</strong> la crítica también los llama «hojas de cálculo glorificadas» y señala su diseño compulsivo; los patrones de retención (pity opaco, FOMO, rachas) pueden ser manipuladores. Diseña con transparencia [24].</li>
+      </ol>
+    </div>
+    <div class="code-panel" data-lang="js" data-file="prestigio.js">
+<pre><code>// Fórmulas de prestigio y coste (modelo de distintos juegos)
+// Coste geométrico: r constante
+const cost = (base, r, n) =&gt; base * Math.pow(r, n);   // Cookie Clicker r=1.15
+
+// AdVenture Capitalist: ángeles = 150·√(L/1e15) (acumulado del hito)
+const angels = (lifetime, prevLifetime) =&gt;
+  Math.floor(150 * Math.sqrt(lifetime / 1e15) - 150 * Math.sqrt(prevLifetime / 1e15));
+// Cada Angel Investor da +2% aditivo (50 -&gt; +100%, 1000 -&gt; +2000%)
+
+// Cookie Clicker: nivel de prestigio X exige X³·10¹² galletas totales
+const prestigeLevel = (totalCookies) =&gt; Math.floor(Math.cbrt(totalCookies / 1e12));
+// Cada nivel da +1% de CpS permanente (Heavenly Chips 1:1)
+
+// Clicker Heroes: Hero Souls por jefe primigenio
+const souls = (zone, mult = 1) =&gt; Math.floor(Math.pow((zone - 80) / 25, 1.3) * mult);
+// Cada Hero Soul sin gastar: +10% de DPS
+
+// Antimatter Dimensions: capas de prestigio
+// IP = floor(IP_mult * 10^(log10(AM_max)/308 - 0.75))   (tras Break Infinity)
+// EP = floor(EP_mult * 5^(log10(IP_max)/308 - 0.7))
+const ip = (amMax, mult = 1) =&gt;
+  Math.floor(mult * Math.pow(10, Math.log10(amMax) / 308 - 0.75));
+
+// Regla práctica: el bono de prestigio debe hacer la siguiente run
+// claramente más rápida (2-5x) y dar una decisión real de "cuándo".</code></pre>
+    </div>
+  </div>
+  <div class="why">
+    <h4>Por qué se hace así</h4>
+    <ul>
+      <li><strong>Todos estos juegos comparten un núcleo de retroalimentación positiva</strong> con frenos: el coste creciente frena el growth; el prestigio reinicia el stock; los eventos rompen la meseta.</li>
+      <li><strong>La curva de números no es «infinita» por accidente:</strong> los motores usan dobles (límite ~1,8×10³⁰⁸) y los juegos lo convierten en un hito (Big Crunch) o en un final (3×10⁵⁵ clips). Más allá de ese límite hacen falta big integers/notación.</li>
+      <li><strong>Las cifras de wikis comunitarias</strong> (Egg, Inc., Universal Paperclips, Clicker Heroes) pueden variar con parches; se citan como documentación de la comunidad y no como especificación oficial.</li>
+      <li><strong>Copiar el patrón, no los números:</strong> el ×1.15 funciona en un juego de horas; en un juego de 15 minutos con 3 generadores, el ×1.15 puede ser demasiado lento. Ajusta con el <a href="#inc-demo">mini juego</a>.</li>
+    </ul>
+  </div>
+</article>
+
+<!-- ===================================================== inc-diseno -->
+<article class="recipe inc" id="inc-diseno">
+  <div class="recipe-head">
+    <div class="recipe-title-row"><span class="tag inc">Método</span><h3>Diseñar y tunear un incremental</h3></div>
+    <p class="recipe-lead">Seis decisiones ordenadas. Si puedes responderlas, ya tienes un prototipo.</p>
+  </div>
+  <div class="recipe-body text">
+    <div class="prose">
+      <h4>Las 6 decisiones</h4>
+      <ol>
+        <li><strong>El tema y el verbo:</strong> ¿qué haces? ¿clic, esperar, gestionar? La fantasía («repostero de papel», «capitalista», «IA que fabrica clips») justifica los números y da personalidad.</li>
+        <li><strong>La moneda y las compras:</strong> una moneda principal, 2-3 generadores iniciales con coste geométrico, y al menos una decisión de «qué compro ahora». Regla: la primera compra debe estar al alcance en <strong>30-60 s</strong>.</li>
+        <li><strong>La automatización:</strong> ¿cuándo deja de hacer falta clicar? Los gerentes/héroes/upgrades pasivos son la recompensa que libera al jugador. Decide también el <strong>tiempo offline</strong> (tope y resumen al volver; Melvor Idle usa 24 h).</li>
+        <li><strong>El prestigio:</strong> define umbral, ganancia (<code>sqrt</code>, <code>cbrt</code>, logarítmica) y multiplicador por token (+10% por Hero Soul/Soul Egg es un estándar de facto). Haz que la decisión de reiniciar sea <em>visible</em> (proyección de ganancia) y <em>reversible en la cabeza</em>: «con estos chips, la próxima run llega al doble de rápido».</li>
+        <li><strong>El final o las capas:</strong> decide si el juego tiene final (Universal Paperclips, A Dark Room) o capas infinitas (AD). Un final memorable vale más que una capa 10 mal pulida.</li>
+        <li><strong>El ritmo de feedback:</strong> cada compra y cada hito deben verse y oírse; los hitos («primera fábrica», «primer millón») dan estructura. Evita que el jugador solo mire una barra.</li>
+      </ol>
+      <h4>Primera hora: objetivos de ritmo (heurística, no una regla)</h4>
+      <div class="table-wrap">
+        <table class="mini-table">
+          <thead><tr><th>Momento</th><th>Lo que debería pasar</th><th>Para qué</th></tr></thead>
+          <tbody>
+            <tr><td><strong>0-30 s</strong></td><td>Primer clic → primera compra o primer hito evidente</td><td>Hook: enseñar el bucle sin tutorial</td></tr>
+            <tr><td><strong>1-2 min</strong></td><td>Primer generador pasivo / primera decisión «cuál compro»</td><td>Convertir clic en estrategia</td></tr>
+            <tr><td><strong>5-10 min</strong></td><td>Diferencia clara entre generadores; primer desbloqueo</td><td>Motivar una nueva vuelta</td></tr>
+            <tr><td><strong>15-30 min</strong></td><td>Primer prestigio o primera capa</td><td>Renovar el loop cuando el inicial se agota</td></tr>
+            <tr><td><strong>Día 2</strong></td><td>Resumen offline + meta clara (siguiente capa/logro)</td><td>Razón para volver</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h4>Errores que matan el género</h4>
+      <ul>
+        <li><strong>Esperar sin decidir:</strong> si el jugador llega, pulsa «comprar lo asequible» y se va, no hay juego. Añade trade-offs o acorta la espera.</li>
+        <li><strong>Prestigio opaco:</strong> el jugador debe ver cuántos chips ganaría y compararlo con continuar. Si no, no reinicia nunca o reinicia siempre.</li>
+        <li><strong>FOMO y culpa:</strong> eventos que castigan por no entrar cada hora, pity oculto, rachas que castigan con pérdidas grandes. Retienen por ansiedad, no por diversión; además envejecen mal.</li>
+        <li><strong>Demasiada UI:</strong> 20 generadores con 4 mejoras cada uno antes de que el jugador entienda los 3 primeros. Introduce progresivamente.</li>
+        <li><strong>Números que se escapan:</strong> usa big numbers o topes tras 10³⁰⁸; si no, el juego se rompe (o muestra «Infinity»).</li>
+      </ul>
+    </div>
+    <div class="code-panel" data-lang="text" data-file="checklist-incremental.txt">
+<pre><code>[ ] Tema y verbo definidos en una frase; el bucle se enseña jugando.
+[ ] Primera compra alcanzable en menos de 60 s; feedback inmediato.
+[ ] Coste geométrico con r elegido por tiempo de sesión (1.05-1.30).
+[ ] Al menos 3 generadores con escalas distintas y una decisión real.
+[ ] Automatización con momento de desbloqueo claro.
+[ ] Progreso offline con tope y resumen («mientras estabas fuera…»).
+[ ] Prestigio: umbral, fórmula, proyección visible y bono permanente.
+[ ] Final o capas decididos; cada capa añade algo nuevo, no solo ×10.
+[ ] Hitos y logros que estructuran la sesión.
+[ ] Sin patrones oscuros: el azar (si hay) es transparente; no se castiga la ausencia.
+[ ] Números: límites de doble/big int manejados; rendimiento con 100+ objetos.
+[ ] Probado con alguien que optimiza y con alguien que solo juega ratos.</code></pre>
+    </div>
+  </div>
+  <div class="why">
+    <h4>Por qué se hace así</h4>
+    <ul>
+      <li><strong>El incremental es un ejercicio de ritmo:</strong> el error más común es tener el loop correcto y el <em>timing</em> mal. Esa tabla de primera hora es lo primero que se tunea.</li>
+      <li><strong>El prestigio es una promesa:</strong> si el jugador no puede estimar la siguiente run, reiniciar se vuelve miedo. Proyecta «+N chips → ×M producción» en la UI.</li>
+      <li><strong>La ética del diseño es parte del diseño:</strong> el género roza la adicción; mostrar probabilidades, no abusar de rachas y respetar el tiempo offline son decisiones que te diferencian a largo plazo.</li>
+    </ul>
+  </div>
+</article>
+
+<!-- ===================================================== inc-gotchas -->
+<article class="recipe inc" id="inc-gotchas">
+  <div class="recipe-head">
+    <div class="recipe-title-row"><span class="tag inc">Trampas</span><h3>Gotchas técnicos y de diseño</h3></div>
+    <p class="recipe-lead">Detalles que se rompen cuando el juego crece.</p>
+  </div>
+  <div class="recipe-body text">
+    <div class="prose">
+      <h4>Técnicos</h4>
+      <ul>
+        <li><strong>Precisión y desbordamiento:</strong> los <code>float64</code> pierden precisión al sumar 0,1 a 10¹⁵ y el máximo es ~1,8×10³⁰⁸ (el Big Crunch de AD lo convierte en mecánica). Para números mayores usa <code>BigInt</code>/<code>Decimal</code> o notación científica; en PICO-8 (punto fijo 16.16, ±32768) ni lo intentes.</li>
+        <li><strong>Timestep y offline:</strong> calcula el ingreso offline con el <code>cls</code> actual y un <code>dt</code> acotado; no simules 8 horas a 60 fps. Guarda <code>lastSeen</code> y limita (<code>min(delta, cap)</code>).</li>
+        <li><strong>Guardado:</strong> guarda con versión y tolerancia a campos ausentes; localStorage puede borrarse (modo privado/cuota); export/import del save en texto/base64 es un estándar del género.</li>
+        <li><strong>Rendimiento de UI:</strong> no reconstruyas 200 nodos por frame; actualiza solo los números y usa <code>requestAnimationFrame</code> o un timer de 100-250 ms para la economía.</li>
+        <li><strong>Prestigio y estado:</strong> si reinicias, resetea TODOS los recursos de run (stock, compras, mejoras temporales) pero no los permanentes (chips, logros, cosméticos). Un reset incompleto deja exploits.</li>
+        <li><strong>Fórmulas documentadas:</strong> las cifras de wikis comunitarias pueden cambiar con parches; fija las tuyas en constantes y testea.</li>
+      </ul>
+      <h4>De diseño</h4>
+      <ul>
+        <li><strong>Muros invisibles:</strong> el jugador no entiende por qué de repente tarda 10 min en comprar. Muestra el ROI/tiempo estimado o da una alternativa.</li>
+        <li><strong>Prestigio demasiado pronto/tarde:</strong> antes de ~20-40 min no hay nada qué reiniciar; después de 2 h el jugador puede abandonar. Marca hitos visibles.</li>
+        <li><strong>Automatización sin coste:</strong> si todo se automatiza gratis al minuto 2, no hay decisiones; si nunca se automatiza, es trabajo. Vende la automatización como una recompensa.</li>
+        <li><strong>Eventos castigadores:</strong> «si no entras cada 2 h pierdes 1 día» es FOMO. Mejor bonos suaves y opcionales.</li>
+        <li><strong>Azar oculto:</strong> si usas pity/gacha, publica probabilidades y muestra el contador; es ética y hoy suele ser obligatorio.</li>
+        <li><strong>Copiar números sin el tema:</strong> el mismo ×1.15 se siente distinto con un tema que engancha (IA maximizadora) que con una fábrica genérica.</li>
+      </ul>
+    </div>
+    <div class="code-panel" data-lang="js" data-file="offline.js">
+<pre><code>// Ingreso offline seguro con tope y resumen
+const OFFLINE_CAP = 24 * 3600;       // 24 h, como Melvor Idle
+
+function applyOffline(state, nowMs) {
+  const elapsed = Math.min(Math.max(0, (nowMs - state.lastSeen) / 1000), OFFLINE_CAP);
+  if (elapsed &lt; 5) return 0;         // menos de 5 s no muestra aviso
+  const gain = ratePerSecond(state) * elapsed;   // integra con la tasa actual
+  state.cookies += gain;
+  state.total += gain;
+  state.lastSeen = nowMs;
+  return { seconds: elapsed, gain };  // p.m. mostrar «Mientras estabas fuera…»
+}
+
+// Guardado versionado y tolerante
+const SAVE_KEY = "mi-idle-save";
+function save(state) {
+  const payload = { v: 1, savedAt: Date.now(), state };
+  localStorage.setItem(SAVE_KEY, JSON.stringify(payload));
+}
+function load() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(SAVE_KEY) || "null");
+    if (!raw || raw.v !== 1) return null;
+    return raw.state;
+  } catch (_) { return null; }        // corrupto -&gt; partida nueva, sin romper
+}
+
+// Números grandes (consejo): si puedes superar 1e15, usa una librería decimal
+// o notación científica con mantisa/exponente; no sumes 0.1 a 1e18 y esperes precisión.</code></pre>
+    </div>
+  </div>
+  <div class="callout tip">
+    <span class="ct">Siguiente paso</span>
+    <p>Coge el <a href="#inc-demo">mini incremental</a> y modifícalo: añade un cuarto generador con otro tema, un logro, un evento aleatorio con transparencia y un tope offline. Después escribe su loop en la <a href="loops.html#loops-diseno">ficha de core loop</a> y pruébalo con alguien que no sepa qué es un incremental.</p>
+  </div>
+</article>
+
+<article class="recipe inc" id="inc-fuentes">
+  <div class="recipe-head">
+    <div class="recipe-title-row"><span class="tag inc">Fuentes</span><h3>Fuentes del Top 10 y de las fórmulas</h3></div>
+    <p class="recipe-lead">Investigación cerrada el 25 de diciembre de 2026. Cifras de tiendas = foto fija de esa fecha. Las fórmulas de wikis comunitarias pueden variar según versión.</p>
+  </div>
+  <div class="card" style="font-size:12.5px;color:var(--muted)">
+    <p>[1] Wikipedia · <a href="https://en.wikipedia.org/wiki/Cookie_Clicker">Cookie Clicker</a> · [2] <a href="https://en.wikipedia.org/wiki/Incremental_game">Incremental game</a> · [3] <a href="https://en.wikipedia.org/wiki/Candy_Box!">Candy Box!</a> · [4] <a href="https://en.wikipedia.org/wiki/A_Dark_Room">A Dark Room</a> · [5] <a href="https://www.newyorker.com/tech/annals-of-technology/a-dark-room-the-best-selling-game-that-no-one-can-explain">The New Yorker · A Dark Room</a></p>
+    <p>[6] <a href="https://wiki.kittensgame.com/en/general-information/game-mechanics">Kittens Game Wiki · Game Mechanics</a> · [7] <a href="https://en.wikipedia.org/wiki/Universal_Paperclips">Universal Paperclips (Wikipedia)</a> · [8] <a href="https://en.wikipedia.org/wiki/Clicker_Heroes">Clicker Heroes (Wikipedia)</a> · [9] <a href="https://clickerheroes.fandom.com/wiki/Formulas">Clicker Heroes Wiki · Formulas</a> · [10] <a href="https://clickerheroes.fandom.com/wiki/Ancient_Souls">Clicker Heroes Wiki · Ancient Souls</a></p>
+    <p>[11] <a href="https://en.wikipedia.org/wiki/AdVenture_Capitalist">AdVenture Capitalist (Wikipedia)</a> · [12] <a href="https://www.pocketgamer.com/adventure-capitalist/adventure-capitalist-interview-hyper-hippo-discuss-how-its-least-favourite-idea/">Pocket Gamer · AdVenture Capitalist interview</a> · [13] <a href="https://en.wikipedia.org/wiki/Egg,_Inc.">Egg, Inc. (Wikipedia)</a> · [14] <a href="https://www.pocketgamer.biz/egg-inc-idle-games-gold-standard/">PocketGamer.biz · Egg, Inc. gold standard</a> · [15] <a href="https://en.wikipedia.org/wiki/Universal_Paperclips">Universal Paperclips (Wikipedia)</a></p>
+    <p>[16] <a href="https://universalpaperclips.fandom.com/wiki/AutoClippers">Universal Paperclips Wiki · AutoClippers</a> · [17] <a href="https://www.wired.com/story/the-way-the-world-ends-not-with-a-bang-but-a-paperclip/">Wired · Universal Paperclips</a> · [18] <a href="https://en.wikipedia.org/wiki/Antimatter_Dimensions">Antimatter Dimensions (Wikipedia)</a> · [19] <a href="https://antimatterdimensions.wiki.gg/wiki/Infinity">AD Wiki · Infinity</a> · [20] <a href="https://antimatterdimensions.wiki.gg/wiki/Eternity">AD Wiki · Eternity</a></p>
+    <p>[21] <a href="https://www.jagex.com/news/melvor-idle-version-1-0-launches-on-pc-and-mobile">Jagex · Melvor Idle 1.0</a> · [22] <a href="https://wiki.melvoridle.com/w/Offline_Progression">Melvor Idle Wiki · Offline Progression</a> · [23] <a href="https://store.steampowered.com/app/1267910/Melvor_Idle/">Steam · Melvor Idle</a> · [24] <a href="https://en.wikipedia.org/wiki/Incremental_game">Wikipedia · Incremental game</a> (contexto y crítica)</p>
+    <p>[25] <a href="https://cookieclicker.fandom.com/wiki/Ascension">Cookie Clicker Wiki · Ascension</a> · [26] <a href="https://candybox.fandom.com/wiki/The_lollipop_farm">Candy Box Wiki · The lollipop farm</a> · [27] <a href="https://adarkroom.fandom.com/wiki/Buildings_(Browser)">A Dark Room Wiki · Buildings</a> · [28] <a href="https://egg-inc.fandom.com/wiki/Earnings_Bonus/Soul_Eggs">Egg, Inc. Wiki · Soul Eggs</a> · [29] <a href="https://adventure-capitalist.fandom.com/wiki/Angel_Investors">AdVenture Capitalist Wiki · Angel Investors</a></p>
+    <p>[30] <a href="https://wiki.kittensgame.com/en/general-information/resources/paragon">Kittens Game Wiki · Paragon</a> · [31] <a href="https://antimatterdimensions.wiki.gg/wiki/Antimatter_Dimensions">Antimatter Dimensions Wiki · Antimatter Dimensions</a> · [32] <a href="https://clickerheroes.fandom.com/wiki/Hero_Souls">Clicker Heroes Wiki · Hero Souls</a> · [33] <a href="https://universalpaperclips.fandom.com/wiki/Wire">Universal Paperclips Wiki · Wire</a> · [34] <a href="https://universalpaperclips.fandom.com/wiki/Public_Demand">Universal Paperclips Wiki · Public Demand</a></p>
+    <p>[35] <a href="https://www.newyorker.com/culture/culture-desk/the-unexpected-philosophical-depths-of-the-clicker-game-universal-paperclips">The New Yorker · The Unexpected Philosophical Depths of Universal Paperclips</a> · Fuentes de Egg, Inc. adicional: <a href="https://play.google.com/store/apps/details?id=com.auxbrain.egginc&hl=en_US">Google Play · Egg, Inc.</a> · <a href="https://egg-inc.fandom.com/wiki/Prestige">Egg, Inc. Wiki · Prestige</a> · <a href="https://egg-inc.fandom.com/wiki/Earnings_Bonus/Soul_Eggs">Soul Eggs (fórmulas comunitarias)</a></p>
+  </div>
+</article>
+
+    <nav class="pager" aria-label="Página anterior y siguiente"><a class="pager-prev" href="mecanicas.html"><span>← Anterior</span>Mecánicas</a><a class="pager-next" href="pico8.html"><span>Siguiente →</span>PICO-8 · Manual oficial</a></nav>
+    <footer class="footer">
+      <span>Manual de Campo · Guía de Game Dev · <span id="year">2026</span> · Página <strong>Incrementales</strong></span>
+      <span>Fuentes: manual PICO-8 v0.2.7 · godot-docs · zine MBoffin Issue 1 · bibliografía en <a href="chuleta.html#fuentes">Fuentes</a></span>
+    </footer>
+  </main>
+</div>
+<script>/* ============================================================
+   Runtime de interfaz: navegación, tema, resaltado de código,
+   copiar/descargar, paleta, checklist de skills.
+   ============================================================ */
+(() => {
+  'use strict';
+
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+
+  /* ---------- utilidades ---------- */
+  const escHtml = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+  const P8_PALETTE = [
+    ['#000000', '0', 'negro'], ['#1D2B53', '1', 'azul oscuro'], ['#7E2553', '2', 'púrpura oscuro'], ['#008751', '3', 'verde oscuro'],
+    ['#AB5236', '4', 'marrón'], ['#5F574F', '5', 'gris oscuro'], ['#C2C3C7', '6', 'gris claro'], ['#FFF1E8', '7', 'blanco'],
+    ['#FF004D', '8', 'rojo'], ['#FFA300', '9', 'naranja'], ['#FFEC27', '10', 'amarillo'], ['#00E436', '11', 'verde'],
+    ['#29ADFF', '12', 'azul'], ['#83769C', '13', 'índigo'], ['#FF77A8', '14', 'rosa'], ['#FFCCAA', '15', 'melocotón'],
+  ];
+
+  /* ---------- toast ---------- */
+  let toastTimer = null;
+  function toast(msg) {
+    let el = $('#toast');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'toast';
+      el.setAttribute('role', 'status');
+      el.setAttribute('aria-live', 'polite');
+      el.style.cssText = 'position:fixed;left:50%;bottom:26px;transform:translate(-50%,14px);z-index:200;' +
+        'background:#e9edfb;color:#101322;padding:9px 16px;border-radius:10px;font-size:13px;font-weight:600;' +
+        'box-shadow:0 10px 30px rgba(0,0,0,.45);opacity:0;transition:opacity .18s,transform .18s;pointer-events:none;max-width:88vw;text-align:center;';
+      document.body.appendChild(el);
+    }
+    el.textContent = msg;
+    requestAnimationFrame(() => { el.style.opacity = '1'; el.style.transform = 'translate(-50%,0)'; });
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { el.style.opacity = '0'; el.style.transform = 'translate(-50%,14px)'; }, 1900);
+  }
+  window.__gdmToast = toast;
+
+  async function copyText(text) {
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+    } catch (_) { /* fallback */ }
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.cssText = 'position:fixed;left:-9999px;top:0;';
+      document.body.appendChild(ta);
+      ta.focus(); ta.select();
+      const ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    } catch (_) { return false; }
+  }
+  window.__gdmCopy = copyText;
+
+  /* ---------- resaltado de sintaxis ---------- */
+  const LUA_KW = new Set(('and break do else elseif end false for function goto if in local nil not or repeat return then true until while').split(' '));
+  const LUA_BI = new Set(('btn btnp cls pset pget sget sset fget fset print cursor color circ circfill oval ovalfill line rect rectfill rrect rrectfill pal palt fillp spr sspr map mget mset tline camera clip cls add del deli count all foreach pairs flr ceil cos sin atan2 sqrt abs rnd srand mid min max t time stat sfx music poke peek memcpy memset sub tostr tonum split stop run reset flip assert'.split(' ')));
+  const GD_KW = new Set(('func var const static extends class_name signal func if elif else for while match return and or not in is as pass break continue await class enum').split(' '));
+  const GD_BI = new Set(('Vector2 Vector2i Vector3 Color Input InputEvent CharacterBody2D Node2D Sprite2D PointLight2D CanvasModulate LightOccluder2D GradientTexture2D Texture2D Camera2D RayCast2D Area2D CollisionShape2D Timer Tween create_tween move_toward clamp lerp lerp_angle abs min max sign exp randf randi randi_range randf_range deg_to_rad rad_to_deg sin cos PI TAU INF'.split(' ')));
+  const GLSL_KW = new Set(('shader_type uniform varying void bool float int vec2 vec3 vec4 mat2 mat3 mat4 return if else in out inout const true false discard struct').split(' '));
+  const GLSL_BI = new Set(('canvas_item source_color hint_range UV TIME COLOR TEXTURE TEXTURE_PIXEL_SIZE SCREEN_UV VERTEX FRAGCOORD LIGHT_VERTEX SHADOW_VERTEX LIGHT_COLOR LIGHT_ENERGY LIGHT_DIRECTION LIGHT mix floor smoothstep clamp step fract sin cos length normalize texture dot').split(' '));
+  const JS_KW = new Set(('const let var function return if else for while of in new class extends this true false null undefined async await try catch switch case break continue typeof throw import export default').split(' '));
+  const JS_BI = new Set(('Math Array Object Set Map Number String Boolean JSON console document window requestAnimationFrame cancelAnimationFrame performance localStorage parseInt parseFloat isFinite isNaN Date Infinity NaN undefined').split(' '));
+  const LANG_LABEL = {
+    lua: 'PICO-8 Lua', gd: 'GDScript 4', glsl: 'Godot Shader', js: 'JavaScript',
+    text: 'Texto', pseudo: 'Pseudocódigo', bash: 'Terminal',
+  };
+  const LANG_FILE = { lua: 'main.lua', gd: 'script.gd', glsl: 'efecto.gdshader', js: 'script.js', text: 'notas.txt', pseudo: 'algoritmo.pseudo', bash: 'comandos.sh' };
+
+  function highlight(code, lang) {
+    if (lang !== 'lua' && lang !== 'gd' && lang !== 'glsl' && lang !== 'js') return escHtml(code);
+    const isLua = lang === 'lua';
+    const isGlsl = lang === 'glsl';
+    const isJs = lang === 'js';
+    const kw = isLua ? LUA_KW : isGlsl ? GLSL_KW : isJs ? JS_KW : GD_KW;
+    const bi = isLua ? LUA_BI : isGlsl ? GLSL_BI : isJs ? JS_BI : GD_BI;
+    const re = isLua
+      ? /(--[^\n]*)|("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|(@?[A-Za-z_]\w*)|\b(0x[0-9a-fA-F]+|\d+(?:\.\d+)?)\b/g
+      : isGlsl || isJs
+        ? /(\/\/[^\n]*)|("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|`(?:\\.|[^`\\])*`)|([A-Za-z_$]\w*)|\b(\d+(?:\.\d+)?)\b/g
+        : /(#[^\n]*)|("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|(@?[A-Za-z_]\w*)|\b(0x[0-9a-fA-F]+|\d+(?:\.\d+)?)\b/g;
+    let out = '';
+    let last = 0;
+    let m;
+    while ((m = re.exec(code)) !== null) {
+      if (m.index > last) out += escHtml(code.slice(last, m.index));
+      last = re.lastIndex;
+      const tok = m[0];
+      if (m[1] !== undefined) {
+        out += `<span class="tok-c">${escHtml(tok)}</span>`;
+      } else if (m[2] !== undefined) {
+        out += `<span class="tok-s">${escHtml(tok)}</span>`;
+      } else if (m[3] !== undefined) {
+        if (tok.startsWith('@')) {
+          out += `<span class="tok-k">${escHtml(tok)}</span>`;
+        } else {
+          const next = code.slice(re.lastIndex).match(/^\s*\(/);
+          if (kw.has(tok)) out += `<span class="tok-k">${escHtml(tok)}</span>`;
+          else if (bi.has(tok) || next) out += `<span class="tok-f">${escHtml(tok)}</span>`;
+          else out += escHtml(tok);
+        }
+      } else if (m[4] !== undefined) {
+        out += `<span class="tok-n">${escHtml(tok)}</span>`;
+      } else {
+        out += escHtml(tok);
+      }
+    }
+    if (last < code.length) out += escHtml(code.slice(last));
+    return out;
+  }
+  window.__gdmHighlight = highlight;
+
+  /* ---------- utilidades de código ---------- */
+  function rawCode(panel) {
+    const codeEl = panel.querySelector('pre code');
+    return codeEl ? codeEl.textContent.replace(/\n+$/, '') : '';
+  }
+
+  function buildCart(code, gfx) {
+    let out = 'pico-8 cartridge // http://www.pico-8.com\nversion 42\n__lua__\n' + code + '\n';
+    if (gfx && gfx.length) {
+      out += '__gfx__\n' + gfx.join('\n') + '\n';
+    }
+    return out;
+  }
+
+  function downloadBlob(name, text, type = 'text/plain') {
+    const blob = new Blob([text], { type });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+  }
+
+  function initCodePanels() {
+    $$('.code-panel').forEach((panel) => {
+      const codeEl = panel.querySelector('pre code');
+      if (!codeEl) return;
+      const raw = codeEl.textContent.replace(/^\n+/, '').replace(/\n+$/, '');
+      const lang = panel.dataset.lang || 'lua';
+      const file = panel.dataset.file || LANG_FILE[lang] || 'main.lua';
+      const cart = panel.dataset.cart || '';
+      codeEl.innerHTML = highlight(raw, lang);
+
+      if (!panel.querySelector('.code-head')) {
+        const head = document.createElement('div');
+        head.className = 'code-head';
+        const langLabel = LANG_LABEL[lang] || lang;
+        head.innerHTML = `<span class="lang">${langLabel}</span>` +
+          `<span class="file">${escHtml(file)}</span><span class="spacer"></span>`;
+        const copyBtn = document.createElement('button');
+        copyBtn.type = 'button'; copyBtn.textContent = 'Copiar';
+        copyBtn.addEventListener('click', async () => {
+          const ok = await copyText(rawCode(panel));
+          copyBtn.textContent = ok ? '¡Copiado!' : 'No se pudo';
+          copyBtn.classList.toggle('ok', ok);
+          setTimeout(() => { copyBtn.textContent = 'Copiar'; copyBtn.classList.remove('ok'); }, 1400);
+        });
+        head.appendChild(copyBtn);
+        if (cart) {
+          const dl = document.createElement('button');
+          dl.type = 'button'; dl.textContent = 'Descargar .p8';
+          dl.title = 'Cartucho PICO-8 listo para abrir con LOAD';
+          dl.addEventListener('click', () => {
+            const gfx = (window.P8_CART_GFX || {})[cart] || null;
+            downloadBlob(cart.replace(/^p8-/, '') + '.p8', buildCart(rawCode(panel), gfx), 'text/plain');
+            toast('Cartucho .p8 descargado · ábrelo con LOAD');
+          });
+          head.appendChild(dl);
+        }
+        panel.insertBefore(head, panel.firstChild);
+      }
+    });
+  }
+
+  /* ---------- navegación ---------- */
+  function initNav() {
+    const body = document.body;
+    const menuBtn = $('#menuBtn');
+    const scrim = $('#scrim');
+    const closeNav = () => body.classList.remove('nav-open');
+    if (menuBtn) menuBtn.addEventListener('click', () => body.classList.toggle('nav-open'));
+    if (scrim) scrim.addEventListener('click', closeNav);
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeNav(); });
+
+    const links = $$('.nav a[href^="#"]');
+    const targets = links
+      .map((a) => ({ a, el: document.getElementById(a.getAttribute('href').slice(1)) }))
+      .filter((x) => x.el);
+
+    links.forEach((a) => a.addEventListener('click', () => { if (window.innerWidth <= 900) closeNav(); }));
+
+    let ticking = false;
+    function updateActive() {
+      ticking = false;
+      const y = window.scrollY + 130;
+      let current = null;
+      for (const t of targets) {
+        const top = t.el.getBoundingClientRect().top + window.scrollY;
+        if (top <= y) current = t;
+        else break;
+      }
+      if (!current && targets.length) current = targets[0];
+      links.forEach((a) => a.classList.remove('active'));
+      if (current) {
+        current.a.classList.add('active');
+        // si es una subsección, marcar también el enlace de capítulo
+        $$('.nav a[data-chapter="' + (current.a.dataset.chapter || '') + '"]').forEach((a) => {
+          if (a !== current.a && current.a.dataset.sub === '1') a.classList.add('active');
+        });
+      }
+    }
+    window.addEventListener('scroll', () => {
+      if (!ticking) { ticking = true; requestAnimationFrame(updateActive); }
+    }, { passive: true });
+    window.addEventListener('resize', updateActive);
+    updateActive();
+  }
+
+  /* ---------- tema ---------- */
+  function initTheme() {
+    const root = document.documentElement;
+    const btn = $('#themeBtn');
+    let saved = null;
+    try { saved = localStorage.getItem('gdm-theme'); } catch (_) {}
+    if (saved === 'light') root.setAttribute('data-theme', 'light');
+    const sync = () => {
+      const light = root.getAttribute('data-theme') === 'light';
+      if (btn) { btn.textContent = light ? '☀' : '☾'; btn.title = light ? 'Tema oscuro' : 'Tema claro'; }
+    };
+    sync();
+    if (btn) btn.addEventListener('click', () => {
+      const light = root.getAttribute('data-theme') === 'light';
+      if (light) root.removeAttribute('data-theme'); else root.setAttribute('data-theme', 'light');
+      try { localStorage.setItem('gdm-theme', light ? 'dark' : 'light'); } catch (_) {}
+      sync();
+    });
+  }
+
+  /* ---------- paleta ---------- */
+  function initPalette() {
+    $$('[data-palette]').forEach((grid) => {
+      if (grid.children.length) return;
+      P8_PALETTE.forEach(([hex, idx, name]) => {
+        const d = document.createElement('div');
+        d.className = 'pal';
+        d.innerHTML = `<button type="button" class="copy-hex" title="Copiar ${hex}" aria-label="Copiar ${hex}">` +
+          `<div class="swatch" style="background:${hex}"></div>` +
+          `<div class="meta"><b>${idx}</b>${name}<br>${hex.toLowerCase()}</div></button>`;
+        d.querySelector('button').addEventListener('click', async () => {
+          await copyText(hex.toLowerCase());
+          toast(`Color ${idx} (${hex.toLowerCase()}) copiado`);
+        });
+        grid.appendChild(d);
+      });
+    });
+  }
+
+  /* ---------- checklist de skills ---------- */
+  function initSkills() {
+    const inputs = $$('.skill input[data-skill]');
+    if (!inputs.length) return;
+    let state = {};
+    try { state = JSON.parse(localStorage.getItem('gdm-skills') || '{}') || {}; } catch (_) {}
+    const fill = $('#skillFill');
+    const text = $('#skillText');
+    const update = () => {
+      const done = inputs.filter((i) => i.checked).length;
+      const pct = Math.round((done / inputs.length) * 100);
+      if (fill) fill.style.width = pct + '%';
+      if (text) text.textContent = `${done} / ${inputs.length} · ${pct}%`;
+    };
+    inputs.forEach((inp) => {
+      const id = inp.dataset.skill;
+      inp.checked = !!state[id];
+      inp.addEventListener('change', () => {
+        state[id] = inp.checked;
+        try { localStorage.setItem('gdm-skills', JSON.stringify(state)); } catch (_) {}
+        update();
+      });
+    });
+    update();
+    const reset = $('#skillReset');
+    if (reset) reset.addEventListener('click', () => {
+      inputs.forEach((i) => { i.checked = false; state[i.dataset.skill] = false; });
+      try { localStorage.setItem('gdm-skills', '{}'); } catch (_) {}
+      update();
+      toast('Progreso reiniciado');
+    });
+  }
+
+  /* ---------- contadores ---------- */
+  function initCounts() {
+    // En multipágina los totales globales los inyecta el build ({{TOTAL_*}}).
+    const recipes = $$('.recipe').length;
+    const demos = $$('[data-demo]').length;
+    const chapters = $$('section.chapter').length;
+    // Solo rellena contadores de esta página si existen y no son estáticos.
+    if (!$$('[data-count]').length) return;
+    $$('[data-count="recipes"]').forEach((el) => { el.textContent = recipes; });
+    $$('[data-count="demos"]').forEach((el) => { el.textContent = demos; });
+    $$('[data-count="chapters"]').forEach((el) => { el.textContent = chapters; });
+  }
+
+  function init() {
+    initTheme();
+    initNav();
+    initCodePanels();
+    initPalette();
+    initSkills();
+    initCounts();
+    // año / footer
+    const y = $('#year'); if (y) y.textContent = String(new Date().getFullYear());
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+
+/* ============================================================
+   Interacciones DOM: pestañas, filtros y constructor MDA.
+   ============================================================ */
+(() => {
+  'use strict';
+
+  const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+
+  /* ---------- pestañas ---------- */
+  function initTabs() {
+    $$('[data-tabs]').forEach((tabs) => {
+      const buttons = $$('.tab-btn', tabs);
+      const panels = $$('.tab-panel', tabs);
+      const activate = (id) => {
+        buttons.forEach((b) => {
+          const on = b.dataset.tab === id;
+          b.classList.toggle('active', on);
+          b.setAttribute('aria-selected', on ? 'true' : 'false');
+        });
+        panels.forEach((p) => p.classList.toggle('active', p.dataset.panel === id));
+      };
+      buttons.forEach((b) => {
+        b.addEventListener('click', () => activate(b.dataset.tab));
+        b.addEventListener('keydown', (e) => {
+          if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+          const i = buttons.indexOf(b);
+          const next = buttons[(i + (e.key === 'ArrowRight' ? 1 : buttons.length - 1)) % buttons.length];
+          next.focus(); activate(next.dataset.tab);
+        });
+      });
+      if (buttons.length) activate(buttons.find((b) => b.classList.contains('active'))?.dataset.tab || buttons[0].dataset.tab);
+    });
+  }
+
+  /* ---------- filtros ---------- */
+  function initFilters() {
+    $$('[data-filter-group]').forEach((group) => {
+      const buttons = $$('.filter-btn', group);
+      const scope = group.closest('[data-filter-scope]') || group.parentElement;
+      const items = $$('[data-filter-item]', scope);
+      const apply = (filter) => {
+        buttons.forEach((b) => b.classList.toggle('active', b.dataset.filter === filter));
+        items.forEach((item) => {
+          const tags = (item.dataset.tags || '').split(/\s+/);
+          item.classList.toggle('is-hidden', filter !== 'all' && !tags.includes(filter));
+        });
+      };
+      buttons.forEach((b) => b.addEventListener('click', () => apply(b.dataset.filter)));
+      apply(buttons.find((b) => b.classList.contains('active'))?.dataset.filter || 'all');
+    });
+  }
+
+  /* ---------- constructor MDA ---------- */
+  const MDA_MAP = {
+    coyote: {
+      dynamics: ['perdona errores de timing', 'el jugador arriesga saltos al borde', 'menos frustración en huecos'],
+      aesthetics: ['Competencia', 'Sensación de control', 'Desafío justo'],
+    },
+    risk: {
+      dynamics: ['el jugador decide cuándo arriesgar', 'tensión creciente', 'codicia vs seguridad'],
+      aesthetics: ['Tensión', 'Suspense', 'Emoción'],
+    },
+    economy: {
+      dynamics: ['trade-offs entre gastar y ahorrar', 'crecimiento compuesto', 'decisiones cada vez más espaciadas'],
+      aesthetics: ['Estrategia', 'Progresión', 'Expresión'],
+    },
+    rng: {
+      dynamics: ['rachas buenas y malas', 'necesidad de gestionar varianza', 'momentos memorables'],
+      aesthetics: ['Sorpresa', 'Drama', 'Azar'],
+    },
+    skill: {
+      dynamics: ['el dominio mejora los resultados', 'curva de aprendizaje', 'maestría visible'],
+      aesthetics: ['Maestría', 'Competencia', 'Logro'],
+    },
+    progression: {
+      dynamics: ['objetivos a corto y largo plazo', 'poda y reinicio', 'optimización del build'],
+      aesthetics: ['Logro', 'Fantasía', 'Progresión'],
+    },
+    combo: {
+      dynamics: ['ritmo y encadenamiento', 'feedback inmediato', 'castigo por pausa'],
+      aesthetics: ['Flow', 'Expresión', 'Sensación rítmica'],
+    },
+    social: {
+      dynamics: ['coordinación', 'comparación', 'ayuda mutua'],
+      aesthetics: ['Compañerismo', 'Estatus', 'Comunidad'],
+    },
+    hidden: {
+      dynamics: ['especulación', 'deducción', 'información asimétrica'],
+      aesthetics: ['Misterio', 'Descubrimiento', 'Bloqueo'],
+    },
+    procedural: {
+      dynamics: ['cada partida es distinta', 'improvisación', 'no se puede memorizar'],
+      aesthetics: ['Descubrimiento', 'Variedad', 'Sorpresa'],
+    },
+  };
+
+  function initMDA() {
+    $$('[data-mda]').forEach((widget) => {
+      const checks = $$('input[type="checkbox"][data-mda-mech]', widget);
+      const out = widget.querySelector('[data-mda-out]');
+      if (!checks.length || !out) return;
+      const render = () => {
+        const picked = checks.filter((c) => c.checked).map((c) => c.dataset.mdaMech);
+        if (!picked.length) {
+          out.innerHTML = '<p class="mda-empty">Marca una o varias mecánicas para ver qué dinámicas generan y qué estéticas producen.</p>';
+          return;
+        }
+        const dyn = [];
+        const aes = new Set();
+        picked.forEach((k) => {
+          const m = MDA_MAP[k];
+          if (!m) return;
+          m.dynamics.forEach((d) => dyn.push(d));
+          m.aesthetics.forEach((a) => aes.add(a));
+        });
+        out.innerHTML =
+          `<h4>Mecánicas elegidas</h4><div>${picked.map((k) => {
+            const lbl = checks.find((c) => c.dataset.mdaMech === k);
+            return `<span class="mda-tag">${lbl ? lbl.closest('label').querySelector('b').textContent : k}</span>`;
+          }).join('')}</div>` +
+          `<h4>Dinámicas emergentes (el comportamiento real)</h4><ul>${dyn.map((d) => `<li>${d}</li>`).join('')}</ul>` +
+          `<h4>Estéticas que el jugador siente</h4><div>${[...aes].map((a) => `<span class="mda-tag">${a}</span>`).join('')}</div>`;
+      };
+      checks.forEach((c) => c.addEventListener('change', render));
+      render();
+    });
+  }
+
+  function init() {
+    initTabs();
+    initFilters();
+    initMDA();
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+
+/* ============================================================
+   Motor de demos en canvas + utilidades PICO-8 (paleta, fuente
+   3x5, sprites, patrones de trama FILLP, cartuchos .p8).
+   ============================================================ */
+(() => {
+  'use strict';
+
+  /* Paleta oficial de PICO-8 (16 colores) */
+  const P8 = [
+    '#000000', '#1d2b53', '#7e2553', '#008751',
+    '#ab5236', '#5f574f', '#c2c3c7', '#fff1e8',
+    '#ff004d', '#ffa300', '#ffec27', '#00e436',
+    '#29adff', '#83769c', '#ff77a8', '#ffccaa',
+  ];
+  window.P8 = P8;
+  window.P8_CART_GFX = window.P8_CART_GFX || {};
+
+  /* ---------- fuente 3x5 ---------- */
+  const FONT = {
+    ' ': ['000', '000', '000', '000', '000'],
+    'A': ['010', '101', '111', '101', '101'],
+    'B': ['110', '101', '110', '101', '110'],
+    'C': ['011', '100', '100', '100', '011'],
+    'D': ['110', '101', '101', '101', '110'],
+    'E': ['111', '100', '110', '100', '111'],
+    'F': ['111', '100', '110', '100', '100'],
+    'G': ['011', '100', '101', '101', '011'],
+    'H': ['101', '101', '111', '101', '101'],
+    'I': ['111', '010', '010', '010', '111'],
+    'J': ['001', '001', '001', '101', '010'],
+    'K': ['101', '101', '110', '101', '101'],
+    'L': ['100', '100', '100', '100', '111'],
+    'M': ['101', '111', '111', '101', '101'],
+    'N': ['110', '101', '101', '101', '101'],
+    'O': ['010', '101', '101', '101', '010'],
+    'P': ['110', '101', '110', '100', '100'],
+    'Q': ['010', '101', '101', '110', '011'],
+    'R': ['110', '101', '110', '101', '101'],
+    'S': ['011', '100', '010', '001', '110'],
+    'T': ['111', '010', '010', '010', '010'],
+    'U': ['101', '101', '101', '101', '111'],
+    'V': ['101', '101', '101', '101', '010'],
+    'W': ['101', '101', '111', '111', '101'],
+    'X': ['101', '101', '010', '101', '101'],
+    'Y': ['101', '101', '010', '010', '010'],
+    'Z': ['111', '001', '010', '100', '111'],
+    '0': ['111', '101', '101', '101', '111'],
+    '1': ['010', '110', '010', '010', '111'],
+    '2': ['110', '001', '010', '100', '111'],
+    '3': ['110', '001', '010', '001', '110'],
+    '4': ['101', '101', '111', '001', '001'],
+    '5': ['111', '100', '110', '001', '110'],
+    '6': ['011', '100', '111', '101', '111'],
+    '7': ['111', '001', '010', '010', '010'],
+    '8': ['111', '101', '111', '101', '111'],
+    '9': ['111', '101', '111', '001', '110'],
+    '.': ['000', '000', '000', '000', '010'],
+    ',': ['000', '000', '000', '010', '100'],
+    ':': ['000', '010', '000', '010', '000'],
+    '!': ['010', '010', '010', '000', '010'],
+    '?': ['110', '001', '010', '000', '010'],
+    '-': ['000', '000', '111', '000', '000'],
+    '+': ['000', '010', '111', '010', '000'],
+    '/': ['001', '001', '010', '100', '100'],
+    '%': ['101', '001', '010', '100', '101'],
+    '=': ['000', '111', '000', '111', '000'],
+    '(': ['010', '100', '100', '100', '010'],
+    ')': ['010', '001', '001', '001', '010'],
+    '[': ['110', '100', '100', '100', '110'],
+    ']': ['011', '001', '001', '001', '011'],
+    '#': ['101', '111', '101', '111', '101'],
+    '_': ['000', '000', '000', '000', '111'],
+    "'": ['010', '010', '000', '000', '000'],
+    '*': ['000', '101', '010', '101', '000'],
+    '>': ['100', '010', '001', '010', '100'],
+    '<': ['001', '010', '100', '010', '001'],
+  };
+  const FONT_MISSING = ['111', '101', '101', '101', '111'];
+
+  function drawText(ctx, str, x, y, color, scale = 1) {
+    str = String(str).toUpperCase();
+    ctx.fillStyle = typeof color === 'number' ? P8[color] : color;
+    let cx = Math.round(x);
+    const cy = Math.round(y);
+    for (const ch of str) {
+      const g = FONT[ch] || FONT_MISSING;
+      for (let row = 0; row < 5; row++) {
+        const line = g[row];
+        for (let col = 0; col < 3; col++) {
+          if (line[col] === '1') ctx.fillRect(cx + col * scale, cy + row * scale, scale, scale);
+        }
+      }
+      cx += 4 * scale;
+    }
+  }
+  const textWidth = (str, scale = 1) => String(str).length * 4 * scale - scale;
+
+  /* ---------- sprites ---------- */
+  function makeSprite(rows) {
+    const h = rows.length, w = rows[0].length;
+    const c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    const x = c.getContext('2d');
+    for (let y = 0; y < h; y++) {
+      for (let i = 0; i < w; i++) {
+        const ch = rows[y][i];
+        if (ch === '.' || ch === ' ') continue;
+        x.fillStyle = P8[parseInt(ch, 16)] || '#f0f';
+        x.fillRect(i, y, 1, 1);
+      }
+    }
+    return c;
+  }
+  function drawSprite(ctx, spr, x, y, flipX = false, flipY = false) {
+    const w = spr.width, h = spr.height;
+    ctx.save();
+    ctx.translate(Math.round(x) + (flipX ? w : 0), Math.round(y) + (flipY ? h : 0));
+    ctx.scale(flipX ? -1 : 1, flipY ? -1 : 1);
+    ctx.drawImage(spr, 0, 0);
+    ctx.restore();
+  }
+
+  /* ---------- tramas 4x4 (FILLP) ---------- */
+  function bitsFromInt(n) {
+    const bits = [];
+    for (let i = 0; i < 16; i++) bits.push(Boolean(n & (1 << (15 - i))));
+    return bits;
+  }
+  function intFromBits(bits) {
+    let n = 0;
+    for (let i = 0; i < 16; i++) if (bits[i]) n |= (1 << (15 - i));
+    return n;
+  }
+  /* Crea un patrón repetible 4x4 (anclado al origen del canvas). */
+  function makePattern(ctx, bits, colorA, colorB, transparentB = false) {
+    const tile = document.createElement('canvas');
+    tile.width = 4; tile.height = 4;
+    const t = tile.getContext('2d');
+    for (let i = 0; i < 16; i++) {
+      const x = i % 4, y = (i / 4) | 0;
+      if (bits[i]) { t.fillStyle = colorA; t.fillRect(x, y, 1, 1); }
+      else if (!transparentB && colorB) { t.fillStyle = colorB; t.fillRect(x, y, 1, 1); }
+    }
+    return ctx.createPattern(tile, 'repeat');
+  }
+
+  /* Genera las 8 primeras filas de __gfx__ (4 sprites de 8x8: 0..3). */
+  function makeGfx4(frames) {
+    const rows = [];
+    for (let y = 0; y < 8; y++) {
+      let row = '';
+      for (let s = 0; s < 4; s++) {
+        const line = (frames[s] && frames[s][y] ? frames[s][y] : '........');
+        row += line.replace(/\./g, '0').slice(0, 8).padEnd(8, '0');
+      }
+      rows.push(row.padEnd(128, '0'));
+    }
+    return rows;
+  }
+  window.P8H = { drawText, textWidth, makeSprite, drawSprite, makePattern, bitsFromInt, intFromBits, makeGfx4 };
+
+  /* ---------- registro de demos ---------- */
+  const defs = {};
+  function defineDemo(id, def) { defs[id] = def; }
+  window.__gdmDefineDemo = defineDemo;
+
+  const KEY_CODES = new Set([
+    'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space', 'Enter', 'Tab',
+    'ShiftLeft', 'ShiftRight',
+    'KeyA', 'KeyB', 'KeyC', 'KeyD', 'KeyE', 'KeyF', 'KeyG', 'KeyH', 'KeyI', 'KeyJ', 'KeyK', 'KeyL', 'KeyM',
+    'KeyN', 'KeyO', 'KeyP', 'KeyQ', 'KeyR', 'KeyS', 'KeyT', 'KeyU', 'KeyV', 'KeyW', 'KeyX', 'KeyY', 'KeyZ',
+    'Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5',
+  ]);
+  const BTN_CODES = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'KeyZ', 'KeyX'];
+
+  function bootDemos() {
+    window.__gdmDemos = window.__gdmDemos || {};
+    const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    document.querySelectorAll('[data-demo]').forEach((root) => {
+      const id = root.dataset.demo;
+      const def = defs[id];
+      const canvas = root.querySelector('canvas');
+      if (!canvas) return;
+      if (!def) { console.warn('[gdm] demo sin definición:', id); return; }
+
+      const ctx = canvas.getContext('2d');
+      const [W, H] = def.size || [128, 128];
+      canvas.width = W; canvas.height = H;
+      canvas.classList.toggle('pixel', def.pixel !== false);
+      ctx.imageSmoothingEnabled = def.pixel === false;
+
+      const interactive = !!def.keys;
+      if (interactive) {
+        canvas.tabIndex = 0;
+        canvas.setAttribute('role', 'application');
+        canvas.setAttribute('aria-label', def.label || 'Demo interactiva');
+      }
+
+      const keys = new Set();
+      const vkeys = new Set();
+      let prev = new Set();
+      const pointer = { x: W / 2, y: H / 2, down: false, inside: false };
+      const clickHandlers = [];
+      const paramHandlers = [];
+
+      const q = (name) => root.querySelector('[data-param="' + name + '"]');
+      const env = {
+        root, canvas, ctx, W, H, P8, pointer, q,
+        down: (code) => keys.has(code) || vkeys.has(code),
+        just: (code) => (keys.has(code) || vkeys.has(code)) && !prev.has(code),
+        btn: (i) => keys.has(BTN_CODES[i]) || vkeys.has(BTN_CODES[i]),
+        btnp: (i) => (keys.has(BTN_CODES[i]) || vkeys.has(BTN_CODES[i])) && !prev.has(BTN_CODES[i]),
+        val: (name, d) => {
+          const el = q(name);
+          if (!el) return d;
+          if (el.type === 'checkbox') return el.checked;
+          if (el.type === 'range' || el.type === 'number') return parseFloat(el.value);
+          return el.value;
+        },
+        flag: (name, d = true) => {
+          const el = q(name);
+          return el ? (el.type === 'checkbox' ? el.checked : true) : d;
+        },
+        onParam: (name, ev, fn) => {
+          const el = q(name);
+          if (!el) return;
+          el.addEventListener(ev, fn);
+          paramHandlers.push([el, ev, fn]);
+        },
+        onPointerDown: (fn) => clickHandlers.push(fn),
+        // helpers de dibujo PICO-8
+        text: (s, x, y, c, sc = 1) => drawText(ctx, s, x, y, c, sc),
+        sprite: (art, x, y, fx = false, fy = false) => drawSprite(ctx, art, x, y, fx, fy),
+        // color con paleta remapeada
+        pal: (idx, map) => P8[map ? map[idx] : idx],
+      };
+
+      function logical(e) {
+        const r = canvas.getBoundingClientRect();
+        return {
+          x: (e.clientX - r.left) / r.width * W,
+          y: (e.clientY - r.top) / r.height * H,
+        };
+      }
+
+      /* teclado */
+      if (interactive) {
+        canvas.addEventListener('keydown', (e) => {
+          if (!KEY_CODES.has(e.code)) return;
+          e.preventDefault();
+          keys.add(e.code);
+        });
+        canvas.addEventListener('keyup', (e) => {
+          if (KEY_CODES.has(e.code)) { e.preventDefault(); keys.delete(e.code); }
+        });
+        canvas.addEventListener('blur', () => keys.clear());
+        canvas.addEventListener('focus', () => root.classList.add('focus'));
+        canvas.addEventListener('blur', () => root.classList.remove('focus'));
+      }
+
+      /* ratón / táctil */
+      canvas.addEventListener('pointermove', (e) => {
+        const p = logical(e);
+        pointer.x = p.x; pointer.y = p.y; pointer.inside = true;
+      });
+      canvas.addEventListener('pointerleave', () => { pointer.inside = false; });
+      canvas.addEventListener('pointerdown', (e) => {
+        const p = logical(e);
+        pointer.x = p.x; pointer.y = p.y; pointer.down = true; pointer.inside = true;
+        if (interactive) canvas.focus({ preventScroll: true });
+        clickHandlers.forEach((fn) => fn(p.x, p.y, e));
+        if (def.preventDefault !== false) e.preventDefault();
+      });
+      window.addEventListener('pointerup', () => { pointer.down = false; });
+      canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+
+      /* mando táctil */
+      const padBtns = root.querySelectorAll('.pad button[data-key]');
+      padBtns.forEach((b) => {
+        const code = b.dataset.key;
+        const press = (e) => { e.preventDefault(); vkeys.add(code); b.classList.add('down'); if (interactive) canvas.focus({ preventScroll: true }); };
+        const release = (e) => { if (e) e.preventDefault(); vkeys.delete(code); b.classList.remove('down'); };
+        b.addEventListener('pointerdown', press);
+        b.addEventListener('pointerup', release);
+        b.addEventListener('pointercancel', release);
+        b.addEventListener('pointerleave', release);
+      });
+
+      /* ciclo de vida */
+      let api;
+      try {
+        api = def.create(env) || {};
+      } catch (err) {
+        console.error('[gdm] error creando demo', id, err);
+        root.insertAdjacentHTML('beforeend', '<p class="demo-hint" style="color:#ff7b7b">Error al iniciar la demo (ver consola).</p>');
+        return;
+      }
+      if (typeof api.draw !== 'function') api.draw = () => {};
+
+      const fps = def.fps || 30;
+      const stepMs = 1000 / fps;
+      let running = false, visible = false, raf = 0, last = 0, acc = 0, ticks = 0;
+      const record = { root, canvas, env, api, ticks: () => ticks, running: () => running };
+      // Gancho de depuración/pruebas: un tick síncrono idéntico al del bucle real.
+      record.step = (dt) => {
+        api.update(env, typeof dt === 'number' ? dt : stepMs / 1000);
+        prev = snapshotKeys();
+        ticks++;
+        api.draw(env);
+      };
+      window.__gdmDemos[id] = record;
+
+      function snapshotKeys() {
+        const s = new Set(keys);
+        vkeys.forEach((k) => s.add(k));
+        return s;
+      }
+      function frame(ts) {
+        if (!running) return;
+        raf = requestAnimationFrame(frame);
+        if (!last) last = ts;
+        let dt = ts - last;
+        last = ts;
+        if (dt > 250) dt = stepMs;
+        acc += dt;
+        let guard = 0;
+        while (acc >= stepMs && guard++ < 4) {
+          const t0 = performance.now();
+          try { api.update(env, stepMs / 1000); } catch (err) {
+            console.error('[gdm] error en update', id, err);
+            stop(); return;
+          }
+          prev = snapshotKeys();
+          ticks++;
+          acc -= stepMs;
+          if (performance.now() - t0 > 60) { acc = 0; break; } // no acumular retraso
+        }
+        if (acc > stepMs * 4) acc = 0;
+        try { api.draw(env); } catch (err) {
+          console.error('[gdm] error en draw', id, err);
+          stop();
+        }
+      }
+      function start() {
+        if (running) return;
+        running = true; last = 0; acc = 0;
+        raf = requestAnimationFrame(frame);
+      }
+      function stop() {
+        running = false;
+        cancelAnimationFrame(raf);
+      }
+
+      if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver((entries) => {
+          visible = entries[0].isIntersecting;
+          if (visible) start(); else stop();
+        }, { rootMargin: '140px 0px' });
+        io.observe(root);
+      } else {
+        start();
+      }
+
+      // primer dibujo inmediato para que no esté en blanco mientras carga
+      try { api.draw(env); } catch (err) { console.error('[gdm] error en draw inicial', id, err); }
+
+      record.restart = () => { acc = 0; last = 0; if (visible) start(); };
+      void reduceMotion;
+    });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootDemos);
+  else bootDemos();
+})();
+
+/* ============================================================
+   Demo incremental: inc-clicker
+   Mini juego idle con 3 generadores, coste geométrico (1.15×),
+   clic manual, ingresos pasivos, avance rápido y prestigio.
+   ============================================================ */
+(() => {
+  'use strict';
+  const define = window.__gdmDefineDemo;
+  const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+  const MONO = '600 10px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+
+  const BUILDINGS = [
+    { name: 'Curiosear', baseCost: 15, baseCps: 0.5, color: '#ffcf5c' },
+    { name: 'Mina', baseCost: 100, baseCps: 4, color: '#5fd6c8' },
+    { name: 'Fábrica', baseCost: 1100, baseCps: 30, color: '#ff7d9c' },
+  ];
+  const GOAL = 1000; // total de la run para poder ascender
+
+  function pill(ctx, text, x, y, align = 'left', fg = '#e9effb', bg = 'rgba(8,12,22,0.74)') {
+    ctx.font = MONO; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+    const w = ctx.measureText(text).width;
+    let bx = x;
+    if (align === 'center') bx = x - w / 2; else if (align === 'right') bx = x - w;
+    ctx.fillStyle = bg;
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(bx - 6, y - 8.5, w + 12, 17, 5); else ctx.rect(bx - 6, y - 8.5, w + 12, 17);
+    ctx.fill();
+    ctx.fillStyle = fg; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+    ctx.fillText(text, bx, y + 0.5);
+  }
+  const fmt = (n) => {
+    if (n >= 1e9) return (n / 1e9).toFixed(2) + 'B';
+    if (n >= 1e6) return (n / 1e6).toFixed(2) + 'M';
+    if (n >= 1e4) return (n / 1e3).toFixed(1) + 'k';
+    if (n >= 100) return Math.round(n).toString();
+    return (Math.round(n * 10) / 10).toString();
+  };
+
+  define('inc-clicker', {
+    fps: 30, size: [420, 260], pixel: false, keys: false, label: 'Mini juego incremental',
+    create(env) {
+      const W = 420, H2 = 260;
+      const st = {
+        cookies: 0, total: 0, allTime: 0, clicks: 0, chips: 0, ascensions: 0,
+        buildings: [0, 0, 0], cps: 0, mult: 1, time: 0,
+        pops: [], history: [], histT: 0, t: 0, lastMsg: null, msgT: 0, pulse: 0, autoT: 0,
+      };
+      function growth() { return clamp(env.val('growth', 1.15), 1.01, 1.5); }
+      function costOf(i) { return BUILDINGS[i].baseCost * Math.pow(growth(), st.buildings[i]); }
+      function recalc() {
+        const g = growth();
+        st.mult = 1 + st.chips * 0.1;
+        let cps = 0;
+        BUILDINGS.forEach((b, i) => { cps += st.buildings[i] * b.baseCps; });
+        st.cps = cps * st.mult;
+        // costes (se leen con costOf; aquí nada más que saneza)
+        void g;
+      }
+      function reset(full = true) {
+        st.cookies = 0; st.total = 0; st.buildings = [0, 0, 0]; st.time = 0; st.pops = []; st.history = []; st.histT = 0;
+        st.lastMsg = null; st.msgT = 0; st.pulse = 0; st.autoT = 0;
+        if (full) { st.allTime = 0; st.clicks = 0; st.chips = 0; st.ascensions = 0; }
+        recalc();
+      }
+      reset(true);
+      function popup(text, x, y, col = '#7ff0b3') { st.pops.push({ text, x, y, t: 0.9, col }); if (st.pops.length > 24) st.pops.shift(); }
+      function clickCookie() {
+        const v = 1 * st.mult;
+        st.cookies += v; st.total += v; st.allTime += v; st.clicks++; st.pulse = 0.18;
+        popup('+' + fmt(v), 92 + (Math.random() - 0.5) * 40, 112 + (Math.random() - 0.5) * 16, '#ffe9a8');
+      }
+      function buy(i) {
+        const c = costOf(i);
+        if (st.cookies < c) { st.lastMsg = `Faltan ${fmt(c - st.cookies)} cookies`; st.msgT = 1.2; return; }
+        st.cookies -= c; st.buildings[i]++; recalc();
+        popup(`+1 ${BUILDINGS[i].name}`, 286, 58 + i * 38 + 6, BUILDINGS[i].color);
+        st.lastMsg = `${BUILDINGS[i].name} comprado`; st.msgT = 1;
+      }
+      function ascendGain() { return Math.floor(Math.sqrt(st.total / GOAL)); }
+      function ascend() {
+        const gain = ascendGain();
+        if (st.total < GOAL || gain < 1) { st.lastMsg = `Necesitas ${GOAL} totales en la run (llevas ${fmt(st.total)})`; st.msgT = 1.4; return; }
+        st.chips += gain; st.ascensions++;
+        st.cookies = 0; st.total = 0; st.buildings = [0, 0, 0]; st.history = [];
+        recalc();
+        popup(`ASCENSIÓN +${gain} chips`, 210, 120, '#ffcf5c');
+        st.lastMsg = `+${gain} chips · multiplicador ×${st.mult.toFixed(1)}`; st.msgT = 1.6;
+      }
+      function skip(sec) {
+        const gain = st.cps * sec;
+        st.cookies += gain; st.total += gain; st.allTime += gain; st.time += sec;
+        st.history.push({ t: st.time, cps: st.cps });
+        if (st.history.length > 200) st.history.shift();
+        popup(`+${fmt(gain)} (${sec}s)`, 300, 220, '#5fd6c8');
+      }
+      env.onParam('click', 'click', clickCookie);
+      env.onParam('buy0', 'click', () => buy(0));
+      env.onParam('buy1', 'click', () => buy(1));
+      env.onParam('buy2', 'click', () => buy(2));
+      env.onParam('ascend', 'click', ascend);
+      env.onParam('skip10', 'click', () => skip(10));
+      env.onParam('reset', 'click', () => reset(true));
+      env.onParam('growth', 'input', () => { recalc(); });
+      env.onPointerDown((x, y) => {
+        // clic sobre la galleta o en cualquier zona libre de la mitad izquierda
+        if (x < 160) clickCookie(); else if (y > 60 && y < 174) { const i = Math.floor((y - 54) / 38); if (i >= 0 && i < 3) buy(i); }
+      });
+
+      return {
+        state: st, reset, costOf, ascendGain, draw(env2) {
+          const ctx = env2.ctx;
+          ctx.fillStyle = '#0c1120'; ctx.fillRect(0, 0, W, H2);
+          const bg = ctx.createLinearGradient(0, 0, 0, H2);
+          bg.addColorStop(0, 'rgba(255,125,156,0.08)'); bg.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H2);
+
+          // --- HUD superior ---
+          ctx.fillStyle = '#e9effb'; ctx.font = '800 22px ui-sans-serif, system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+          const cookiesText = fmt(st.cookies);
+          ctx.fillText(cookiesText, 14, 30);
+          const cookiesW = ctx.measureText(cookiesText).width;
+          ctx.fillStyle = '#9aa5c6'; ctx.font = MONO;
+          ctx.fillText('cookies', 22 + cookiesW, 28);
+          ctx.textAlign = 'right';
+          ctx.fillStyle = '#ffcf5c'; ctx.font = '700 11px ui-monospace, monospace';
+          ctx.fillText(`${fmt(st.cps)}/s`, W - 14, 22);
+          ctx.fillStyle = '#c39bff'; ctx.font = '600 9px ui-monospace, monospace';
+          ctx.fillText(`chips ${st.chips} · ×${st.mult.toFixed(1)} · total run ${fmt(st.total)}`, W - 14, 36);
+          ctx.fillStyle = '#6c7699'; ctx.font = '600 8.5px ui-monospace, monospace'; ctx.textAlign = 'left';
+          ctx.fillText('cookies/s ↑', 14, 52);
+
+          // --- galleta ---
+          const cx = 92, cy = 142;
+          const pr = 1 + Math.sin(st.t * 4) * 0.015 + st.pulse * 0.35;
+          if (st.pulse > 0) st.pulse = Math.max(0, st.pulse - 0.02);
+          const g = ctx.createRadialGradient(cx - 16, cy - 18, 6, cx, cy, 52 * pr);
+          g.addColorStop(0, '#ffe9a8'); g.addColorStop(0.35, '#ffcf5c'); g.addColorStop(1, '#b07a2a');
+          ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, 46 * pr, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = 'rgba(42,24,8,0.6)'; ctx.lineWidth = 3; ctx.stroke();
+          // pepitas
+          const seeds = [[-16, -10, 5], [10, -18, 4], [18, 8, 5], [-8, 14, 4], [-24, 8, 3], [4, 26, 3], [24, -6, 3]];
+          ctx.fillStyle = 'rgba(74,44,14,0.8)';
+          for (const [sx, sy, sr] of seeds) { ctx.beginPath(); ctx.arc(cx + sx * pr, cy + sy * pr, sr, 0, Math.PI * 2); ctx.fill(); }
+          ctx.fillStyle = '#2a1c0a'; ctx.font = '800 11px ui-monospace, monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText('CLIC', cx, cy + 2);
+          ctx.font = '600 8.5px ui-monospace, monospace'; ctx.fillStyle = '#5a4018';
+          ctx.fillText(`+${fmt(1 * st.mult)}`, cx, cy + 15);
+          ctx.textBaseline = 'alphabetic';
+
+          // --- filas de generadores ---
+          const rx = 166, rw = 240;
+          BUILDINGS.forEach((b, i) => {
+            const y = 58 + i * 38;
+            const c = costOf(i);
+            const afford = st.cookies >= c;
+            ctx.fillStyle = afford ? 'rgba(56,217,128,0.10)' : 'rgba(20,27,48,0.9)';
+            ctx.strokeStyle = afford ? 'rgba(56,217,128,0.55)' : '#2b3658'; ctx.lineWidth = 1;
+            ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(rx, y, rw, 32, 7); else ctx.rect(rx, y, rw, 32); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = b.color; ctx.beginPath(); ctx.arc(rx + 15, y + 16, 6, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#e9effb'; ctx.font = '700 10px ui-monospace, monospace'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+            ctx.fillText(`${b.name} ×${st.buildings[i]}`, rx + 26, y + 14);
+            ctx.fillStyle = '#6c7699'; ctx.font = '600 8.5px ui-monospace, monospace';
+            ctx.fillText(`+${fmt(b.baseCps * st.mult)}/s c/u`, rx + 26, y + 26);
+            ctx.textAlign = 'right'; ctx.fillStyle = afford ? '#7ff0b3' : '#ff9a62'; ctx.font = '700 10px ui-monospace, monospace';
+            ctx.fillText(`coste ${fmt(c)}`, rx + rw - 9, y + 20);
+          });
+
+          // --- ascender ---
+          const ay = 176;
+          const canAsc = st.total >= GOAL && ascendGain() >= 1;
+          const gain = ascendGain();
+          ctx.fillStyle = canAsc ? 'rgba(255,207,92,0.12)' : 'rgba(20,27,48,0.7)';
+          ctx.strokeStyle = canAsc ? 'rgba(255,207,92,0.6)' : '#2b3658'; ctx.lineWidth = 1;
+          ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(rx, ay, rw, 34, 7); else ctx.rect(rx, ay, rw, 34); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = canAsc ? '#ffcf5c' : '#7b86a8'; ctx.font = '700 10px ui-monospace, monospace'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+          ctx.fillText(canAsc ? `ASCENDER → +${gain} chips (×${(1 + (st.chips + gain) * 0.1).toFixed(1)})` : `ASCENDER: llega a ${GOAL} totales`, rx + 10, ay + 14);
+          ctx.fillStyle = '#6c7699'; ctx.font = '600 8px ui-monospace, monospace';
+          ctx.fillText(`progreso run ${fmt(st.total)} / ${GOAL} · ${st.ascensions} ascensiones`, rx + 10, ay + 27);
+
+          // --- gráfica de historial / mensaje ---
+          const gx = 14, gy = 218, gw = 392, gh = 26;
+          ctx.fillStyle = 'rgba(10,14,26,0.8)'; ctx.fillRect(gx, gy, gw, gh);
+          ctx.strokeStyle = '#2b3555'; ctx.lineWidth = 1; ctx.strokeRect(gx + 0.5, gy + 0.5, gw - 1, gh - 1);
+          if (st.history.length > 1) {
+            const maxCps = Math.max(...st.history.map((h) => h.cps), 1);
+            ctx.strokeStyle = '#5fd6c8'; ctx.lineWidth = 1.4; ctx.beginPath();
+            st.history.forEach((h, i) => {
+              const x = gx + 5 + (i / (st.history.length - 1)) * (gw - 10);
+              const y = gy + gh - 4 - (h.cps / maxCps) * (gh - 8);
+              if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            });
+            ctx.stroke();
+            ctx.fillStyle = '#6c7699'; ctx.font = '600 7.5px ui-monospace, monospace'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+            ctx.fillText('INGRESO/SEC', gx + 5, gy - 3);
+          } else {
+            ctx.fillStyle = '#4a5880'; ctx.font = '600 9px ui-monospace, monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText('la curva de ingresos aparecerá con la primera compra…', gx + gw / 2, gy + gh / 2 + 1);
+          }
+          // popups
+          for (const p of st.pops) {
+            if (!p.text) continue;
+            ctx.globalAlpha = clamp(p.t / 0.4, 0, 1);
+            ctx.fillStyle = p.col; ctx.font = '800 12px ui-sans-serif, system-ui, sans-serif';
+            ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+            ctx.fillText(p.text, p.x, p.y);
+            ctx.globalAlpha = 1;
+          }
+          if (st.lastMsg && st.msgT > 0) {
+            pill(ctx, st.lastMsg, W / 2, 50, 'center', '#ffe9a8');
+          }
+        },
+        update(env2, dt) {
+          st.t += dt;
+          recalc();
+          const gain = st.cps * dt;
+          st.cookies += gain; st.total += gain; st.allTime += gain;
+          st.time += dt;
+          if (st.msgT > 0) st.msgT = Math.max(0, st.msgT - dt);
+          for (const p of st.pops) p.t -= dt;
+          st.pops = st.pops.filter((p) => p.t > 0);
+          // registrar historia cada 0.5 s o al cambiar mucho
+          st.histT -= dt;
+          if (st.histT <= 0) {
+            st.histT = 0.5;
+            st.history.push({ t: st.time, cps: st.cps });
+            if (st.history.length > 200) st.history.shift();
+          }
+          if (env2.flag('autoclick', false)) {
+            st.autoT -= dt;
+            if (st.autoT <= 0) { st.autoT = 0.5; clickCookie(); }
+          }
+        },
+      };
+    },
+  });
+})();
+</script>
+</body>
+</html>

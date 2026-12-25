@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="{{DESC}}">
+<meta name="color-scheme" content="dark light">
+<title>{{TITLE}}</title>
+<style>/*__STYLE__*/</style>
+</head>
+<body data-page="{{PAGE_ID}}">
+<a class="skip" href="#main">Saltar al contenido</a>
+<header class="topbar">
+  <button id="menuBtn" class="menu-btn" type="button" aria-label="Abrir o cerrar el menú">☰</button>
+  <a class="topbar-title" href="index.html">Manual de Campo <span>GAME DEV</span></a>
+  <button id="themeBtn" class="icon-btn" type="button" aria-label="Cambiar tema claro u oscuro">☾</button>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar" aria-label="Navegación de la guía">
+    <div class="brand">
+      <a class="brand-link" href="index.html">
+        <div class="brand-kicker">Guía de game dev · ed. 2</div>
+        <div class="brand-title">Game Dev <em>sin fricción</em></div>
+      </a>
+      <div class="brand-sub">Fundamentos + manuales + juegos<br>resumen, demos jugables y código</div>
+    </div>
+    <!--__NAV__-->
+    <div class="sidebar-foot">
+      <strong style="color:var(--muted)">{{TOTAL_PAGES}} páginas · 100% offline.</strong> Cada página es autocontenida, sin dependencias externas.
+      Los cartuchos <code>.p8</code> se descargan desde PICO-8/Zine y se abren con <code>LOAD</code>. Las demos de técnicas y de Godot son simulaciones en canvas del comportamiento descrito.
+    </div>
+  </aside>
+  <div class="scrim" id="scrim"></div>
+  <main id="main">
+<!--__CONTENT__-->
+    <nav class="pager" aria-label="Página anterior y siguiente"><!--__PAGER__--></nav>
+    <footer class="footer">
+      <span>Manual de Campo · Guía de Game Dev · <span id="year">2026</span> · Página <strong>{{PAGE_LABEL}}</strong></span>
+      <span>Fuentes: manual PICO-8 v0.2.7 · godot-docs · zine MBoffin Issue 1 · bibliografía en <a href="chuleta.html#fuentes">Fuentes</a></span>
+    </footer>
+  </main>
+</div>
+<script>/*__APP__*/</script>
+</body>
+</html>

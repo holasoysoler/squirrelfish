@@ -1,0 +1,273 @@
+<section class="page-hero" id="juegos" style="--page-accent: var(--guia)">
+  <div class="crumb"><a href="index.html">Guía</a> / Juegos</div>
+  <h1>Catálogo de juegos</h1>
+  <p class="lead">La guía está pensada para crecer por juegos, no solo por técnicas. Cada juego que se añade se descompone con la misma plantilla: <strong>loop → mecánicas → física → luz → control → pulido</strong>, con demo jugable, código y fuentes. Aquí están los juegos ya analizados (y los labs que funcionan como sandboxes) y el procedimiento para añadir el siguiente sin tocar la arquitectura.</p>
+  <div class="steps-pill">
+    <span><b>9</b> fichas de juego/lab</span><span><b>2</b> juegos completos jugables</span><span><b>16</b> labs jugables</span><span><b>1</b> plantilla</span>
+  </div>
+</section>
+
+<section class="chapter" id="juegos-catalogo">
+  <div class="chapter-head">
+    <div class="chapter-kicker guia">Catálogo</div>
+    <h2>Juegos y sandboxes ya en la guía</h2>
+    <p class="chapter-lead">Un «juego completo» tiene loop cerrado, condición de victoria/derrota y reinicio. Un «sandbox» aísla una técnica para probarla; los dos sirven para aprender y se enlazan desde las páginas de fundamentos.</p>
+  </div>
+  <div class="game-grid">
+    <div class="game-card">
+      <div class="meta" style="color:var(--zine)">ZINE · PICO-8 · COMPLETO</div>
+      <h3>Lunar Lander</h3>
+      <p>Física con inercia, gravedad acumulativa, terreno procedural, estrellas fijas, plataforma de aterrizaje y condiciones de victoria/derrota. 11 pasos del zine de MBoffin.</p>
+      <p class="meta">Enseña: integración, límites de pantalla, colisión con altura, game over y reinicio.</p>
+      <div class="links"><a href="zine.html#zine-lander">Jugar y ver el código →</a><a href="pico8.html#p8-move">Movimiento base →</a></div>
+    </div>
+    <div class="game-card">
+      <div class="meta" style="color:var(--zine)">ZINE · PICO-8 · COMPLETO</div>
+      <h3>Cave Diver</h3>
+      <p>Scroll infinito moviendo el mundo (columnas), salto con gravedad, colisiones por altura, puntuación, sonido y reinicio. El jugador se queda fijo en x.</p>
+      <p class="meta">Enseña: «el mundo se mueve», generación procedural, colisión sencilla y game feel con primitivas.</p>
+      <div class="links"><a href="zine.html#zine-cave">Ver receta →</a><a href="loops.html#loops-tuner">Simulador de loop →</a></div>
+    </div>
+    <div class="game-card">
+      <div class="meta" style="color:var(--inc)">INCREMENTAL · JS · COMPLETO</div>
+      <h3>Mini incremental «Cobra y asciende»</h3>
+      <p>Galleta, 3 generadores con coste geométrico, ingreso pasivo, avance offline simulado y prestigio con chips (+10% permanente). Implementa el loop de los grandes en ~60 líneas.</p>
+      <p class="meta">Enseña: economía, coste geométrico, prestigio, feedback y números.</p>
+      <div class="links"><a href="incrementales.html#inc-demo">Jugar →</a><a href="mecanicas.html#mec-economia">Economía y ROI →</a></div>
+    </div>
+    <div class="game-card">
+      <div class="meta" style="color:var(--mov)">SANDBOX · MOVIMIENTO</div>
+      <h3>Lab de plataformas</h3>
+      <p>Aceleración, salto variable, coyote, buffer, doble salto y dash en un escenario de 3 plataformas. Todos los parámetros en sliders.</p>
+      <p class="meta">Enseña: game feel y timing.</p>
+      <div class="links"><a href="movimiento.html#mov-lab">Jugar →</a><a href="pico8.html#p8-jump">Versión PICO-8 →</a></div>
+    </div>
+    <div class="game-card">
+      <div class="meta" style="color:var(--fisica)">SANDBOX · FÍSICA</div>
+      <h3>Lab de rebotes</h3>
+      <p>Euler semi-implícito vs explícito vs subpasos, restitución, drag, colisiones círculo-círculo y medidor de energía.</p>
+      <p class="meta">Enseña: integradores y estabilidad.</p>
+      <div class="links"><a href="fisica.html#fisica-rebote">Jugar →</a><a href="fisica.html#fisica-modelo">Teoría →</a></div>
+    </div>
+    <div class="game-card">
+      <div class="meta" style="color:var(--fisica)">SANDBOX · FÍSICA</div>
+      <h3>Cuerda de Verlet</h3>
+      <p>Cadena de puntos con restricciones de distancia, arrastre, gravedad, viento y rigidez configurable.</p>
+      <p class="meta">Enseña: Verlet y restricciones posicionales.</p>
+      <div class="links"><a href="fisica.html#fisica-verlet">Jugar →</a></div>
+    </div>
+    <div class="game-card">
+      <div class="meta" style="color:var(--luz)">SANDBOX · LUZ</div>
+      <h3>Labs de iluminación</h3>
+      <p>Luz 2D con sombras, normal map procedural y dithering/paletas retro. Sliders para cada término de la fórmula.</p>
+      <p class="meta">Enseña: modelo de luz y estilización.</p>
+      <div class="links"><a href="luz.html#luz-lab">Jugar →</a><a href="godot.html#gd-lighting">Godot luz 2D →</a></div>
+    </div>
+    <div class="game-card">
+      <div class="meta" style="color:var(--loop)">SANDBOX · DISEÑO</div>
+      <h3>Simulador de core loop</h3>
+      <p>Minar → comprar mejora → producir más. Diagrama de fases iluminado, historial de ingreso y sliders de recompensa/crecimiento.</p>
+      <p class="meta">Enseña: anatomía de un loop y el muro del coste geométrico.</p>
+      <div class="links"><a href="loops.html#loops-tuner">Jugar →</a></div>
+    </div>
+    <div class="game-card">
+      <div class="meta" style="color:var(--mec)">SANDBOX · MECÁNICAS</div>
+      <h3>Riesgo-recompensa, RNG y combos</h3>
+      <p>Tres labs: push-your-luck con EV, probabilidad con pity y registro de rachas, y combo con ventana/decay y feedback temporal.</p>
+      <p class="meta">Enseña: decisiones, azar transparente y ritmo.</p>
+      <div class="links"><a href="mecanicas.html#mec-push">Push →</a><a href="mecanicas.html#mec-prob">Pity →</a><a href="mecanicas.html#mec-combo">Combo →</a></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== juegos-plantilla -->
+<article class="recipe zine" id="juegos-plantilla" style="--accent: var(--guia)">
+  <div class="recipe-head">
+    <div class="recipe-title-row"><span class="tag plain">Plantilla</span><h3>Cómo se descompone un juego</h3></div>
+    <p class="recipe-lead">Cuando añadas un juego, no escribas «un tutorial de cómo hacer mi juego». Descompónlo en las mismas capas que usa toda la guía. Así el lector puede estudiar el juego entero o llevarse una técnica concreta a otro proyecto.</p>
+  </div>
+  <div class="recipe-body text">
+    <div class="prose">
+      <h4>Anatomía de una ficha de juego</h4>
+      <ol>
+        <li><strong>Ficha y pitch:</strong> nombre, género, motor/tecnología, tamaño del código, tiempo estimado de desarrollo, por qué merece estudio.</li>
+        <li><strong>Game loop:</strong> las 4-5 casillas del <a href="loops.html#loops-anatomia">core loop</a>, capa de sesión y meta; usa la <a href="loops.html#loops-diseno">ficha de core loop</a>.</li>
+        <li><strong>Mecánicas:</strong> 2-4 mecánicas clave y su ajuste (costes, ventanas, <a href="mecanicas.html#mec-mda">MDA</a>).</li>
+        <li><strong>Movimiento y física:</strong> cómo se mueve el jugador, qué integra, cómo colisiona; enlaza a las técnicas usadas y muestra los números.</li>
+        <li><strong>Luz y presentación:</strong> cámara, paleta, luces, animación, feedback (partículas, shake, sonido) o justificación de su ausencia.</li>
+        <li><strong>Demo jugable:</strong> un lab o un cart descargable. Si el juego es completo, debe tener victoria/derrota y reinicio.</li>
+        <li><strong>Código:</strong> el juego entero o los fragmentos que enseñan; con «Copiar» y, si es PICO-8, «Descargar .p8». Comprueba que el código funciona fuera de la demo.</li>
+        <li><strong>Lecciones y antipatrones:</strong> qué harías distinto; qué bug o limitación es instructiva.</li>
+        <li><strong>Fuentes y validación:</strong> de dónde sale cada dato; si viene de un manual, debe pasar la <a href="validacion.html">validación por agente</a>.</li>
+      </ol>
+      <h4>Reglas de honestidad</h4>
+      <ul>
+        <li><strong>No inventes datos</strong> de juegos comerciales (fechas, ventas, citas); enlaza la fuente o di que es una aproximación.</li>
+        <li><strong>No atribuyas técnicas a una fuente</strong> que no las contiene; si es teoría general, cítala como tal.</li>
+        <li><strong>Código mínimo y funcional:</strong> un fragmento de 30 líneas verificable vale más que 200 líneas que no corren.</li>
+        <li><strong>El juego debe poder jugarse</strong> en la página o descargarse; si no, es un análisis, no una ficha jugable.</li>
+      </ul>
+    </div>
+    <div class="code-panel" data-lang="text" data-file="ficha-juego.md">
+<pre><code># [Nombre del juego]
+
+**Género:**         [arcade / plataformas / roguelike / incremental / puzzle / ...]
+**Motor:**          [PICO-8 / Godot 4 / JS / ...]
+**Código:**         [líneas, tokens]  ·  **Tiempo de desarrollo:** [aprox.]
+**Por qué estudiarlo:** [una frase]
+
+## Demo
+[enlace a #anchor con la demo jugable]
+
+## Loop
+ACCIÓN → FEEDBACK → RECOMPENSA → INVERSIÓN → PROGRESIÓN
+- Momento a momento:
+- Sesión:
+- Meta:
+- Decisiones interesantes:
+
+## Mecánicas clave
+| Mecánica | Regla / número | Por qué importa |
+|---|---|---|
+
+## Movimiento y física
+- Control: [tipo de movimiento, aceleración, salto, dash...]
+- Integración y colisión: [fórmulas, orden de ejes, tiles]
+- Números: [gravedad, velocidad, timers]
+
+## Luz y presentación
+- Cámara: [modo, suavizado, límites]
+- Luz/paleta/feedback: [técnica, coste]
+
+## Código
+[panel(es) con copiar/descargar]
+
+## Qué se siente bien / qué mejorarías
+- Bien:
+- Mejorable / antipatrón:
+
+## Fuentes
+- [fuente 1](url) · [fuente 2](url)
+- Validado por agente: [sí / pendiente] (ver validacion.html)</code></pre>
+    </div>
+  </div>
+  <div class="why">
+    <h4>Por qué se hace así</h4>
+    <ul>
+      <li><strong>Misma estructura = comparación:</strong> si dos juegos se describen con las mismas capas, puedes compararlos (dos loops, dos físicas, dos luces) y el lector transfiere conocimiento.</li>
+      <li><strong>La demo obliga a cerrar el círculo:</strong> un juego descrito sin demo es una opinión; jugarlo y romperlo descubre los bugs de diseño que el texto esconde.</li>
+      <li><strong>La sección «qué mejorarías» es la más valiosa:</strong> analizar un juego terminado enseña más que otro tutorial; criticarlo con conocimiento (y sin destruirlo) es parte del oficio.</li>
+    </ul>
+  </div>
+</article>
+
+<!-- ===================================================== juegos-anadir -->
+<article class="recipe zine" id="juegos-anadir" style="--accent: var(--guia)">
+  <div class="recipe-head">
+    <div class="recipe-title-row"><span class="tag plain">Infraestructura</span><h3>Añadir un juego nuevo a la guía</h3></div>
+    <p class="recipe-lead">La guía se construye con `node src/build.mjs`: cada página es un HTML autocontenido generado desde `src/`. Para añadir un juego hay tres caminos según su tamaño; el de «página propia» es el recomendado para juegos completos.</p>
+  </div>
+  <div class="recipe-body text">
+    <div class="prose">
+      <h4>Tres formas de añadirlo</h4>
+      <ul>
+        <li><strong>A) Sección dentro de otra página:</strong> añade un `<article class="recipe">` con demo y código en la página existente (como <a href="zine.html#zine-lander">Lunar Lander</a> en el zine). Rápido para un prototipo o una técnica concreta.</li>
+        <li><strong>B) Página propia (recomendado para juegos completos):</strong> crea `src/content/juego-<slug>.html`, un módulo `src/demos-<slug>.js` y añade una entrada en `PAGES` (y en `NAV`) de `src/build.mjs`. Sigue la <a href="#juegos-plantilla">plantilla</a>.</li>
+        <li><strong>C) Colección de juegos:</strong> si vas a añadir varios juegos del mismo género, crea una carpeta `src/content/juegos/` y un índice; el build puede iterar un array de juegos para generar las páginas. La estructura actual de `PAGES` ya soporta N páginas sin cambios de código.</li>
+      </ul>
+      <h4>Pasos concretos (opción B)</h4>
+      <ol>
+        <li><strong>Contenido:</strong> copia la estructura de la ficha; usa `id` únicos (`juego-<slug>`) y anclajes para demo, código y lecciones.</li>
+        <li><strong>Demo:</strong> crea `src/demos-<slug>.js` con `window.__gdmDefineDemo(...)`; usa el <a href="juegos.html#juegos-plantilla">patrón</a> del motor: `fps`, `size`, `keys`, `pixel`, `create(env)` devolviendo `{state, update, draw}` y parámetros con `data-param`.</li>
+        <li><strong>Registro:</strong> en `PAGES` añade `{ id, file, label, title, desc, content, js: ['engine', 'demos-<slug>'], anchors: [...] }`; añade un enlace en `NAV`.</li>
+        <li><strong>Build y prueba:</strong> `node src/build.mjs`; comprueba que la demo arranca, los sliders hacen algo y no hay errores de consola (hay una prueba de humo en `tests/`).</li>
+        <li><strong>Validación:</strong> si el juego enseña material de un manual (PICO-8, Godot, zine), pasa el contenido por el agente revisor y actualiza <a href="validacion.html">Validación</a>.</li>
+      </ol>
+      <h4>Estructura actual</h4>
+      <div class="tree"><span class="c">// build y fuentes</span>
+src/
+├── build.mjs            <span class="c">// PAGES + NAV → un HTML por página</span>
+├── template.html        <span class="c">// shell común (sidebar, pager, footer)</span>
+├── style.css + extra.css
+├── runtime.js           <span class="c">// nav, tema, código, copiar, skills</span>
+├── interactions.js      <span class="c">// tabs, filtros, MDA</span>
+├── engine.js            <span class="c">// motor de demos canvas (defineDemo)</span>
+├── demos-luz.js         <span class="c">// labs de iluminación</span>
+├── demos-fisica.js      <span class="c">// labs de física</span>
+├── demos-mov.js         <span class="c">// labs de movimiento</span>
+├── demos-loops.js       <span class="c">// labs de loops</span>
+├── demos-mecanicas.js   <span class="c">// labs de mecánicas</span>
+├── demos-inc.js         <span class="c">// mini incremental</span>
+├── demos-pico.js        <span class="c">// 10 demos PICO-8</span>
+├── demos-godot.js       <span class="c">// 5 simulaciones Godot</span>
+└── content/             <span class="c">// una .html por página</span>
+tests/
+├── smoke-manual.js      <span class="c">// pruebas de PICO-8, Godot y Zine</span>
+└── smoke2.js            <span class="c">// pruebas de los labs nuevos</span>
+research/                <span class="c">// digests de manuales, zine, incrementales, diseño y validación</span>
+index.html, luz.html, fisica.html, movimiento.html, loops.html,
+mecanicas.html, incrementales.html, pico8.html, godot.html, zine.html,
+juegos.html, chuleta.html, validacion.html   <span class="c">// generados</span></div>
+    </div>
+    <div class="code-panel" data-lang="js" data-file="anadir-juego.ejemplo.js">
+<pre><code>// 1) src/demos-mi-juego.js — esqueleto mínimo de una demo jugable
+(() =&gt; {
+  const define = window.__gdmDefineDemo;
+  const clamp = (v, a, b) =&gt; (v &lt; a ? a : v &gt; b ? b : v);
+
+  define('mi-juego', {
+    fps: 60, size: [360, 240], pixel: false, keys: true,
+    label: 'Demo de mi juego',
+    create(env) {
+      const st = { x: 180, y: 120, vx: 0, vy: 0, t: 0 };
+      const reset = () =&gt; { st.x = 180; st.y = 120; st.vx = 0; st.vy = 0; };
+
+      // Botones/sliders: &lt;input data-param="speed" ...&gt; / &lt;button data-param="reset"&gt;
+      env.onParam('reset', 'click', reset);
+
+      return {
+        state: st,                       // accesible desde tests: __gdmDemos['mi-juego'].state
+        update(env2, dt) {
+          const speed = env2.val('speed', 160);
+          const ix = (env2.down('ArrowRight') ? 1 : 0) - (env2.down('ArrowLeft') ? 1 : 0);
+          st.vx = ix * speed;
+          st.x = clamp(st.x + st.vx * dt, 8, 352);
+          st.t += dt;
+        },
+        draw(env2) {
+          const ctx = env2.ctx;
+          ctx.fillStyle = '#0c1120'; ctx.fillRect(0, 0, 360, 240);
+          ctx.fillStyle = '#ff9a62';
+          ctx.beginPath(); ctx.arc(st.x, st.y, 10, 0, Math.PI * 2); ctx.fill();
+        },
+      };
+    },
+  });
+})();
+
+// 2) src/build.mjs — añade la página a PAGES (y a NAV si quieres enlace lateral)
+// {
+//   id: 'mi-juego', file: 'mi-juego.html', label: 'Mi juego',
+//   title: 'Mi juego · Guía de Game Dev', desc: '...',
+//   content: 'mi-juego', js: ['engine', 'demos-mi-juego'],
+//   anchors: [A('mi-juego', 'Mi juego'), A('mi-juego-demo', 'Demo', true)],
+// }
+
+// 3) src/content/mi-juego.html — la ficha (ver plantilla) con:
+//    &lt;div class="demo" data-demo="mi-juego"&gt; ... &lt;/div&gt;
+//    y un .code-panel con el código real.
+
+// 4) node src/build.mjs → genera mi-juego.html autocontenido.</code></pre>
+    </div>
+  </div>
+  <div class="why">
+    <h4>Por qué se hace así</h4>
+    <ul>
+      <li><strong>Una página = un archivo autocontenido:</strong> puedes compartir un juego suelto (o abrirlo desde el disco) sin depender del resto del sitio; el sidebar y el pager se regeneran en cada build.</li>
+      <li><strong>La demo se registra por id:</strong> el motor descubre `[data-demo]` y llama a `create(env)`; el juego no necesita saber nada de la página, y la página no contiene JavaScript específico.</li>
+      <li><strong>Los parámetros viven en el HTML:</strong> `data-param` convierte cualquier slider/checkbox/botón en entrada para la demo con `env.val()/env.flag()/onParam()`. Cambiar la UI no requiere tocar la lógica.</li>
+      <li><strong>El estado queda expuesto:</strong> `__gdmDemos['mi-juego'].state` permite escribir pruebas deterministas sin tocar la demo (como en `tests/smoke.js`).</li>
+      <li><strong>La validación es parte del proceso:</strong> un juego con material de manual no está terminado hasta que el agente revisor confirma que coincide con la fuente; eso evita que la guía acumule «verdad de internet».</li>
+    </ul>
+  </div>
+</article>

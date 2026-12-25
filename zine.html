@@ -1,0 +1,3412 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Resumen del zine Game Development with PICO-8 — Issue 1 de MBoffin: bucle, Cave Diver, Lunar Lander jugable, tablas, partículas, estados, corrutinas y publicación.">
+<meta name="color-scheme" content="dark light">
+<title>Zine MBoffin · Guía de Game Dev</title>
+<style>/* ============================================================
+   Manual de Campo · Game Dev con PICO-8 y Godot
+   Estilos base (tema oscuro por defecto, tema claro opcional)
+   ============================================================ */
+
+:root {
+  --bg: #090b14;
+  --bg-2: #0d1020;
+  --panel: #131829;
+  --panel-2: #1a2038;
+  --panel-3: #222a48;
+  --border: #2a3356;
+  --border-soft: #1d2440;
+  --fg: #e9edfb;
+  --muted: #9aa5c6;
+  --dim: #6c7699;
+  --pico: #ff77a8;
+  --pico-2: #ff004d;
+  --godot: #4aa8e0;
+  --zine: #ffd94a;
+  --green: #38d980;
+  --yellow: #ffec27;
+  --red: #ff5c5c;
+  --blue: #29adff;
+  --accent: #ff77a8;
+  --code-bg: #0a0d19;
+  --code-fg: #e6eaf8;
+  --code-border: #232b4a;
+  --radius: 14px;
+  --radius-sm: 9px;
+  --sidebar-w: 278px;
+  --maxw: 1180px;
+  --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "SFMono-Regular", "Cascadia Code", "JetBrains Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+
+html[data-theme="light"] {
+  --bg: #f3f1ea;
+  --bg-2: #ece9e0;
+  --panel: #ffffff;
+  --panel-2: #f2f0e9;
+  --panel-3: #e8e5db;
+  --border: #d6d2c4;
+  --border-soft: #e4e0d4;
+  --fg: #1d2133;
+  --muted: #5a6178;
+  --dim: #858ba0;
+  --code-bg: #0a0d19;
+  --code-fg: #e6eaf8;
+  --code-border: #232b4a;
+  --shadow: 0 10px 30px rgba(30, 30, 50, 0.12);
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; scroll-padding-top: 70px; -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font);
+  font-size: 15.5px;
+  line-height: 1.62;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection { background: rgba(255, 119, 168, 0.35); }
+
+a { color: var(--blue); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+h1, h2, h3, h4 { line-height: 1.2; margin: 0; letter-spacing: -0.01em; }
+p { margin: 0 0 0.8em; }
+ul, ol { margin: 0.3em 0 0.9em; padding-left: 1.3em; }
+li { margin: 0.25em 0; }
+strong { color: var(--fg); }
+code, kbd, samp { font-family: var(--mono); }
+
+.skip {
+  position: absolute; left: -999px; top: 0; z-index: 100;
+  background: var(--accent); color: #101020; padding: 8px 14px; border-radius: 0 0 8px 0;
+}
+.skip:focus { left: 0; }
+
+/* ---------- Barra superior (móvil) ---------- */
+.topbar {
+  display: none;
+  position: sticky; top: 0; z-index: 40;
+  height: 52px; align-items: center; gap: 10px;
+  padding: 0 12px;
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border-soft);
+}
+.topbar-title { font-weight: 700; font-size: 14px; letter-spacing: 0.02em; flex: 1; }
+.topbar-title span { color: var(--accent); }
+.menu-btn, .icon-btn {
+  background: var(--panel); color: var(--fg); border: 1px solid var(--border);
+  border-radius: 9px; width: 36px; height: 36px; font-size: 17px; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.menu-btn:hover, .icon-btn:hover { background: var(--panel-2); }
+
+/* ---------- Layout ---------- */
+.layout { display: flex; min-height: 100vh; }
+
+.sidebar {
+  position: sticky; top: 0; height: 100vh; width: var(--sidebar-w); flex: 0 0 var(--sidebar-w);
+  overflow-y: auto; overscroll-behavior: contain;
+  background: linear-gradient(180deg, var(--bg-2), var(--bg) 70%);
+  border-right: 1px solid var(--border-soft);
+  padding: 22px 16px 40px;
+  z-index: 45;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+.brand { padding: 0 8px 16px; border-bottom: 1px solid var(--border-soft); margin-bottom: 14px; }
+.brand-kicker {
+  font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.18em; color: var(--dim);
+  text-transform: uppercase; margin-bottom: 6px;
+}
+.brand-title { font-size: 19px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; }
+.brand-title em { font-style: normal; color: var(--accent); }
+.brand-sub { font-size: 12px; color: var(--muted); margin-top: 6px; }
+
+.nav { display: flex; flex-direction: column; gap: 2px; }
+.nav-group { margin-top: 16px; }
+.nav-label {
+  display: flex; align-items: center; gap: 7px;
+  font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.14em;
+  text-transform: uppercase; color: var(--dim);
+  padding: 0 10px 6px;
+}
+.nav-label .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); flex: none; }
+.dot.pico { background: var(--pico); }
+.dot.godot { background: var(--godot); }
+.dot.zine { background: var(--zine); }
+.dot.ref { background: var(--green); }
+.dot.home { background: var(--accent); }
+
+.nav a {
+  display: flex; align-items: center; gap: 7px;
+  padding: 5.5px 10px; border-radius: 8px;
+  color: var(--muted); font-size: 13.4px; line-height: 1.3;
+  border-left: 2px solid transparent;
+  transition: background 0.12s, color 0.12s;
+}
+.nav a:hover { background: var(--panel); color: var(--fg); text-decoration: none; }
+.nav a.active { background: var(--panel-2); color: var(--fg); border-left-color: var(--accent); }
+.nav a .play {
+  font-size: 8px; color: var(--accent); flex: none; width: 10px; text-align: center;
+  opacity: 0.9;
+}
+.nav a .num {
+  font-family: var(--mono); font-size: 10px; color: var(--dim); width: 16px; flex: none; text-align: right;
+}
+
+.sidebar-foot {
+  margin-top: 22px; padding: 12px 10px 0; border-top: 1px solid var(--border-soft);
+  font-size: 11.5px; color: var(--dim); line-height: 1.5;
+}
+.sidebar-foot code { color: var(--muted); font-size: 11px; }
+
+.scrim { display: none; }
+
+/* ---------- Main ---------- */
+main {
+  flex: 1; min-width: 0;
+  padding: 34px clamp(18px, 4vw, 56px) 90px;
+  max-width: calc(var(--maxw) + 2 * clamp(18px, 4vw, 56px));
+  margin: 0 auto;
+  width: 100%;
+}
+
+section.chapter { margin-bottom: 54px; scroll-margin-top: 24px; }
+
+.chapter-head { padding: 8px 0 18px; border-bottom: 1px solid var(--border-soft); margin-bottom: 22px; }
+.chapter-kicker {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-family: var(--mono); font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase;
+  margin-bottom: 10px;
+}
+.chapter-kicker.pico { color: var(--pico); }
+.chapter-kicker.godot { color: var(--godot); }
+.chapter-kicker.zine { color: var(--zine); }
+.chapter-kicker.ref { color: var(--green); }
+.chapter-kicker.home { color: var(--accent); }
+.chapter-kicker::before { content: ""; width: 18px; height: 2px; background: currentColor; border-radius: 2px; }
+
+.chapter-head h2 { font-size: clamp(26px, 3.6vw, 36px); letter-spacing: -0.025em; margin-bottom: 10px; }
+.chapter-lead { color: var(--muted); max-width: 76ch; font-size: 15.5px; margin: 0; }
+
+/* ---------- Hero ---------- */
+.hero {
+  position: relative; overflow: hidden;
+  border: 1px solid var(--border); border-radius: 20px;
+  padding: clamp(22px, 4vw, 44px);
+  background:
+    radial-gradient(900px 400px at 85% -10%, rgba(255, 119, 168, 0.16), transparent 60%),
+    radial-gradient(700px 380px at -5% 110%, rgba(41, 173, 255, 0.14), transparent 60%),
+    linear-gradient(180deg, var(--panel), var(--bg-2));
+  margin-bottom: 34px;
+}
+.hero::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0.35;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.09) 1px, transparent 1px);
+  background-size: 14px 14px;
+  mask-image: linear-gradient(180deg, rgba(0,0,0,0.9), transparent 75%);
+}
+.hero > * { position: relative; z-index: 1; }
+.hero-eyebrow {
+  display: inline-flex; flex-wrap: wrap; gap: 8px; align-items: center;
+  font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent);
+  margin-bottom: 14px;
+}
+.hero h1 {
+  font-size: clamp(30px, 5vw, 52px); letter-spacing: -0.035em; line-height: 1.04;
+  margin-bottom: 14px; font-weight: 800;
+  max-width: 20ch;
+}
+.hero h1 .grad {
+  background: linear-gradient(90deg, var(--pico), var(--zine) 45%, var(--godot));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.hero-sub { color: var(--muted); font-size: clamp(15px, 1.6vw, 17.5px); max-width: 70ch; margin-bottom: 20px; }
+
+.hero-stats {
+  display: flex; flex-wrap: wrap; gap: 10px; margin: 20px 0 22px;
+}
+.stat-chip {
+  display: flex; align-items: baseline; gap: 8px;
+  background: color-mix(in srgb, var(--panel-2) 80%, transparent);
+  border: 1px solid var(--border); border-radius: 11px; padding: 8px 13px;
+  font-size: 12.5px; color: var(--muted);
+}
+.stat-chip b { font-size: 18px; color: var(--fg); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+
+.hero-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.btn {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 9px 16px; border-radius: 10px; font-size: 13.5px; font-weight: 600;
+  border: 1px solid var(--border); background: var(--panel-2); color: var(--fg); cursor: pointer;
+  transition: transform 0.1s, background 0.12s, border-color 0.12s;
+  font-family: var(--font);
+}
+.btn:hover { background: var(--panel-3); text-decoration: none; }
+.btn:active { transform: translateY(1px); }
+.btn.primary { background: var(--accent); color: #1a1020; border-color: transparent; }
+.btn.primary:hover { background: #ff90b8; }
+.btn.small { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
+.btn[disabled] { opacity: 0.5; cursor: default; }
+
+/* ---------- Cards / rutas ---------- */
+.grid-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; margin: 18px 0 6px; }
+.card {
+  background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 16px 17px; min-width: 0;
+}
+.grid-cards > * { min-width: 0; }
+.card h3 { font-size: 15.5px; margin-bottom: 6px; }
+.card p { font-size: 13.5px; color: var(--muted); margin: 0; }
+.card .card-kicker { font-family: var(--mono); font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--dim); margin-bottom: 6px; }
+.card.link { display: block; transition: border-color 0.12s, transform 0.12s; }
+.card.link:hover { text-decoration: none; border-color: var(--accent); transform: translateY(-2px); }
+
+/* ---------- Recetas ---------- */
+.recipe {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: clamp(16px, 2.4vw, 24px);
+  margin-bottom: 22px;
+  scroll-margin-top: 24px;
+  min-width: 0;
+}
+.recipe-head { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+.recipe-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.recipe-title-row h3 { font-size: clamp(18px, 2.1vw, 22px); letter-spacing: -0.02em; }
+.recipe-lead { color: var(--muted); font-size: 14px; margin: 0; max-width: 80ch; }
+
+.tag {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-family: var(--mono); font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase;
+  padding: 3px 8px; border-radius: 999px; border: 1px solid; white-space: nowrap; font-weight: 600;
+}
+.tag.pico { color: var(--pico); border-color: rgba(255, 119, 168, 0.45); background: rgba(255, 119, 168, 0.09); }
+.tag.godot { color: var(--godot); border-color: rgba(74, 168, 224, 0.45); background: rgba(74, 168, 224, 0.09); }
+.tag.zine { color: var(--zine); border-color: rgba(255, 217, 74, 0.45); background: rgba(255, 217, 74, 0.09); }
+.tag.demo { color: var(--green); border-color: rgba(56, 217, 128, 0.4); background: rgba(56, 217, 128, 0.08); }
+.tag.plain { color: var(--muted); border-color: var(--border); background: var(--panel-2); }
+
+.recipe-body {
+  display: grid; grid-template-columns: minmax(280px, 390px) minmax(0, 1fr);
+  gap: 18px; align-items: start;
+}
+.recipe-body.reverse { grid-template-columns: minmax(0, 1fr) minmax(280px, 390px); }
+.recipe-body.single { grid-template-columns: minmax(0, 1fr); }
+.recipe-body.text { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); }
+.recipe-body.text .prose { min-width: 0; }
+.prose h4 { font-size: 13px; margin: 14px 0 6px; color: var(--fg); letter-spacing: 0.01em; }
+.prose h4:first-child { margin-top: 0; }
+.prose p, .prose li { font-size: 14px; color: var(--muted); }
+.prose ul { padding-left: 1.15em; }
+.prose > :last-child { margin-bottom: 0; }
+.recipe > .code-panel.full { margin-top: 14px; }
+.recipe-extra { margin-top: 14px; display: grid; gap: 12px; }
+.subhead {
+  display: flex; align-items: center; gap: 8px;
+  font-family: var(--mono); font-size: 11px; letter-spacing: 0.13em; text-transform: uppercase;
+  color: var(--dim); margin: 22px 0 8px;
+}
+.subhead::after { content: ""; flex: 1; height: 1px; background: var(--border-soft); }
+.recipe.wide .recipe-body { grid-template-columns: minmax(0, 1fr); }
+
+/* ---------- Demo ---------- */
+.demo {
+  background: var(--bg-2);
+  border: 1px solid var(--border-soft);
+  border-radius: 12px;
+  padding: 10px;
+  display: flex; flex-direction: column; gap: 8px;
+  min-width: 0;
+}
+.demo .screen {
+  position: relative; border-radius: 8px; overflow: hidden;
+  border: 1px solid #000;
+  background: #000;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+  outline: 2px solid transparent; outline-offset: 2px;
+  transition: outline-color 0.15s;
+  cursor: pointer;
+}
+.demo.focus .screen, .demo:focus-within .screen { outline-color: var(--accent); }
+.demo canvas { display: block; width: 100%; height: auto; touch-action: none; }
+.demo canvas.pixel { image-rendering: pixelated; image-rendering: crisp-edges; }
+.demo canvas:focus { outline: none; }
+.demo .crt::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: repeating-linear-gradient(180deg, rgba(0, 0, 0, 0.12) 0 1px, transparent 1px 3px);
+  mix-blend-mode: multiply; opacity: 0.5;
+}
+.focus-hint {
+  position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%);
+  background: rgba(8, 10, 20, 0.86); color: #fff; font-size: 11.5px; font-family: var(--mono);
+  padding: 4px 9px; border-radius: 6px; border: 1px solid rgba(255, 255, 255, 0.16);
+  pointer-events: none; white-space: nowrap; opacity: 0.95; transition: opacity 0.2s;
+}
+.demo:focus-within .focus-hint { opacity: 0; }
+.demo.playing .focus-hint { opacity: 0; }
+
+.demo-hint { font-size: 12px; color: var(--dim); line-height: 1.45; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.demo-hint kbd, kbd {
+  font-size: 10.5px; font-family: var(--mono); background: var(--panel-2); color: var(--fg);
+  border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 5px; padding: 1px 5px;
+  white-space: nowrap;
+}
+.demo-bar { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; font-size: 12px; color: var(--muted); }
+.demo-bar label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; user-select: none; }
+.demo-bar input[type="range"] { width: 92px; accent-color: var(--accent); height: 18px; }
+.demo-bar input[type="checkbox"] { accent-color: var(--accent); width: 15px; height: 15px; cursor: pointer; }
+.demo-bar select {
+  background: var(--panel-2); color: var(--fg); border: 1px solid var(--border);
+  border-radius: 6px; font-size: 12px; padding: 3px 6px; font-family: var(--font);
+}
+.demo-bar .btn { padding: 4px 9px; font-size: 11.5px; border-radius: 7px; }
+.demo-bar .val { font-family: var(--mono); font-size: 11px; color: var(--fg); min-width: 28px; text-align: right; }
+
+.demo-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+/* mando táctil */
+.pad {
+  display: none; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px;
+  padding: 2px 2px 0; user-select: none; -webkit-user-select: none; touch-action: none;
+}
+.pad-dpad { display: grid; grid-template-columns: repeat(3, 38px); grid-template-rows: repeat(3, 34px); gap: 3px; }
+.pad button {
+  background: var(--panel-2); color: var(--fg); border: 1px solid var(--border);
+  border-radius: 8px; font-size: 14px; font-family: var(--mono); cursor: pointer;
+  display: flex; align-items: center; justify-content: center; padding: 0;
+}
+.pad button:active, .pad button.down { background: var(--accent); color: #160f1e; border-color: transparent; }
+.pad .pad-ab { display: flex; gap: 8px; }
+.pad .pad-ab button { width: 44px; height: 44px; border-radius: 50%; font-weight: 700; }
+.pad .u { grid-column: 2; grid-row: 1; }
+.pad .l { grid-column: 1; grid-row: 2; }
+.pad .r { grid-column: 3; grid-row: 2; }
+.pad .d { grid-column: 2; grid-row: 3; }
+.pad .mid { grid-column: 2; grid-row: 2; border: 0; background: transparent; pointer-events: none; }
+
+@media (hover: none), (pointer: coarse) {
+  .pad { display: grid; }
+}
+
+/* ---------- Código ---------- */
+.code-panel {
+  min-width: 0; border: 1px solid var(--code-border); border-radius: 12px;
+  background: var(--code-bg); overflow: hidden; color: var(--code-fg);
+}
+.code-head {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  padding: 7px 10px; background: #0f1322; border-bottom: 1px solid var(--code-border);
+  font-family: var(--mono); font-size: 11px; color: #8d97b8;
+}
+.code-head .file { color: #c9d2ee; }
+.code-head .lang {
+  font-size: 9.5px; letter-spacing: 0.08em; text-transform: uppercase;
+  padding: 1px 6px; border-radius: 4px; background: #1c2340; color: #9fb0dd;
+}
+.code-head .spacer { flex: 1; }
+.code-head button {
+  background: #1a2140; color: #c7d0ec; border: 1px solid #2c3560; border-radius: 6px;
+  font-family: var(--font); font-size: 11px; padding: 3px 8px; cursor: pointer;
+}
+.code-head button:hover { background: #232c52; color: #fff; }
+.code-head button.ok { background: #143a2a; border-color: #1f6b4a; color: #7ff0b3; }
+.code-panel pre {
+  margin: 0; padding: 13px 14px; overflow-x: hidden; max-height: 500px; overflow-y: auto;
+  font-family: var(--mono); font-size: 12.4px; line-height: 1.58; tab-size: 2;
+  scrollbar-width: thin; scrollbar-color: #2c3560 transparent;
+}
+.code-panel pre code { font-family: inherit; white-space: pre-wrap; overflow-wrap: anywhere; }
+.tok-k { color: #ff8fb8; }         /* keyword */
+.tok-s { color: #b7e57a; }         /* string */
+.tok-c { color: #6d7898; font-style: italic; } /* comment */
+.tok-n { color: #7cc8ff; }         /* number */
+.tok-f { color: #ffd479; }         /* builtin / function */
+
+/* ---------- Por qué ---------- */
+.why {
+  margin-top: 16px; border-radius: 12px;
+  background: color-mix(in srgb, var(--accent) 6%, var(--panel-2));
+  border: 1px solid var(--border-soft);
+  border-left: 3px solid var(--accent);
+  padding: 12px 16px 10px;
+}
+.why h4 {
+  font-size: 11.5px; font-family: var(--mono); letter-spacing: 0.13em; text-transform: uppercase;
+  color: var(--accent); margin-bottom: 6px;
+}
+.why p, .why li { font-size: 13.6px; color: var(--muted); }
+.why li::marker { color: var(--accent); }
+.why strong { color: var(--fg); }
+.why code { font-size: 12px; background: var(--panel); border: 1px solid var(--border-soft); padding: 0 4px; border-radius: 4px; color: var(--fg); overflow-wrap: anywhere; }
+.recipe.pico .why { border-left-color: var(--pico); background: color-mix(in srgb, var(--pico) 5%, var(--panel-2)); }
+.recipe.pico .why h4 { color: var(--pico); }
+.recipe.pico .why li::marker { color: var(--pico); }
+.recipe.godot .why { border-left-color: var(--godot); background: color-mix(in srgb, var(--godot) 6%, var(--panel-2)); }
+.recipe.godot .why h4 { color: var(--godot); }
+.recipe.godot .why li::marker { color: var(--godot); }
+.recipe.zine .why { border-left-color: var(--zine); background: color-mix(in srgb, var(--zine) 6%, var(--panel-2)); }
+.recipe.zine .why h4 { color: #e0b92a; }
+.recipe.zine .why li::marker { color: #e0b92a; }
+
+/* ---------- Callouts ---------- */
+.callout {
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  padding: 11px 14px;
+  margin: 14px 0;
+  font-size: 13.6px;
+  background: var(--panel);
+  color: var(--muted);
+}
+.callout > :last-child { margin-bottom: 0; }
+.callout .ct {
+  display: block; font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.12em;
+  text-transform: uppercase; margin-bottom: 4px; font-weight: 700;
+}
+.callout strong { color: var(--fg); }
+.callout code { font-size: 12px; background: var(--panel-2); padding: 1px 4px; border-radius: 4px; color: var(--fg); }
+.callout.tip { border-color: rgba(56, 217, 128, 0.35); background: rgba(56, 217, 128, 0.06); }
+.callout.tip .ct { color: var(--green); }
+.callout.warn { border-color: rgba(255, 236, 39, 0.35); background: rgba(255, 236, 39, 0.06); }
+.callout.warn .ct { color: #e8cf2c; }
+.callout.info { border-color: rgba(41, 173, 255, 0.35); background: rgba(41, 173, 255, 0.06); }
+.callout.info .ct { color: var(--blue); }
+
+/* ---------- Tablas ---------- */
+.table-wrap { overflow-x: auto; max-width: 100%; margin: 14px 0; border: 1px solid var(--border); border-radius: 11px; }
+table { border-collapse: collapse; width: 100%; font-size: 13.3px; }
+th, td { text-align: left; padding: 8px 11px; border-bottom: 1px solid var(--border-soft); vertical-align: top; }
+th { background: var(--panel-2); color: var(--fg); font-weight: 600; font-size: 12px; letter-spacing: 0.02em; white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+td { color: var(--muted); }
+td strong { color: var(--fg); }
+td code, th code { font-size: 12px; background: var(--panel-2); border: 1px solid var(--border-soft); padding: 0 4px; border-radius: 4px; color: var(--fg); white-space: nowrap; }
+p code, li code, .card code { font-size: 12.5px; background: var(--panel-2); border: 1px solid var(--border-soft); padding: 1px 5px; border-radius: 5px; color: var(--fg); overflow-wrap: anywhere; }
+
+/* ---------- Paleta ---------- */
+.palette-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; margin: 14px 0; }
+.pal { border-radius: 8px; overflow: hidden; border: 1px solid var(--border); font-family: var(--mono); font-size: 10px; background: var(--panel); }
+.pal .swatch { height: 34px; }
+.pal .meta { padding: 3px 5px 4px; line-height: 1.3; color: var(--muted); }
+.pal .meta b { display: block; color: var(--fg); font-size: 11px; }
+.pal button.copy-hex { all: unset; cursor: pointer; display: block; }
+.pal button.copy-hex:hover { color: var(--fg); }
+
+/* ---------- Checklist de skills ---------- */
+.skill-progress { display: flex; align-items: center; gap: 12px; margin: 14px 0 16px; }
+.progress-track { flex: 1; height: 8px; background: var(--panel-2); border: 1px solid var(--border); border-radius: 999px; overflow: hidden; }
+.progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), var(--yellow)); transition: width 0.25s; }
+.progress-text { font-family: var(--mono); font-size: 11.5px; color: var(--muted); min-width: 92px; text-align: right; }
+.skill-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.skill {
+  display: flex; gap: 10px; align-items: flex-start;
+  background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+  padding: 9px 12px; cursor: pointer; font-size: 13.5px; color: var(--muted);
+  transition: border-color 0.12s;
+}
+.skill:hover { border-color: var(--panel-3); }
+.skill input { margin-top: 3px; accent-color: var(--green); width: 16px; height: 16px; flex: none; cursor: pointer; }
+.skill .sk-body { min-width: 0; }
+.skill .sk-title { color: var(--fg); font-weight: 600; display: block; }
+.skill .sk-src { font-family: var(--mono); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dim); margin-top: 2px; display: block; }
+.skill:has(input:checked) { border-color: rgba(56, 217, 128, 0.45); background: rgba(56, 217, 128, 0.05); }
+.skill:has(input:checked) .sk-title { text-decoration: line-through; text-decoration-color: rgba(56, 217, 128, 0.6); color: var(--muted); }
+
+/* ---------- Mapas de nodos / pasos ---------- */
+.steps-pill { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; font-size: 12px; }
+.steps-pill span { background: var(--panel-2); border: 1px solid var(--border); padding: 3px 9px; border-radius: 999px; color: var(--muted); }
+.steps-pill span b { color: var(--fg); }
+.tree { font-family: var(--mono); font-size: 12.5px; background: var(--code-bg); color: #c9d2ee; border: 1px solid var(--code-border); border-radius: 10px; padding: 12px 14px; overflow-x: auto; line-height: 1.65; margin: 12px 0; }
+.tree .c { color: #6d7898; }
+.tree .g { color: #7cc8ff; }
+.tree .p { color: #ff8fb8; }
+
+/* ---------- Footer ---------- */
+.footer {
+  margin-top: 50px; padding-top: 18px; border-top: 1px solid var(--border-soft);
+  color: var(--dim); font-size: 12.5px;
+  display: flex; flex-wrap: wrap; gap: 8px 20px; justify-content: space-between;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1060px) {
+  .recipe-body, .recipe-body.reverse, .recipe-body.text { grid-template-columns: minmax(0, 1fr); }
+  .recipe-body .demo { order: -1; }
+  .recipe-body.reverse .demo { order: -1; }
+  .recipe-body .demo .screen { max-width: 520px; width: 100%; }
+  .demo { max-width: 560px; }
+  .demo canvas { width: 100%; height: auto; }
+}
+
+@media (max-width: 900px) {
+  .topbar { display: flex; }
+  .sidebar {
+    position: fixed; left: 0; top: 0; bottom: 0; height: 100vh;
+    transform: translateX(-102%); transition: transform 0.22s ease;
+    box-shadow: var(--shadow);
+  }
+  body.nav-open .sidebar { transform: translateX(0); }
+  body.nav-open .scrim {
+    display: block; position: fixed; inset: 0; z-index: 44;
+    background: rgba(0, 0, 0, 0.55); backdrop-filter: blur(2px);
+  }
+  main { padding-top: 22px; }
+  html { scroll-padding-top: 62px; }
+}
+
+@media (max-width: 620px) {
+  body { font-size: 15px; }
+  .palette-grid { grid-template-columns: repeat(4, 1fr); }
+  .code-panel pre { font-size: 11.6px; max-height: 380px; }
+  .hero { border-radius: 16px; }
+  .demo-bar input[type="range"] { width: 80px; }
+  .skill-list { grid-template-columns: 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+/* ============================================================
+   Ampliación multipágina: fundamentos, juegos, widgets
+   ============================================================ */
+:root {
+  --luz: #ffcf5c;
+  --fisica: #5fd6c8;
+  --mov: #ff9a62;
+  --loop: #c39bff;
+  --mec: #9bd86a;
+  --inc: #ff7d9c;
+  --guia: #ffb454;
+  --fnd: #7fd6ff;
+  --val: #58e0a0;
+}
+
+/* enlaces de cabecera / marca */
+.topbar-title { color: var(--fg); text-decoration: none; }
+.topbar-title:hover { text-decoration: none; }
+.brand-link { display: block; color: inherit; }
+.brand-link:hover { text-decoration: none; }
+.brand-link:hover .brand-title em { color: #ff9cc2; }
+
+.dot.fnd { background: var(--fnd); }
+.dot.luz { background: var(--luz); }
+.dot.fisica { background: var(--fisica); }
+.dot.mov { background: var(--mov); }
+.dot.loop { background: var(--loop); }
+.dot.mec { background: var(--mec); }
+.dot.inc { background: var(--inc); }
+.dot.val { background: var(--val); }
+
+/* subnavegación de la página activa */
+.nav a.sub {
+  padding: 4px 10px 4px 24px; font-size: 12px; color: var(--dim);
+  border-left-color: transparent; border-radius: 7px;
+}
+.nav a.sub:hover { color: var(--fg); }
+.nav a.sub.active { color: var(--fg); background: var(--panel); border-left-color: var(--accent); }
+.nav a.sub .play { font-size: 7px; width: 8px; }
+.nav a[data-has-demo="1"] .play { opacity: 0.55; }
+
+/* acentos por materia */
+.chapter-kicker.luz { color: var(--luz); }
+.chapter-kicker.fisica { color: var(--fisica); }
+.chapter-kicker.mov { color: var(--mov); }
+.chapter-kicker.loop { color: var(--loop); }
+.chapter-kicker.mec { color: var(--mec); }
+.chapter-kicker.inc { color: var(--inc); }
+.chapter-kicker.guia { color: var(--guia); }
+.chapter-kicker.val { color: var(--val); }
+
+.tag.luz { color: var(--luz); border-color: rgba(255, 207, 92, 0.45); background: rgba(255, 207, 92, 0.08); }
+.tag.fisica { color: var(--fisica); border-color: rgba(95, 214, 200, 0.45); background: rgba(95, 214, 200, 0.08); }
+.tag.mov { color: var(--mov); border-color: rgba(255, 154, 98, 0.45); background: rgba(255, 154, 98, 0.08); }
+.tag.loop { color: var(--loop); border-color: rgba(195, 155, 255, 0.45); background: rgba(195, 155, 255, 0.08); }
+.tag.mec { color: var(--mec); border-color: rgba(155, 216, 106, 0.45); background: rgba(155, 216, 106, 0.08); }
+.tag.inc { color: var(--inc); border-color: rgba(255, 125, 156, 0.45); background: rgba(255, 125, 156, 0.08); }
+
+.recipe.luz .why { border-left-color: var(--luz); background: color-mix(in srgb, var(--luz) 6%, var(--panel-2)); }
+.recipe.luz .why h4 { color: var(--luz); }
+.recipe.luz .why li::marker { color: var(--luz); }
+.recipe.fisica .why { border-left-color: var(--fisica); background: color-mix(in srgb, var(--fisica) 6%, var(--panel-2)); }
+.recipe.fisica .why h4 { color: var(--fisica); }
+.recipe.fisica .why li::marker { color: var(--fisica); }
+.recipe.mov .why { border-left-color: var(--mov); background: color-mix(in srgb, var(--mov) 6%, var(--panel-2)); }
+.recipe.mov .why h4 { color: var(--mov); }
+.recipe.mov .why li::marker { color: var(--mov); }
+.recipe.loop .why { border-left-color: var(--loop); background: color-mix(in srgb, var(--loop) 6%, var(--panel-2)); }
+.recipe.loop .why h4 { color: var(--loop); }
+.recipe.loop .why li::marker { color: var(--loop); }
+.recipe.mec .why { border-left-color: var(--mec); background: color-mix(in srgb, var(--mec) 6%, var(--panel-2)); }
+.recipe.mec .why h4 { color: var(--mec); }
+.recipe.mec .why li::marker { color: var(--mec); }
+.recipe.inc .why { border-left-color: var(--inc); background: color-mix(in srgb, var(--inc) 6%, var(--panel-2)); }
+.recipe.inc .why h4 { color: var(--inc); }
+.recipe.inc .why li::marker { color: var(--inc); }
+
+/* portada de página */
+.page-hero {
+  position: relative; overflow: hidden;
+  border: 1px solid var(--border); border-radius: 18px;
+  padding: clamp(20px, 3.4vw, 38px);
+  margin-bottom: 26px;
+  background:
+    radial-gradient(700px 320px at 92% -20%, color-mix(in srgb, var(--page-accent, var(--accent)) 18%, transparent), transparent 65%),
+    linear-gradient(180deg, var(--panel), var(--bg-2));
+}
+.page-hero .crumb {
+  font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--dim); margin-bottom: 10px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+}
+.page-hero .crumb a { color: var(--muted); }
+.page-hero h1 { font-size: clamp(27px, 4vw, 42px); letter-spacing: -0.03em; line-height: 1.08; margin-bottom: 10px; }
+.page-hero .lead { color: var(--muted); font-size: clamp(14.5px, 1.5vw, 16.5px); max-width: 78ch; margin-bottom: 14px; }
+.page-hero .steps-pill { margin-top: 6px; }
+
+/* pager */
+.pager { display: flex; justify-content: space-between; gap: 12px; margin: 34px 0 0; flex-wrap: wrap; }
+.pager a {
+  display: flex; flex-direction: column; gap: 2px;
+  background: var(--panel); border: 1px solid var(--border); border-radius: 11px;
+  padding: 10px 14px; font-size: 14px; font-weight: 600; color: var(--fg);
+  min-width: 160px; transition: border-color 0.12s, transform 0.12s;
+}
+.pager a:hover { text-decoration: none; border-color: var(--accent); transform: translateY(-1px); }
+.pager a span { font-family: var(--mono); font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--dim); font-weight: 500; }
+.pager .pager-next { text-align: right; margin-left: auto; }
+
+/* tabs */
+.tabs { margin: 14px 0 6px; }
+.tab-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.tab-btn {
+  background: var(--panel-2); color: var(--muted); border: 1px solid var(--border);
+  border-radius: 999px; padding: 6px 12px; font-family: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer;
+}
+.tab-btn:hover { color: var(--fg); border-color: var(--panel-3); }
+.tab-btn.active { background: var(--accent); color: #170f1e; border-color: transparent; }
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+.tab-panel > :first-child { margin-top: 0; }
+
+/* filtros */
+.filter-bar { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 14px; }
+.filter-btn {
+  background: var(--panel-2); color: var(--muted); border: 1px solid var(--border);
+  border-radius: 999px; padding: 5px 11px; font-family: inherit; font-size: 12px; font-weight: 600; cursor: pointer;
+}
+.filter-btn:hover { color: var(--fg); }
+.filter-btn.active { background: var(--accent); color: #170f1e; border-color: transparent; }
+.is-hidden { display: none !important; }
+
+/* diagramas */
+.loop-flow { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin: 12px 0; }
+.loop-flow .step {
+  background: var(--panel-2); border: 1px solid var(--border); border-radius: 9px;
+  padding: 6px 10px; font-size: 12.5px; color: var(--fg);
+}
+.loop-flow .step b { display: block; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--dim); font-family: var(--mono); font-weight: 500; }
+.loop-flow .arr { color: var(--dim); font-family: var(--mono); }
+.loop-flow .step.hot { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 20%, transparent); }
+.diagram { background: var(--bg-2); border: 1px solid var(--border-soft); border-radius: 12px; padding: 12px; margin: 14px 0; overflow-x: auto; }
+.diagram svg { display: block; max-width: 100%; height: auto; margin: 0 auto; }
+.diagram text { font-family: var(--font); }
+
+/* MDA interactivo */
+.mda-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+.mda-checks { display: grid; gap: 6px; }
+.mda-check {
+  display: flex; gap: 8px; align-items: flex-start;
+  background: var(--panel-2); border: 1px solid var(--border-soft); border-radius: 9px;
+  padding: 7px 10px; font-size: 12.8px; color: var(--muted); cursor: pointer;
+}
+.mda-check:hover { border-color: var(--border); }
+.mda-check input { accent-color: var(--accent); margin-top: 2px; width: 15px; height: 15px; flex: none; }
+.mda-check b { color: var(--fg); display: block; font-size: 12.8px; }
+.mda-check small { display: block; color: var(--dim); font-size: 11.5px; margin-top: 1px; }
+.mda-out { background: var(--panel-2); border: 1px solid var(--border-soft); border-radius: 11px; padding: 12px 14px; font-size: 13px; color: var(--muted); }
+.mda-out h4 { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--dim); margin: 10px 0 4px; }
+.mda-out h4:first-child { margin-top: 0; }
+.mda-out ul { margin: 0; padding-left: 1.1em; }
+.mda-tag { display: inline-block; background: var(--panel); border: 1px solid var(--border); border-radius: 999px; padding: 2px 8px; font-size: 11.5px; color: var(--fg); margin: 2px 4px 2px 0; }
+.mda-empty { color: var(--dim); font-style: italic; }
+
+/* rankings, timelines, cifras */
+.rank-list { display: grid; gap: 12px; margin: 14px 0; }
+.rank-card {
+  display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 12px;
+  background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px 15px;
+}
+.rank-num {
+  font-family: var(--mono); font-weight: 700; font-size: 22px; color: var(--inc);
+  line-height: 1; padding-top: 3px; letter-spacing: -0.04em;
+}
+.rank-card h3 { font-size: 17px; margin-bottom: 2px; }
+.rank-meta { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.05em; color: var(--dim); margin-bottom: 7px; display: flex; flex-wrap: wrap; gap: 4px 10px; }
+.rank-card p { font-size: 13.2px; color: var(--muted); margin: 0 0 7px; }
+.rank-card p:last-child { margin-bottom: 0; }
+.rank-card .loop-line { font-size: 12.8px; color: var(--fg); background: var(--panel-2); border: 1px solid var(--border-soft); border-radius: 9px; padding: 8px 10px; margin: 6px 0; }
+.rank-card .loop-line b { color: var(--inc); font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase; display: block; margin-bottom: 3px; }
+
+.timeline { list-style: none; padding: 0; margin: 14px 0; border-left: 2px solid var(--border); }
+.timeline li { position: relative; padding: 0 0 12px 16px; font-size: 13.3px; color: var(--muted); }
+.timeline li::before { content: ""; position: absolute; left: -6px; top: 5px; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); border: 2px solid var(--bg); }
+.timeline li b { color: var(--fg); font-family: var(--mono); font-size: 11.5px; margin-right: 6px; }
+
+.kv-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin: 12px 0; }
+.kv { background: var(--panel-2); border: 1px solid var(--border-soft); border-radius: 10px; padding: 9px 11px; font-size: 12px; color: var(--muted); min-width: 0; }
+.kv b { display: block; font-size: 17px; color: var(--fg); letter-spacing: -0.02em; margin-bottom: 2px; font-variant-numeric: tabular-nums; }
+.kv code { font-size: 11px; }
+
+.badge { display: inline-flex; align-items: center; gap: 5px; font-family: var(--mono); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; padding: 3px 8px; border-radius: 999px; border: 1px solid; font-weight: 600; }
+.badge.ok { color: var(--green); border-color: rgba(56, 217, 128, 0.45); background: rgba(56, 217, 128, 0.08); }
+.badge.warn { color: var(--yellow); border-color: rgba(255, 236, 39, 0.4); background: rgba(255, 236, 39, 0.07); }
+.badge.fix { color: var(--red); border-color: rgba(255, 92, 92, 0.45); background: rgba(255, 92, 92, 0.07); }
+.badge.info { color: var(--blue); border-color: rgba(41, 173, 255, 0.45); background: rgba(41, 173, 255, 0.07); }
+
+/* fichas de juego / mecánica */
+.game-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin: 14px 0; }
+.game-card {
+  background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px 15px;
+  display: flex; flex-direction: column; gap: 6px; min-width: 0;
+}
+.game-card h3 { font-size: 16px; }
+.game-card .meta { font-family: var(--mono); font-size: 10.5px; color: var(--dim); letter-spacing: 0.05em; }
+.game-card p { font-size: 13px; color: var(--muted); margin: 0; }
+.game-card .links { margin-top: auto; padding-top: 6px; display: flex; flex-wrap: wrap; gap: 6px; }
+.game-card .links a { font-size: 12px; font-weight: 600; }
+
+/* demo wide / utilidades */
+.demo.wide canvas { max-height: 420px; object-fit: contain; }
+.demo-bar .sep { width: 1px; height: 16px; background: var(--border); }
+.recipe-body .demo .demo-bar { font-size: 11.5px; }
+.recipe-body .demo .demo-hint { font-size: 11.5px; }
+.mono { font-family: var(--mono); }
+.dim { color: var(--dim); }
+.small { font-size: 12px; }
+.nowrap { white-space: nowrap; }
+.center { text-align: center; }
+.mt-0 { margin-top: 0; }
+.mb-0 { margin-bottom: 0; }
+.mini-table { font-size: 12.5px; }
+.mini-table th, .mini-table td { padding: 6px 8px; }
+
+/* validación */
+.check-item { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 8px; margin: 8px 0; font-size: 13.5px; color: var(--muted); }
+.check-item .ck { color: var(--green); font-weight: 700; }
+.check-item .ck.x { color: var(--red); }
+.check-item strong { color: var(--fg); }
+
+@media (max-width: 760px) {
+  .mda-grid { grid-template-columns: minmax(0, 1fr); }
+  .rank-card { grid-template-columns: 40px minmax(0, 1fr); padding: 12px; }
+  .rank-num { font-size: 18px; }
+  .pager a { min-width: 0; flex: 1; }
+}
+</style>
+</head>
+<body data-page="zine">
+<a class="skip" href="#main">Saltar al contenido</a>
+<header class="topbar">
+  <button id="menuBtn" class="menu-btn" type="button" aria-label="Abrir o cerrar el menú">☰</button>
+  <a class="topbar-title" href="index.html">Manual de Campo <span>GAME DEV</span></a>
+  <button id="themeBtn" class="icon-btn" type="button" aria-label="Cambiar tema claro u oscuro">☾</button>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar" aria-label="Navegación de la guía">
+    <div class="brand">
+      <a class="brand-link" href="index.html">
+        <div class="brand-kicker">Guía de game dev · ed. 2</div>
+        <div class="brand-title">Game Dev <em>sin fricción</em></div>
+      </a>
+      <div class="brand-sub">Fundamentos + manuales + juegos<br>resumen, demos jugables y código</div>
+    </div>
+    <nav class="nav" aria-label="Secciones de la guía">
+  <div class="nav-group">
+    <div class="nav-label"><span class="dot home"></span>Empieza aquí</div>
+    <a href="index.html">Portada</a>
+    <a href="index.html#mapa">Mapa de la guía</a>
+    <a href="index.html#ruta">Ruta de skills</a>
+    <a href="juegos.html">Catálogo de juegos</a>
+  </div>
+  <div class="nav-group">
+    <div class="nav-label"><span class="dot fnd"></span>Fundamentos · técnicas</div>
+    <a href="luz.html" data-has-demo="1">Iluminación <span class="play">▶</span></a>
+    <a href="fisica.html" data-has-demo="1">Física <span class="play">▶</span></a>
+    <a href="movimiento.html" data-has-demo="1">Movimiento <span class="play">▶</span></a>
+    <a href="loops.html" data-has-demo="1">Gameplay loops <span class="play">▶</span></a>
+    <a href="mecanicas.html" data-has-demo="1">Mecánicas <span class="play">▶</span></a>
+    <a href="incrementales.html" data-has-demo="1">Incrementales · Top 10 <span class="play">▶</span></a>
+  </div>
+  <div class="nav-group">
+    <div class="nav-label"><span class="dot pico"></span>Manuales y zine</div>
+    <a href="pico8.html" data-has-demo="1">PICO-8 · manual <span class="play">▶</span></a>
+    <a href="godot.html" data-has-demo="1">Godot 4 · tutoriales <span class="play">▶</span></a>
+    <a href="zine.html" class="active" aria-current="page">Zine · MBoffin <span class="play">▶</span></a>
+    <a class="sub" href="#zine">El zine en 2 minutos</a>
+    <a class="sub" href="#zine-intro">Estructura e ideas</a>
+    <a class="sub" href="#zine-bucle">Bucle limpio y pasos pequeños</a>
+    <a class="sub" href="#zine-cave">Cave Diver</a>
+    <a class="sub" href="#zine-lander"><span class="play">▶</span>Lunar Lander</a>
+    <a class="sub" href="#zine-tables">Tablas de tablas y partículas</a>
+    <a class="sub" href="#zine-states">Estados, corrutinas y publicar</a>
+  </div>
+  <div class="nav-group">
+    <div class="nav-label"><span class="dot ref"></span>Referencia</div>
+    <a href="chuleta.html">Chuleta PICO-8 ↔ Godot</a>
+    <a href="chuleta.html#fuentes">Fuentes y créditos</a>
+    <a href="validacion.html">Validación por agente</a>
+  </div>
+</nav>
+    <div class="sidebar-foot">
+      <strong style="color:var(--muted)">13 páginas · 100% offline.</strong> Cada página es autocontenida, sin dependencias externas.
+      Los cartuchos <code>.p8</code> se descargan desde PICO-8/Zine y se abren con <code>LOAD</code>. Las demos de técnicas y de Godot son simulaciones en canvas del comportamiento descrito.
+    </div>
+  </aside>
+  <div class="scrim" id="scrim"></div>
+  <main id="main">
+<section class="chapter" id="zine">
+  <div class="chapter-head">
+    <div class="chapter-kicker zine">Zine · Game Development with PICO-8 — Issue 1 (MBoffin, 2017)</div>
+    <h2>El zine que enseña a terminar un juego</h2>
+    <p class="chapter-lead">72 páginas y dos tutoriales completos: <strong>Cave Diver</strong> y <strong>Lunar Lander</strong>. Sin motores ni frameworks: un cart, un bucle y el juego creciendo paso a paso, con un «SAVE &amp; RUN IT!» al final de cada uno. Es la mejor dosis de «haz que funcione primero, púlelo después» — y la fuente de varios de los trucos más útiles de este manual.</p>
+    <div class="steps-pill" style="margin-top:12px">
+      <span><b>72</b> páginas</span><span><b>2</b> tutoriales completos</span><span><b>25</b> carts de ejemplo</span><span><b>6</b> recetas</span><span><b>2017</b> · name your own price</span>
+    </div>
+  </div>
+
+  <div class="callout info">
+    <span class="ct">Trazabilidad</span>
+    <p>El PDF y los 25 cartuchos de ejemplo se obtuvieron del flujo gratuito de itch.io (<em>name your own price</em>, mínimo 0) y se decodificaron a Lua. Las páginas citadas (p. ej. «p. 27-28») son las del PDF. El zine <strong>no</strong> enseña tilemaps como tutorial, ni cámara, ni depuración, ni disparos, ni animación por temporizador: para eso están las recetas de la sección <a href="pico8.html">PICO-8</a> y las <a href="chuleta.html#cheat-cross">equivalencias</a>. Aquí no se inventa nada como «del zine».</p>
+  </div>
+
+  <!-- ======================= zine-intro ======================= -->
+  <article class="recipe zine" id="zine-intro">
+    <div class="recipe-head">
+      <div class="recipe-title-row"><span class="tag zine">Zine</span><span class="tag plain">mapa</span><h3>El zine en 2 minutos: estructura e ideas</h3></div>
+      <p class="recipe-lead">Nació como material para un taller de PICO-8 en PIGSquad (Portland). Asume que nunca has hecho un juego y, cuando ya sabes, tiene una sección específica de «PICO-8 para desarrolladores» con tablas, partículas, estados y corrutinas.</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Parte</th><th>Páginas</th><th>Qué te llevas</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Usar PICO-8</strong></td><td>8-21</td><td>Editores (código, sprites, mapa, sonido, música), coordenadas, básicas de programación y el bucle de juego</td></tr>
+          <tr><td><strong>Cave Diver</strong></td><td>24-33</td><td>Scroll procedural, gravedad y salto, colisiones por columnas, puntuación, sonido, game over y reinicio</td></tr>
+          <tr><td><strong>Lunar Lander</strong></td><td>34-47</td><td>Física de nave con inercia, estrellas estables, terreno procedural, aterrizaje, victoria/derrota</td></tr>
+          <tr><td><strong>Para game devs</strong></td><td>48-57</td><td>Tablas de tablas, partículas, estados de juego y corrutinas</td></tr>
+          <tr><td><strong>Publicar</strong></td><td>58-63</td><td>BBS de Lexaloffle, exportar a HTML5, publicar en itch.io</td></tr>
+          <tr><td><strong>Referencias</strong></td><td>64-70</td><td>API de bolsillo, música, recursos y fuente de PICO-8</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="grid-cards">
+      <div class="card">
+        <div class="card-kicker">Idea 1</div>
+        <h3>Las restricciones son una ventaja</h3>
+        <p>Una resolución, una paleta, 8192 tokens. No hay que decidir docenas de ajustes: el esfuerzo va a pulir lo que hay (p. 5-6).</p>
+      </div>
+      <div class="card">
+        <div class="card-kicker">Idea 2</div>
+        <h3>Pasos pequeños y probar cada uno</h3>
+        <p>Cada paso del tutorial termina con «SAVE &amp; RUN IT!». El código nuevo se imprime en negro y el viejo en gris (p. 23, 47).</p>
+      </div>
+      <div class="card">
+        <div class="card-kicker">Idea 3</div>
+        <h3>El mundo se mueve, no el jugador</h3>
+        <p>En Cave Diver el jugador está fijo en <code>x=24</code>: solo sube y baja. La cueva avanza borrando columnas por la izquierda y añadiéndolas por la derecha (p. 26-28).</p>
+      </div>
+      <div class="card">
+        <div class="card-kicker">Idea 4</div>
+        <h3>Gravedad acumulativa a 30 fps</h3>
+        <p><code>p.dy += g</code> y luego <code>p.y += p.dy</code>. El empuje suma velocidad, no posición: por eso la nave del Lander «resbala» (p. 35-36).</p>
+      </div>
+      <div class="card">
+        <div class="card-kicker">Idea 5</div>
+        <h3>Publica pronto y escucha</h3>
+        <p>«No te quedes atascado añadiendo cada feature antes de dejar que otros jueguen; deja que la gente lo pruebe pronto y a menudo» (p. 33).</p>
+      </div>
+      <div class="card">
+        <div class="card-kicker">Idea 6</div>
+        <h3>Los carts son imágenes</h3>
+        <p>Código, arte, mapa y sonido viven dentro de un PNG que se comparte como los programas BASIC de las revistas antiguas (p. 7).</p>
+      </div>
+    </div>
+  </article>
+
+  <!-- ======================= zine-bucle ======================= -->
+  <article class="recipe zine" id="zine-bucle">
+    <div class="recipe-head">
+      <div class="recipe-title-row"><span class="tag zine">Zine</span><h3>Bucle limpio: <code>_init</code> llama, <code>_update</code> mueve, <code>_draw</code> pinta</h3></div>
+      <p class="recipe-lead">El primer ejemplo del zine (p. 20-21) no mete todo en <code>_update</code> y <code>_draw</code>: delega en funciones con nombre. El bucle queda como un índice de lo que hace el juego, y cada función se puede leer y probar por separado.</p>
+    </div>
+    <div class="recipe-body text">
+      <div class="prose">
+        <h4>Un bucle que se lee de un vistazo</h4>
+        <ul>
+          <li><code>_init()</code> crea el estado llamando a <code>make_player()</code>.</li>
+          <li><code>_update()</code> solo llama a <code>move_player()</code>.</li>
+          <li><code>_draw()</code> limpia y llama a <code>draw_player()</code>.</li>
+        </ul>
+        <p>El código de <code>gameloop.p8.png</code> mueve un sprite con las flechas (4 direcciones, <code>btn()</code>). A partir de ahí, el zine reutiliza el mismo esqueleto para todo: <code>make_</code>, <code>update_</code>, <code>draw_</code>.</p>
+        <h4>Pestañas de código</h4>
+        <p>En el editor, cada pestaña se separa en el archivo fuente con el marcador <code>--&gt;8</code>. El zine recomienda una pestaña por estado (menú, juego, game over) y otra para utilidades: separa mentalmente y evita scroll infinito (p. 54).</p>
+        <h4>El sprite</h4>
+        <p>Este ejemplo dibuja el sprite 1: el cart original <code>gameloop.p8.png</code> ya lo incluye. Si tecleas el código desde el PDF, dibuja un cuadrado de 8×8 en el editor de sprites (F2) o cámbialo por <code>circfill(px+4,py+4,4,7)</code>.</p>
+      </div>
+      <div class="code-panel" data-lang="lua" data-file="gameloop.lua">
+<pre><code>function _init()
+  make_player()
+end
+
+function _update()
+  move_player()
+end
+
+function _draw()
+  cls() -- limpiar pantalla
+  draw_player()
+end
+
+function make_player()
+  px=64
+  py=64
+  psprite=1
+end
+
+function move_player()
+  if btn(0) then px-=1 end -- izquierda
+  if btn(1) then px+=1 end -- derecha
+  if btn(2) then py-=1 end -- arriba
+  if btn(3) then py+=1 end -- abajo
+end
+
+function draw_player()
+  spr(psprite,px,py)
+end</code></pre>
+      </div>
+    </div>
+    <div class="why">
+      <h4>Por qué se hace así</h4>
+      <ul>
+        <li><strong>El bucle como índice.</strong> Si alguien (tú dentro de un mes) abre <code>_update</code> y ve <code>move_player()</code>, <code>update_cave()</code>, <code>check_hit()</code>, entiende el juego en 5 segundos. Si ve 80 líneas de matemáticas, no.</li>
+        <li><strong>Funciones pequeñas, estado global.</strong> PICO-8 no obliga a clases; el estado (<code>px</code>, <code>py</code>) vive en variables globales y las funciones lo leen y escriben. Es rápido de escribir y de depurar con <code>print()</code>.</li>
+        <li><strong>Movimiento directo con <code>btn()</code>:</strong> 1 px por frame y por eje. Con las flechas basta; para 8 direcciones o inercia, usa la receta <a href="pico8.html#p8-move">Movimiento en 8 direcciones</a>.</li>
+        <li><strong>Probar cada paso:</strong> el zine construye los juegos así: un paso, guardar, ejecutar, ver qué falta. Es la razón por la que sus tutoriales se siguen tan bien.</li>
+      </ul>
+    </div>
+  </article>
+
+  <!-- ======================= zine-cave ======================= -->
+  <article class="recipe zine" id="zine-cave">
+    <div class="recipe-head">
+      <div class="recipe-title-row"><span class="tag zine">Zine</span><span class="tag plain">Cave Diver · p. 24-33</span><h3>Cave Diver: el mundo se mueve, no el jugador</h3></div>
+      <p class="recipe-lead">«El secreto del juego es que el jugador nunca se mueve hacia delante, solo arriba y abajo». La cueva es una lista de alturas de techo y suelo por columna; añadir columnas por la derecha y borrarlas por la izquierda a la velocidad del jugador produce la sensación de vuelo.</p>
+    </div>
+    <div class="recipe-body text">
+      <div class="prose">
+        <h4>La idea que hay que robar</h4>
+        <p>El jugador está fijo en <code>x=24</code>. Solo tiene <code>y</code> y <code>dy</code>. La cueva es una tabla 1-indexada <code>cave[1..128]</code> donde cada entrada es <code>{top, btm}</code>: cuánto baja el techo y cuánto sube el suelo en esa columna de píxel. Cada frame se borran <code>player.speed</code> columnas del principio y se añaden otras tantas al final: la cueva «fluye».</p>
+        <h4>Naturalidad sin ruido</h4>
+        <p>Cada columna nueva parte de la anterior y varía ±3 (<code>flr(rnd(7)-3)</code>), acotada con <code>mid()</code>. Eso produce un túnel orgánico que nunca se cierra de golpe ni se sale de los límites.</p>
+        <h4>Colisión exacta y barata</h4>
+        <p>El sprite mide 8 px de ancho: se recorren sus 8 columnas y se compara el techo y el suelo de la cueva con el borde superior e inferior del sprite. Si el techo queda por debajo de <code>player.y</code> o el suelo por encima de <code>player.y+7</code>, choque. El índice es <code>cave[i+1]</code> porque <code>i</code> es la coordenada de pantalla (0..127) y la tabla empieza en 1.</p>
+        <p>Los dos paneles siguientes son extractos del cart final del tutorial (<code>cave7</code>): juntos forman el juego completo (init, update, draw y mensajes de fin).</p>
+      </div>
+      <div class="code-panel" data-lang="lua" data-file="cave_fisica.lua">
+<pre><code>function _init()
+  game_over=false
+  make_cave()
+  make_player()
+end
+
+function make_player()
+  player={}
+  player.x=24 player.y=60 player.dy=0
+  player.speed=2 player.score=0
+  player.rise=1 player.fall=2 player.dead=3
+end
+
+function move_player()
+  player.dy+=0.2            -- gravedad acumulativa (30 fps)
+  if btnp(2) then           -- salto: impulso instantáneo
+    player.dy-=5
+    sfx(0)
+  end
+  player.y+=player.dy
+  player.score+=player.speed
+end
+
+function check_hit()
+  -- la cueva tiene una entrada por columna de píxel (x)
+  for i=player.x,player.x+7 do
+    if cave[i+1].top&gt;player.y or cave[i+1].btm&lt;player.y+7 then
+      game_over=true
+      sfx(1)
+    end
+  end
+end
+
+function _update()
+  if not game_over then
+    update_cave()
+    move_player()
+    check_hit()
+  else
+    if btnp(5) then _init() end   -- reinicio completo
+  end
+end</code></pre>
+      </div>
+    </div>
+    <div class="recipe-extra">
+      <div class="code-panel full" data-lang="lua" data-file="cave_mundo.lua">
+<pre><code>function make_cave()
+  cave={{["top"]=5,["btm"]=119}}
+  top=45   -- hasta dónde puede bajar el techo
+  btm=85   -- hasta dónde puede subir el suelo
+end
+
+function update_cave()
+  -- quitar columnas por detrás, a la velocidad del jugador
+  if #cave&gt;player.speed then
+    for i=1,player.speed do
+      del(cave,cave[1])
+    end
+  end
+
+  -- añadir columnas por delante con un paseo aleatorio de ±3
+  while #cave&lt;128 do
+    local col={}
+    col.top=mid(3,cave[#cave].top+flr(rnd(7)-3),top)
+    col.btm=mid(btm,cave[#cave].btm+flr(rnd(7)-3),124)
+    add(cave,col)
+  end
+end
+
+function draw_cave()
+  for i=1,#cave do
+    line(i-1,0,i-1,cave[i].top,5)    -- techo
+    line(i-1,127,i-1,cave[i].btm,5)  -- suelo
+  end
+end
+
+function _draw()
+  cls(0)
+  draw_cave()
+  -- el jugador: sube (1) o cae (2); muerto (3) si game_over
+  if game_over then
+    spr(player.dead,player.x,player.y)
+  elseif player.dy&lt;0 then
+    spr(player.rise,player.x,player.y)
+  else
+    spr(player.fall,player.x,player.y)
+  end
+  if game_over then
+    print("game over!",44,44,7)
+    print("your score:"..player.score,34,54,7)
+    print("press× to play again!",18,72,6)
+  else
+    print("score:"..player.score,2,2,7)
+  end
+end</code></pre>
+      </div>
+    </div>
+    <div class="why">
+      <h4>Por qué se hace así</h4>
+      <ul>
+        <li><strong>Mover el mundo es más barato y más simple</strong> que mover una cámara y un jugador a través de un nivel. No hay coordenadas de mundo ni cámara: la lista <code>cave</code> <em>es</em> el nivel, y el jugador solo tiene una coordenada relevante.</li>
+        <li><strong>Una columna por píxel:</strong> <code>#cave</code> es siempre 128, una por cada píxel de ancho de la pantalla. Dibujar es una línea vertical por columna: 128 líneas, baratísimo. Las colisiones también son de una columna, así que son exactas al píxel.</li>
+        <li><strong>El paseo aleatorio ±3 con <code>mid</code>:</strong> cada columna depende de la anterior → variedad sin saltos imposibles. Los límites (<code>3..top</code> para el techo, <code>btm..124</code> para el suelo) garantizan que siempre haya un hueco transitable.</li>
+        <li><strong><code>del(cave, cave[1])</code>:</strong> <code>del</code> busca por valor y borra la primera coincidencia; como <code>cave[1]</code> es la primera columna, la elimina. <code>while #cave&lt;128</code> repone las que falten. El resultado neto: la cueva se desplaza <code>player.speed</code> px por frame.</li>
+        <li><strong><code>game_over</code> congela el mundo:</strong> al no llamar a <code>update_cave()</code> ni <code>move_player()</code>, todo se queda quieto y se muestra el sprite de choque y el mensaje. Llamar a <code>_init()</code> con <code>btnp(5)</code> reconstruye jugador y cueva: un reinicio completo en una línea (p. 32).</li>
+        <li><strong>Animar por estado:</strong> el sprite depende de la física (<code>dy&lt;0</code> sube, si no cae) y de <code>game_over</code>. No hay contador de frames: la pose ya está en el estado del juego (p. 24-25).</li>
+        <li><strong>Lo que el zine no hace:</strong> no usa cámara ni tilemap. Si tu juego necesita un mapa más grande o colisiones con paredes, combina esto con las recetas <a href="pico8.html#p8-camera">Cámara</a> y <a href="pico8.html#p8-tiles">Colisión con tiles</a>.</li>
+      </ul>
+    </div>
+    <div class="callout tip">
+      <span class="ct">Tunea como el zine</span>
+      <p>El autor lo dice tal cual (p. 23): «¿gravedad demasiado leve? ¡hazla más fuerte!». Cambia <code>0.2</code> por <code>0.4</code>, <code>player.speed</code> por <code>3</code>, los colores de la cueva por otros… y prueba. El juego está diseñado para que toquetearlo sea inmediato.</p>
+    </div>
+  </article>
+
+  <!-- ======================= zine-lander ======================= -->
+  <article class="recipe zine" id="zine-lander">
+    <div class="recipe-head">
+      <div class="recipe-title-row"><span class="tag zine">Zine</span><span class="tag demo">▶ demo</span><h3>Lunar Lander: física, terreno procedural y aterrizaje</h3></div>
+      <p class="recipe-lead">El segundo tutorial construye un juego completo en 11 pasos: una nave con inercia y empuje, estrellas fijas, terreno generado con un paseo aleatorio, una plataforma plana y dos formas de perder. Aquí lo tienes jugable — y debajo, el código del zine.</p>
+    </div>
+    <div class="recipe-body">
+      <div class="demo" data-demo="p8-lander">
+        <div class="screen">
+          <canvas></canvas>
+          <span class="focus-hint">Haz clic · ← → ↑ empuje</span>
+        </div>
+        <div class="demo-hint"><kbd>←</kbd><kbd>→</kbd> empuje lateral · <kbd>↑</kbd> empuje hacia arriba · <kbd>Z</kbd> o <kbd>X</kbd> reiniciar tras acabar. Aterriza <strong>entero</strong> sobre la plataforma verde y con <code>dy &lt; 1</code>: suave ganas; rápido o fuera de la plataforma, explosión.</div>
+        <div class="pad" aria-hidden="true">
+          <div class="pad-dpad">
+            <button type="button" class="u" data-key="ArrowUp">▲</button>
+            <button type="button" class="l" data-key="ArrowLeft">◀</button>
+            <div class="mid"></div>
+            <button type="button" class="r" data-key="ArrowRight">▶</button>
+            <button type="button" class="d" data-key="ArrowDown">▼</button>
+          </div>
+          <span></span>
+          <div class="pad-ab">
+            <button type="button" data-key="KeyZ">Z</button>
+            <button type="button" data-key="KeyX">X</button>
+          </div>
+        </div>
+        <div class="demo-bar">
+          <button class="btn" type="button" data-param="reset">Nuevo terreno</button>
+        </div>
+      </div>
+      <div class="code-panel" data-lang="lua" data-file="lander_fisica.lua">
+<pre><code>function _init()
+  game_over=false
+  win=false
+  g=0.025          -- gravedad (por frame, 30 fps)
+  make_player()
+  make_ground()
+end
+
+function make_player()
+  p={}
+  p.x=60 p.y=8
+  p.dx=0 p.dy=0
+  p.thrust=0.075
+end
+
+function move_player()
+  p.dy+=g          -- gravedad: acelera la velocidad
+  thrust()
+  p.x+=p.dx        -- integrar: la posición cambia con la velocidad
+  p.y+=p.dy
+  stay_on_screen()
+end
+
+function thrust()
+  -- el empuje suma VELOCIDAD, no posición: por eso la nave "resbala"
+  if btn(0) then p.dx-=p.thrust end
+  if btn(1) then p.dx+=p.thrust end
+  if btn(2) then p.dy-=p.thrust end
+  if btn(0) or btn(1) or btn(2) then sfx(0) end
+end
+
+function stay_on_screen()
+  if p.x&lt;0 then p.x=0 p.dx=0 end
+  if p.x&gt;119 then p.x=119 p.dx=0 end  -- 127-8: borde del sprite
+  if p.y&lt;0 then p.y=0 p.dy=0 end
+end</code></pre>
+      </div>
+    </div>
+    <div class="recipe-extra">
+      <div class="code-panel full" data-lang="lua" data-file="lander_mundo.lua">
+<pre><code>function rndb(low,high)
+  return flr(rnd(high-low+1)+low)
+end
+
+function draw_stars()
+  srand(1)               -- misma secuencia cada frame: estrellas quietas
+  for i=1,50 do
+    pset(rndb(0,127),rndb(0,127),rndb(5,7))
+  end
+  srand(time())          -- restaurar la aleatoriedad del resto del juego
+end
+
+function make_ground()
+  gnd={}
+  local top,btm=96,120
+  pad={}
+  pad.width=15
+  pad.x=rndb(0,126-pad.width)
+  pad.y=rndb(top,btm)
+
+  -- plataforma plana primero
+  for i=pad.x,pad.x+pad.width do gnd[i]=pad.y end
+  -- terreno irregular a la derecha (paseo aleatorio ±3)
+  for i=pad.x+pad.width+1,127 do
+    gnd[i]=mid(top,rndb(gnd[i-1]-3,gnd[i-1]+3),btm)
+  end
+  -- y a la izquierda, caminando hacia atrás
+  for i=pad.x-1,0,-1 do
+    gnd[i]=mid(top,rndb(gnd[i+1]-3,gnd[i+1]+3),btm)
+  end
+end
+
+function check_land()
+  local l_x,r_x=flr(p.x),flr(p.x+7)
+  local b_y=flr(p.y+7)
+  local over_pad=l_x&gt;=pad.x and r_x&lt;=pad.x+pad.width
+  local on_pad=b_y&gt;=pad.y-1
+  local slow=p.dy&lt;1
+
+  if over_pad and on_pad and slow then
+    end_game(true)         -- aterrizaje suave sobre la plataforma
+  elseif over_pad and on_pad then
+    end_game(false)        -- sobre la plataforma, pero demasiado rápido
+  else
+    for i=l_x,r_x do       -- cualquier otro terreno es choque
+      if gnd[i]&lt;=b_y then end_game(false) end
+    end
+  end
+end
+
+function end_game(won)
+  game_over=true
+  win=won
+  if win then sfx(1) else sfx(2) end
+end</code></pre>
+      </div>
+    </div>
+    <div class="why">
+      <h4>Por qué se hace así</h4>
+      <ul>
+        <li><strong>Integración clara: gravedad → velocidad → posición.</strong> <code>p.dy+=g</code> acelera; <code>p.y+=p.dy</code> mueve. El empuje también va a la velocidad, no a la posición: por eso la nave conserva inercia y «resbala». Si sumas el empuje directamente a <code>p.x</code>/<code>p.y</code> pierdes toda la sensación de nave.</li>
+        <li><strong>¿Por qué 119?</strong> <code>p.x</code> es el borde <em>izquierdo</em> de un sprite de 8 px; con una pantalla de 128, el último valor válido es <code>127−8=119</code>. Al tocar el borde se anula la velocidad de ese eje (<code>p.dx=0</code>) para no quedarse «pegado» empujando contra la pared invisible.</li>
+        <li><strong><code>rndb(low,high)</code>:</strong> <code>rnd(n)</code> devuelve entre 0 y n, así que el autor define un helper de rango cerrado y lo reutiliza en estrellas, plataforma, terreno y partículas.</li>
+        <li><strong>Estrellas estables:</strong> si dibujas con <code>rnd()</code> cada frame, las estrellas parpadean y bailan. <code>srand(1)</code> fija la semilla → la misma secuencia de posiciones cada frame; después <code>srand(time())</code> devuelve el generador a aleatorio para el resto del juego. Un truco de una línea que separa «ruido fijo» de «azar real».</li>
+        <li><strong>El mundo como lista de alturas:</strong> <code>gnd[0..127]</code> tiene una altura por píxel de ancho (el mismo espíritu que la cueva de Cave Diver). Dibujar es una línea vertical por columna; la colisión de aterrizaje es recorrer las columnas que ocupa la nave.</li>
+        <li><strong>Terreno natural:</strong> primero se aplana la plataforma (<code>gnd[i]=pad.y</code>) y desde sus bordes se camina en ambos sentidos variando ±3 y recortando con <code>mid(top, …, btm)</code>. Así la zona de aterrizaje siempre es plana y accesible.</li>
+        <li><strong>Tres casos de aterrizaje:</strong> entero sobre la plataforma y lento → victoria; entero pero rápido → derrota; cualquier otra columna con <code>gnd[i] &lt;= b_y</code> → choque. La condición de «lento» es <code>p.dy&lt;1</code> (no caer rápido; incluye subir). Todo se encapsula en <code>end_game(won)</code>, que activa <code>game_over</code>, guarda <code>win</code> y suena el SFX que toca (p. 42-44).</li>
+        <li><strong>Final con feedback:</strong> tras <code>check_land()</code> se añade sonido y luego visuales (bandera en la victoria, explosión en la derrota) para que el final no sea «simplemente se para» (p. 43-45).</li>
+      </ul>
+    </div>
+  </article>
+
+  <!-- ======================= zine-tables ======================= -->
+  <article class="recipe zine" id="zine-tables">
+    <div class="recipe-head">
+      <div class="recipe-title-row"><span class="tag zine">Zine</span><span class="tag plain">p. 49-53</span><h3>Tablas de tablas y partículas</h3></div>
+      <p class="recipe-lead">«Una colección de cosas es una tabla de tablas». Enemigos, columnas de cueva, alturas de suelo y partículas se modelan igual: una lista y funciones genéricas que actúan sobre un elemento. Con esa idea, un sistema de partículas son 30 líneas.</p>
+    </div>
+    <div class="recipe-body text">
+      <div class="prose">
+        <h4>El patrón</h4>
+        <ol>
+          <li>Una lista global (<code>enemies</code>, <code>ps</code>).</li>
+          <li><code>make_x(...)</code> crea una tabla, la rellena y la añade con <code>add()</code>.</li>
+          <li><code>update_x(e)</code> y <code>draw_x(e)</code> actúan sobre <em>un</em> elemento.</li>
+          <li>En <code>_update</code>/<code>_draw</code>: <code>foreach(lista, update_x)</code>.</li>
+        </ol>
+        <p>El zine usa <code>local e</code> dentro de <code>make_enemy</code> porque «no necesitamos cada enemigo como variable propia después de añadirlo». Y muestra las tres formas de recorrer la lista: <code>foreach</code>, <code>for i=1,#lista</code> y <code>for e in all(lista)</code>.</p>
+        <h4>Partículas</h4>
+        <p>«En su núcleo son otra tabla de tablas»: cada partícula lleva su vida (<code>life</code> y <code>life_start</code>), velocidad, y muere sola cuando <code>life&lt;=0</code>. El color se calcula por la proporción de vida restante, así se «apagan» solas.</p>
+      </div>
+      <div class="code-panel" data-lang="lua" data-file="tablas_particulas.lua">
+<pre><code>function rndb(low,high)
+  return flr(rnd(high-low+1)+low)
+end
+
+-- ENEMIGOS: una tabla por enemigo dentro de una lista
+enemies={}
+
+function make_enemy(x,y)
+  local e={x=x,y=y,sprite=1}
+  add(enemies,e)
+end
+
+function update_enemy(e)
+  e.x+=rnd(2)-1
+  e.y+=rnd(2)-1
+  if e.x&lt;0 or e.x&gt;119 or e.y&lt;0 or e.y&gt;119 then
+    del(enemies,e)
+  end
+end
+
+function draw_enemy(e)
+  spr(e.sprite,e.x,e.y)
+end
+-- _update: foreach(enemies,update_enemy)
+-- _draw:   foreach(enemies,draw_enemy)
+
+-- PARTÍCULAS: cada una muere sola cuando life&lt;=0
+ps={}
+cols={1,1,1,13,13,12,12,7}
+
+function add_p(x,y)
+  local p={}
+  p.x,p.y=x,y
+  p.dx=rnd(2)-1          -- dispersión horizontal centrada
+  p.dy=rnd(2)*-1         -- velocidad inicial hacia arriba
+  p.life_start=rndb(90,120)
+  p.life=p.life_start
+  add(ps,p)
+end
+
+function update_p(p)
+  if p.life&lt;=0 then
+    del(ps,p)            -- eliminar partículas viejas
+  else
+    p.dy+=0.1            -- gravedad
+    if p.y+p.dy&gt;127 then p.dy*=-0.8 end  -- rebote con pérdida
+    p.x+=p.dx
+    p.y+=p.dy
+    p.life-=1
+  end
+end
+
+function draw_p(p)
+  local c=flr(p.life/p.life_start*#cols+1)
+  pset(p.x,p.y,cols[c])  -- el color cambia al "apagarse"
+end
+
+-- emisor por temporizador + ráfaga con O (botón 4)
+t=0
+next_p=rndb(2,5)
+function _update()
+  t+=1
+  if t==next_p then
+    add_p(64,64)
+    next_p=rndb(2,5)
+    t=0
+  end
+  if btnp(4) then
+    for i=1,50 do add_p(64,64) end
+  end
+  foreach(ps,update_p)
+end
+
+function _draw()
+  cls()
+  foreach(ps,draw_p)
+end</code></pre>
+      </div>
+    </div>
+    <div class="why">
+      <h4>Por qué se hace así</h4>
+      <ul>
+        <li><strong>Datos + comportamiento por elemento:</strong> cada entidad es una tabla con sus campos y el código que la toca es una función que recibe esa tabla. No hay clases ni herencia; añadir un tipo nuevo es copiar el patrón.</li>
+        <li><strong><code>foreach(lista, fn)</code>:</strong> la función recibe cada elemento como único argumento. Es la forma más corta para actualizar o dibujar. Si dentro de la actualización hay que borrar elementos, el zine lo hace con <code>del(lista, e)</code>; comprueba en tu versión de PICO-8 que no te salte ninguno (la alternativa robusta es recorrer al revés con <code>deli</code>, como en <a href="pico8.html#p8-shoot">Disparos</a>).</li>
+        <li><strong>Vida con proporción:</strong> guardar <code>life_start</code> permite calcular <code>life/life_start</code> (1 al nacer → 0 al morir) y elegir el color de una paleta ordenada. Es una animación por datos, sin estados.</li>
+        <li><strong>Física mínima y convincente:</strong> gravedad (<code>dy+=0.1</code>), rebote en el suelo invirtiendo la velocidad y perdiendo energía (<code>dy*=-0.8</code>), dispersión horizontal centrada (<code>rnd(2)-1</code>) y velocidad hacia arriba (<code>rnd(2)*-1</code>).</li>
+        <li><strong>Presupuesto de partículas:</strong> 50 por ráfaga son 50 tablas; mide con <code>stat(1)</code> antes de optimizar. El zine aconseja tener «suficientes variables para tener buen control» (velocidad inicial, gravedad, vida, colores, tiempo entre emisiones) y tunearlas.</li>
+      </ul>
+    </div>
+  </article>
+
+  <!-- ======================= zine-states ======================= -->
+  <article class="recipe zine" id="zine-states">
+    <div class="recipe-head">
+      <div class="recipe-title-row"><span class="tag zine">Zine</span><span class="tag plain">p. 54-63</span><h3>Estados de juego, corrutinas y publicar</h3></div>
+      <p class="recipe-lead">En PICO-8 las funciones son valores: <code>_update</code> y <code>_draw</code> pueden apuntar al código de otro estado. Con eso, menú, partida y game over son tres pares de funciones y una reasignación. Y con corrutinas, las acciones que duran varios frames se escriben como código lineal.</p>
+    </div>
+    <div class="recipe-body text">
+      <div class="prose">
+        <h4>Estados reasignando callbacks</h4>
+        <p>El menú no es un <code>if</code> gigante dentro de <code>_update</code>: es otro <code>_update</code>. <code>menu_init()</code> no dibuja nada; reasigna <code>_update=menu_update</code> y <code>_draw=menu_draw</code>. Cada estado vive en su propia pestaña (<code>--&gt;8</code>), lo que «ayuda a separar mentalmente las funciones de cada estado» (p. 54). El <code>_init</code> global solo llama al init del primer estado.</p>
+        <h4>Corrutinas</h4>
+        <p>Una corrutina puede ceder el control con <code>yield()</code> y continuar en un frame posterior. <code>cocreate(fn)</code> la crea, <code>coresume(c)</code> la avanza hasta el siguiente <code>yield()</code>, <code>costatus(c)</code> dice si está <code>"running"</code>, <code>"suspended"</code> o <code>"dead"</code>. Se reanuda una vez por frame desde <code>_update</code>, así que un bucle con <code>yield()</code> se convierte en una animación de 1 paso por frame sin bloquear el input.</p>
+      </div>
+      <div class="code-panel" data-lang="lua" data-file="estados.lua" data-cart="p8-estados">
+<pre><code>-- ESTADOS: _update y _draw son variables que apuntan a funciones.
+function _init() menu_init() end
+
+function menu_init()
+  _update=menu_update
+  _draw=menu_draw
+end
+
+function menu_update()
+  if btnp(4) then game_init() end   -- O: jugar
+end
+
+function menu_draw()
+  cls(1)
+  print("menu!",52,60,7)
+end
+--&gt;8
+function game_init()
+  _update=game_update
+  _draw=game_draw
+end
+
+function game_update()
+  if btnp(4) then gameover_init() end  -- O: game over
+end
+
+function game_draw()
+  cls(0)
+  print("game!",52,60,11)
+end
+--&gt;8
+function gameover_init()
+  _update=gameover_update
+  _draw=gameover_draw
+end
+
+function gameover_update()
+  if btnp(4) then menu_init() end   -- O: volver al menú
+end
+
+function gameover_draw()
+  cls(8)
+  print("game over!",48,60,7)
+end</code></pre>
+      </div>
+    </div>
+    <div class="recipe-extra">
+      <div class="code-panel full" data-lang="lua" data-file="corrutinas.lua" data-cart="p8-corrutina">
+<pre><code>-- CORRUTINAS: acciones que duran varios frames sin bloquear el juego.
+function _init()
+  c_move=cocreate(move)     -- move ya está definida cuando PICO-8 llama a _init
+end
+
+function _update()
+  if c_move and costatus(c_move)!="dead" then
+    coresume(c_move)            -- avanza hasta el próximo yield()
+  else
+    c_move=nil
+  end
+  if btnp()&gt;0 then c_move=cocreate(move) end  -- cualquier botón reinicia
+end
+
+function move()
+  x,y=32,32
+  for i=32,96 do x=i yield() end          -- 1 px por frame
+  for j=32,96 do y=j yield() end
+  for i=96,32,-1 do x,y=i,i yield() end   -- de vuelta al inicio
+end
+
+function _draw()
+  cls(1)
+  circ(x,y,8,12)
+end</code></pre>
+      </div>
+    </div>
+    <div class="why">
+      <h4>Por qué se hace así</h4>
+      <ul>
+        <li><strong>Un estado, dos funciones:</strong> cambiar de estado es cambiar dos referencias. No hay <code>if estado=="menu"</code> repartido por todo el código, y cada estado se puede leer entero en su pestaña.</li>
+        <li><strong>Las transiciones las decide el estado actual:</strong> <code>menu_update</code> sabe cuándo pasar a <code>game_init</code>; <code>gameover_update</code> sabe cuándo volver. Añadir una pausa o una pantalla de créditos es añadir un par de funciones y un par de <code>init</code>.</li>
+        <li><strong><code>yield()</code> convierte el tiempo en una línea recta:</strong> la animación de la corrutina se lee de arriba a abajo (mover a la derecha, luego abajo, luego volver) y el input sigue respondiendo entre frames porque <code>_update</code> retoma el control en cada <code>yield</code>. En un hilo normal, un bucle así congelaría el juego.</li>
+        <li><strong>Reanudar una vez por frame:</strong> el bucle de <code>_update</code> llama a <code>coresume</code> exactamente una vez; cada iteración con <code>yield</code> dura un frame. El resultado a 30 fps es 1 px por frame: una animación suave y trivial de escribir.</li>
+        <li><strong>Errores en corrutinas:</strong> el manual recomienda <code>assert(coresume(c))</code> para que un error dentro de la corrutina no pase desapercibido; <code>coresume</code> devuelve <code>false</code> + mensaje si falló.</li>
+        <li><strong>¿Estado o corrutina?</strong> Estados para «qué pantalla estoy mostrando» (menú, juego, game over); corrutinas para «qué secuencia está pasando» (diálogo letra a letra, animación scriptada, tutorial guiado). Se pueden combinar.</li>
+      </ul>
+    </div>
+    <h3 class="subhead">Publicar sin fricción (p. 58-63)</h3>
+    <div class="grid-cards">
+      <div class="card">
+        <div class="card-kicker">1 · Preparar el cart</div>
+        <h3>Etiqueta y nombre</h3>
+        <p>Las <strong>dos primeras líneas</strong> de código con <code>--</code> son el título y el autor. Juega, pulsa <strong>Ctrl-7</strong> (o F7 en versiones antiguas) para capturar la pantalla como etiqueta y guarda como <code>tu_juego.png</code> (<code>.p8.png</code>).</p>
+      </div>
+      <div class="card">
+        <div class="card-kicker">2 · BBS</div>
+        <h3>Lexaloffle</h3>
+        <p>Sube el <code>.p8.png</code> en <a href="https://www.lexaloffle.com/pico-8.php?page=submit">lexaloffle.com/pico-8.php?page=submit</a> («Post a Cartridge»). La BBS es a la vez escaparate, foro y repositorio de código.</p>
+      </div>
+      <div class="card">
+        <div class="card-kicker">3 · Web</div>
+        <h3><code>export juego.html</code></h3>
+        <p>Genera <code>juego.html</code> + <code>juego.js</code>. Sirve cualquier HTML; para probar en local, abre el HTML en el navegador (ambos archivos en la misma carpeta).</p>
+      </div>
+      <div class="card">
+        <div class="card-kicker">4 · itch.io</div>
+        <h3><code>export index.html</code> + ZIP</h3>
+        <p>Usa el nombre <code>index.html</code> (no el del juego), comprime <strong>HTML + JS</strong>, súbelo como proyecto HTML, marca «This file will be played in the browser» y pon el viewport a <strong>640×640</strong> (pantalla cuadrada). Captura de portada con F6.</p>
+      </div>
+    </div>
+    <div class="callout tip">
+      <span class="ct">Game feel según el zine (p. 23, 33, 43-45)</span>
+      <p>Tunea a mano (gravedad, colores, velocidades); da feedback inmediato con sonido y sprite en cada acción; haz el final dramático (sonido + bandera o explosión, no «simplemente se para»); y deja que la gente juegue pronto. El feedback real manda sobre lo que «suena divertido en tu cabeza».</p>
+    </div>
+  </article>
+</section>
+
+    <nav class="pager" aria-label="Página anterior y siguiente"><a class="pager-prev" href="godot.html"><span>← Anterior</span>Godot 4 · Tutoriales</a><a class="pager-next" href="juegos.html"><span>Siguiente →</span>Catálogo de juegos</a></nav>
+    <footer class="footer">
+      <span>Manual de Campo · Guía de Game Dev · <span id="year">2026</span> · Página <strong>Zine MBoffin</strong></span>
+      <span>Fuentes: manual PICO-8 v0.2.7 · godot-docs · zine MBoffin Issue 1 · bibliografía en <a href="chuleta.html#fuentes">Fuentes</a></span>
+    </footer>
+  </main>
+</div>
+<script>/* ============================================================
+   Runtime de interfaz: navegación, tema, resaltado de código,
+   copiar/descargar, paleta, checklist de skills.
+   ============================================================ */
+(() => {
+  'use strict';
+
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+
+  /* ---------- utilidades ---------- */
+  const escHtml = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+  const P8_PALETTE = [
+    ['#000000', '0', 'negro'], ['#1D2B53', '1', 'azul oscuro'], ['#7E2553', '2', 'púrpura oscuro'], ['#008751', '3', 'verde oscuro'],
+    ['#AB5236', '4', 'marrón'], ['#5F574F', '5', 'gris oscuro'], ['#C2C3C7', '6', 'gris claro'], ['#FFF1E8', '7', 'blanco'],
+    ['#FF004D', '8', 'rojo'], ['#FFA300', '9', 'naranja'], ['#FFEC27', '10', 'amarillo'], ['#00E436', '11', 'verde'],
+    ['#29ADFF', '12', 'azul'], ['#83769C', '13', 'índigo'], ['#FF77A8', '14', 'rosa'], ['#FFCCAA', '15', 'melocotón'],
+  ];
+
+  /* ---------- toast ---------- */
+  let toastTimer = null;
+  function toast(msg) {
+    let el = $('#toast');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'toast';
+      el.setAttribute('role', 'status');
+      el.setAttribute('aria-live', 'polite');
+      el.style.cssText = 'position:fixed;left:50%;bottom:26px;transform:translate(-50%,14px);z-index:200;' +
+        'background:#e9edfb;color:#101322;padding:9px 16px;border-radius:10px;font-size:13px;font-weight:600;' +
+        'box-shadow:0 10px 30px rgba(0,0,0,.45);opacity:0;transition:opacity .18s,transform .18s;pointer-events:none;max-width:88vw;text-align:center;';
+      document.body.appendChild(el);
+    }
+    el.textContent = msg;
+    requestAnimationFrame(() => { el.style.opacity = '1'; el.style.transform = 'translate(-50%,0)'; });
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { el.style.opacity = '0'; el.style.transform = 'translate(-50%,14px)'; }, 1900);
+  }
+  window.__gdmToast = toast;
+
+  async function copyText(text) {
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+    } catch (_) { /* fallback */ }
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.cssText = 'position:fixed;left:-9999px;top:0;';
+      document.body.appendChild(ta);
+      ta.focus(); ta.select();
+      const ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    } catch (_) { return false; }
+  }
+  window.__gdmCopy = copyText;
+
+  /* ---------- resaltado de sintaxis ---------- */
+  const LUA_KW = new Set(('and break do else elseif end false for function goto if in local nil not or repeat return then true until while').split(' '));
+  const LUA_BI = new Set(('btn btnp cls pset pget sget sset fget fset print cursor color circ circfill oval ovalfill line rect rectfill rrect rrectfill pal palt fillp spr sspr map mget mset tline camera clip cls add del deli count all foreach pairs flr ceil cos sin atan2 sqrt abs rnd srand mid min max t time stat sfx music poke peek memcpy memset sub tostr tonum split stop run reset flip assert'.split(' ')));
+  const GD_KW = new Set(('func var const static extends class_name signal func if elif else for while match return and or not in is as pass break continue await class enum').split(' '));
+  const GD_BI = new Set(('Vector2 Vector2i Vector3 Color Input InputEvent CharacterBody2D Node2D Sprite2D PointLight2D CanvasModulate LightOccluder2D GradientTexture2D Texture2D Camera2D RayCast2D Area2D CollisionShape2D Timer Tween create_tween move_toward clamp lerp lerp_angle abs min max sign exp randf randi randi_range randf_range deg_to_rad rad_to_deg sin cos PI TAU INF'.split(' ')));
+  const GLSL_KW = new Set(('shader_type uniform varying void bool float int vec2 vec3 vec4 mat2 mat3 mat4 return if else in out inout const true false discard struct').split(' '));
+  const GLSL_BI = new Set(('canvas_item source_color hint_range UV TIME COLOR TEXTURE TEXTURE_PIXEL_SIZE SCREEN_UV VERTEX FRAGCOORD LIGHT_VERTEX SHADOW_VERTEX LIGHT_COLOR LIGHT_ENERGY LIGHT_DIRECTION LIGHT mix floor smoothstep clamp step fract sin cos length normalize texture dot').split(' '));
+  const JS_KW = new Set(('const let var function return if else for while of in new class extends this true false null undefined async await try catch switch case break continue typeof throw import export default').split(' '));
+  const JS_BI = new Set(('Math Array Object Set Map Number String Boolean JSON console document window requestAnimationFrame cancelAnimationFrame performance localStorage parseInt parseFloat isFinite isNaN Date Infinity NaN undefined').split(' '));
+  const LANG_LABEL = {
+    lua: 'PICO-8 Lua', gd: 'GDScript 4', glsl: 'Godot Shader', js: 'JavaScript',
+    text: 'Texto', pseudo: 'Pseudocódigo', bash: 'Terminal',
+  };
+  const LANG_FILE = { lua: 'main.lua', gd: 'script.gd', glsl: 'efecto.gdshader', js: 'script.js', text: 'notas.txt', pseudo: 'algoritmo.pseudo', bash: 'comandos.sh' };
+
+  function highlight(code, lang) {
+    if (lang !== 'lua' && lang !== 'gd' && lang !== 'glsl' && lang !== 'js') return escHtml(code);
+    const isLua = lang === 'lua';
+    const isGlsl = lang === 'glsl';
+    const isJs = lang === 'js';
+    const kw = isLua ? LUA_KW : isGlsl ? GLSL_KW : isJs ? JS_KW : GD_KW;
+    const bi = isLua ? LUA_BI : isGlsl ? GLSL_BI : isJs ? JS_BI : GD_BI;
+    const re = isLua
+      ? /(--[^\n]*)|("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|(@?[A-Za-z_]\w*)|\b(0x[0-9a-fA-F]+|\d+(?:\.\d+)?)\b/g
+      : isGlsl || isJs
+        ? /(\/\/[^\n]*)|("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|`(?:\\.|[^`\\])*`)|([A-Za-z_$]\w*)|\b(\d+(?:\.\d+)?)\b/g
+        : /(#[^\n]*)|("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|(@?[A-Za-z_]\w*)|\b(0x[0-9a-fA-F]+|\d+(?:\.\d+)?)\b/g;
+    let out = '';
+    let last = 0;
+    let m;
+    while ((m = re.exec(code)) !== null) {
+      if (m.index > last) out += escHtml(code.slice(last, m.index));
+      last = re.lastIndex;
+      const tok = m[0];
+      if (m[1] !== undefined) {
+        out += `<span class="tok-c">${escHtml(tok)}</span>`;
+      } else if (m[2] !== undefined) {
+        out += `<span class="tok-s">${escHtml(tok)}</span>`;
+      } else if (m[3] !== undefined) {
+        if (tok.startsWith('@')) {
+          out += `<span class="tok-k">${escHtml(tok)}</span>`;
+        } else {
+          const next = code.slice(re.lastIndex).match(/^\s*\(/);
+          if (kw.has(tok)) out += `<span class="tok-k">${escHtml(tok)}</span>`;
+          else if (bi.has(tok) || next) out += `<span class="tok-f">${escHtml(tok)}</span>`;
+          else out += escHtml(tok);
+        }
+      } else if (m[4] !== undefined) {
+        out += `<span class="tok-n">${escHtml(tok)}</span>`;
+      } else {
+        out += escHtml(tok);
+      }
+    }
+    if (last < code.length) out += escHtml(code.slice(last));
+    return out;
+  }
+  window.__gdmHighlight = highlight;
+
+  /* ---------- utilidades de código ---------- */
+  function rawCode(panel) {
+    const codeEl = panel.querySelector('pre code');
+    return codeEl ? codeEl.textContent.replace(/\n+$/, '') : '';
+  }
+
+  function buildCart(code, gfx) {
+    let out = 'pico-8 cartridge // http://www.pico-8.com\nversion 42\n__lua__\n' + code + '\n';
+    if (gfx && gfx.length) {
+      out += '__gfx__\n' + gfx.join('\n') + '\n';
+    }
+    return out;
+  }
+
+  function downloadBlob(name, text, type = 'text/plain') {
+    const blob = new Blob([text], { type });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+  }
+
+  function initCodePanels() {
+    $$('.code-panel').forEach((panel) => {
+      const codeEl = panel.querySelector('pre code');
+      if (!codeEl) return;
+      const raw = codeEl.textContent.replace(/^\n+/, '').replace(/\n+$/, '');
+      const lang = panel.dataset.lang || 'lua';
+      const file = panel.dataset.file || LANG_FILE[lang] || 'main.lua';
+      const cart = panel.dataset.cart || '';
+      codeEl.innerHTML = highlight(raw, lang);
+
+      if (!panel.querySelector('.code-head')) {
+        const head = document.createElement('div');
+        head.className = 'code-head';
+        const langLabel = LANG_LABEL[lang] || lang;
+        head.innerHTML = `<span class="lang">${langLabel}</span>` +
+          `<span class="file">${escHtml(file)}</span><span class="spacer"></span>`;
+        const copyBtn = document.createElement('button');
+        copyBtn.type = 'button'; copyBtn.textContent = 'Copiar';
+        copyBtn.addEventListener('click', async () => {
+          const ok = await copyText(rawCode(panel));
+          copyBtn.textContent = ok ? '¡Copiado!' : 'No se pudo';
+          copyBtn.classList.toggle('ok', ok);
+          setTimeout(() => { copyBtn.textContent = 'Copiar'; copyBtn.classList.remove('ok'); }, 1400);
+        });
+        head.appendChild(copyBtn);
+        if (cart) {
+          const dl = document.createElement('button');
+          dl.type = 'button'; dl.textContent = 'Descargar .p8';
+          dl.title = 'Cartucho PICO-8 listo para abrir con LOAD';
+          dl.addEventListener('click', () => {
+            const gfx = (window.P8_CART_GFX || {})[cart] || null;
+            downloadBlob(cart.replace(/^p8-/, '') + '.p8', buildCart(rawCode(panel), gfx), 'text/plain');
+            toast('Cartucho .p8 descargado · ábrelo con LOAD');
+          });
+          head.appendChild(dl);
+        }
+        panel.insertBefore(head, panel.firstChild);
+      }
+    });
+  }
+
+  /* ---------- navegación ---------- */
+  function initNav() {
+    const body = document.body;
+    const menuBtn = $('#menuBtn');
+    const scrim = $('#scrim');
+    const closeNav = () => body.classList.remove('nav-open');
+    if (menuBtn) menuBtn.addEventListener('click', () => body.classList.toggle('nav-open'));
+    if (scrim) scrim.addEventListener('click', closeNav);
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeNav(); });
+
+    const links = $$('.nav a[href^="#"]');
+    const targets = links
+      .map((a) => ({ a, el: document.getElementById(a.getAttribute('href').slice(1)) }))
+      .filter((x) => x.el);
+
+    links.forEach((a) => a.addEventListener('click', () => { if (window.innerWidth <= 900) closeNav(); }));
+
+    let ticking = false;
+    function updateActive() {
+      ticking = false;
+      const y = window.scrollY + 130;
+      let current = null;
+      for (const t of targets) {
+        const top = t.el.getBoundingClientRect().top + window.scrollY;
+        if (top <= y) current = t;
+        else break;
+      }
+      if (!current && targets.length) current = targets[0];
+      links.forEach((a) => a.classList.remove('active'));
+      if (current) {
+        current.a.classList.add('active');
+        // si es una subsección, marcar también el enlace de capítulo
+        $$('.nav a[data-chapter="' + (current.a.dataset.chapter || '') + '"]').forEach((a) => {
+          if (a !== current.a && current.a.dataset.sub === '1') a.classList.add('active');
+        });
+      }
+    }
+    window.addEventListener('scroll', () => {
+      if (!ticking) { ticking = true; requestAnimationFrame(updateActive); }
+    }, { passive: true });
+    window.addEventListener('resize', updateActive);
+    updateActive();
+  }
+
+  /* ---------- tema ---------- */
+  function initTheme() {
+    const root = document.documentElement;
+    const btn = $('#themeBtn');
+    let saved = null;
+    try { saved = localStorage.getItem('gdm-theme'); } catch (_) {}
+    if (saved === 'light') root.setAttribute('data-theme', 'light');
+    const sync = () => {
+      const light = root.getAttribute('data-theme') === 'light';
+      if (btn) { btn.textContent = light ? '☀' : '☾'; btn.title = light ? 'Tema oscuro' : 'Tema claro'; }
+    };
+    sync();
+    if (btn) btn.addEventListener('click', () => {
+      const light = root.getAttribute('data-theme') === 'light';
+      if (light) root.removeAttribute('data-theme'); else root.setAttribute('data-theme', 'light');
+      try { localStorage.setItem('gdm-theme', light ? 'dark' : 'light'); } catch (_) {}
+      sync();
+    });
+  }
+
+  /* ---------- paleta ---------- */
+  function initPalette() {
+    $$('[data-palette]').forEach((grid) => {
+      if (grid.children.length) return;
+      P8_PALETTE.forEach(([hex, idx, name]) => {
+        const d = document.createElement('div');
+        d.className = 'pal';
+        d.innerHTML = `<button type="button" class="copy-hex" title="Copiar ${hex}" aria-label="Copiar ${hex}">` +
+          `<div class="swatch" style="background:${hex}"></div>` +
+          `<div class="meta"><b>${idx}</b>${name}<br>${hex.toLowerCase()}</div></button>`;
+        d.querySelector('button').addEventListener('click', async () => {
+          await copyText(hex.toLowerCase());
+          toast(`Color ${idx} (${hex.toLowerCase()}) copiado`);
+        });
+        grid.appendChild(d);
+      });
+    });
+  }
+
+  /* ---------- checklist de skills ---------- */
+  function initSkills() {
+    const inputs = $$('.skill input[data-skill]');
+    if (!inputs.length) return;
+    let state = {};
+    try { state = JSON.parse(localStorage.getItem('gdm-skills') || '{}') || {}; } catch (_) {}
+    const fill = $('#skillFill');
+    const text = $('#skillText');
+    const update = () => {
+      const done = inputs.filter((i) => i.checked).length;
+      const pct = Math.round((done / inputs.length) * 100);
+      if (fill) fill.style.width = pct + '%';
+      if (text) text.textContent = `${done} / ${inputs.length} · ${pct}%`;
+    };
+    inputs.forEach((inp) => {
+      const id = inp.dataset.skill;
+      inp.checked = !!state[id];
+      inp.addEventListener('change', () => {
+        state[id] = inp.checked;
+        try { localStorage.setItem('gdm-skills', JSON.stringify(state)); } catch (_) {}
+        update();
+      });
+    });
+    update();
+    const reset = $('#skillReset');
+    if (reset) reset.addEventListener('click', () => {
+      inputs.forEach((i) => { i.checked = false; state[i.dataset.skill] = false; });
+      try { localStorage.setItem('gdm-skills', '{}'); } catch (_) {}
+      update();
+      toast('Progreso reiniciado');
+    });
+  }
+
+  /* ---------- contadores ---------- */
+  function initCounts() {
+    // En multipágina los totales globales los inyecta el build ({{TOTAL_*}}).
+    const recipes = $$('.recipe').length;
+    const demos = $$('[data-demo]').length;
+    const chapters = $$('section.chapter').length;
+    // Solo rellena contadores de esta página si existen y no son estáticos.
+    if (!$$('[data-count]').length) return;
+    $$('[data-count="recipes"]').forEach((el) => { el.textContent = recipes; });
+    $$('[data-count="demos"]').forEach((el) => { el.textContent = demos; });
+    $$('[data-count="chapters"]').forEach((el) => { el.textContent = chapters; });
+  }
+
+  function init() {
+    initTheme();
+    initNav();
+    initCodePanels();
+    initPalette();
+    initSkills();
+    initCounts();
+    // año / footer
+    const y = $('#year'); if (y) y.textContent = String(new Date().getFullYear());
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+
+/* ============================================================
+   Interacciones DOM: pestañas, filtros y constructor MDA.
+   ============================================================ */
+(() => {
+  'use strict';
+
+  const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+
+  /* ---------- pestañas ---------- */
+  function initTabs() {
+    $$('[data-tabs]').forEach((tabs) => {
+      const buttons = $$('.tab-btn', tabs);
+      const panels = $$('.tab-panel', tabs);
+      const activate = (id) => {
+        buttons.forEach((b) => {
+          const on = b.dataset.tab === id;
+          b.classList.toggle('active', on);
+          b.setAttribute('aria-selected', on ? 'true' : 'false');
+        });
+        panels.forEach((p) => p.classList.toggle('active', p.dataset.panel === id));
+      };
+      buttons.forEach((b) => {
+        b.addEventListener('click', () => activate(b.dataset.tab));
+        b.addEventListener('keydown', (e) => {
+          if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+          const i = buttons.indexOf(b);
+          const next = buttons[(i + (e.key === 'ArrowRight' ? 1 : buttons.length - 1)) % buttons.length];
+          next.focus(); activate(next.dataset.tab);
+        });
+      });
+      if (buttons.length) activate(buttons.find((b) => b.classList.contains('active'))?.dataset.tab || buttons[0].dataset.tab);
+    });
+  }
+
+  /* ---------- filtros ---------- */
+  function initFilters() {
+    $$('[data-filter-group]').forEach((group) => {
+      const buttons = $$('.filter-btn', group);
+      const scope = group.closest('[data-filter-scope]') || group.parentElement;
+      const items = $$('[data-filter-item]', scope);
+      const apply = (filter) => {
+        buttons.forEach((b) => b.classList.toggle('active', b.dataset.filter === filter));
+        items.forEach((item) => {
+          const tags = (item.dataset.tags || '').split(/\s+/);
+          item.classList.toggle('is-hidden', filter !== 'all' && !tags.includes(filter));
+        });
+      };
+      buttons.forEach((b) => b.addEventListener('click', () => apply(b.dataset.filter)));
+      apply(buttons.find((b) => b.classList.contains('active'))?.dataset.filter || 'all');
+    });
+  }
+
+  /* ---------- constructor MDA ---------- */
+  const MDA_MAP = {
+    coyote: {
+      dynamics: ['perdona errores de timing', 'el jugador arriesga saltos al borde', 'menos frustración en huecos'],
+      aesthetics: ['Competencia', 'Sensación de control', 'Desafío justo'],
+    },
+    risk: {
+      dynamics: ['el jugador decide cuándo arriesgar', 'tensión creciente', 'codicia vs seguridad'],
+      aesthetics: ['Tensión', 'Suspense', 'Emoción'],
+    },
+    economy: {
+      dynamics: ['trade-offs entre gastar y ahorrar', 'crecimiento compuesto', 'decisiones cada vez más espaciadas'],
+      aesthetics: ['Estrategia', 'Progresión', 'Expresión'],
+    },
+    rng: {
+      dynamics: ['rachas buenas y malas', 'necesidad de gestionar varianza', 'momentos memorables'],
+      aesthetics: ['Sorpresa', 'Drama', 'Azar'],
+    },
+    skill: {
+      dynamics: ['el dominio mejora los resultados', 'curva de aprendizaje', 'maestría visible'],
+      aesthetics: ['Maestría', 'Competencia', 'Logro'],
+    },
+    progression: {
+      dynamics: ['objetivos a corto y largo plazo', 'poda y reinicio', 'optimización del build'],
+      aesthetics: ['Logro', 'Fantasía', 'Progresión'],
+    },
+    combo: {
+      dynamics: ['ritmo y encadenamiento', 'feedback inmediato', 'castigo por pausa'],
+      aesthetics: ['Flow', 'Expresión', 'Sensación rítmica'],
+    },
+    social: {
+      dynamics: ['coordinación', 'comparación', 'ayuda mutua'],
+      aesthetics: ['Compañerismo', 'Estatus', 'Comunidad'],
+    },
+    hidden: {
+      dynamics: ['especulación', 'deducción', 'información asimétrica'],
+      aesthetics: ['Misterio', 'Descubrimiento', 'Bloqueo'],
+    },
+    procedural: {
+      dynamics: ['cada partida es distinta', 'improvisación', 'no se puede memorizar'],
+      aesthetics: ['Descubrimiento', 'Variedad', 'Sorpresa'],
+    },
+  };
+
+  function initMDA() {
+    $$('[data-mda]').forEach((widget) => {
+      const checks = $$('input[type="checkbox"][data-mda-mech]', widget);
+      const out = widget.querySelector('[data-mda-out]');
+      if (!checks.length || !out) return;
+      const render = () => {
+        const picked = checks.filter((c) => c.checked).map((c) => c.dataset.mdaMech);
+        if (!picked.length) {
+          out.innerHTML = '<p class="mda-empty">Marca una o varias mecánicas para ver qué dinámicas generan y qué estéticas producen.</p>';
+          return;
+        }
+        const dyn = [];
+        const aes = new Set();
+        picked.forEach((k) => {
+          const m = MDA_MAP[k];
+          if (!m) return;
+          m.dynamics.forEach((d) => dyn.push(d));
+          m.aesthetics.forEach((a) => aes.add(a));
+        });
+        out.innerHTML =
+          `<h4>Mecánicas elegidas</h4><div>${picked.map((k) => {
+            const lbl = checks.find((c) => c.dataset.mdaMech === k);
+            return `<span class="mda-tag">${lbl ? lbl.closest('label').querySelector('b').textContent : k}</span>`;
+          }).join('')}</div>` +
+          `<h4>Dinámicas emergentes (el comportamiento real)</h4><ul>${dyn.map((d) => `<li>${d}</li>`).join('')}</ul>` +
+          `<h4>Estéticas que el jugador siente</h4><div>${[...aes].map((a) => `<span class="mda-tag">${a}</span>`).join('')}</div>`;
+      };
+      checks.forEach((c) => c.addEventListener('change', render));
+      render();
+    });
+  }
+
+  function init() {
+    initTabs();
+    initFilters();
+    initMDA();
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+
+/* ============================================================
+   Motor de demos en canvas + utilidades PICO-8 (paleta, fuente
+   3x5, sprites, patrones de trama FILLP, cartuchos .p8).
+   ============================================================ */
+(() => {
+  'use strict';
+
+  /* Paleta oficial de PICO-8 (16 colores) */
+  const P8 = [
+    '#000000', '#1d2b53', '#7e2553', '#008751',
+    '#ab5236', '#5f574f', '#c2c3c7', '#fff1e8',
+    '#ff004d', '#ffa300', '#ffec27', '#00e436',
+    '#29adff', '#83769c', '#ff77a8', '#ffccaa',
+  ];
+  window.P8 = P8;
+  window.P8_CART_GFX = window.P8_CART_GFX || {};
+
+  /* ---------- fuente 3x5 ---------- */
+  const FONT = {
+    ' ': ['000', '000', '000', '000', '000'],
+    'A': ['010', '101', '111', '101', '101'],
+    'B': ['110', '101', '110', '101', '110'],
+    'C': ['011', '100', '100', '100', '011'],
+    'D': ['110', '101', '101', '101', '110'],
+    'E': ['111', '100', '110', '100', '111'],
+    'F': ['111', '100', '110', '100', '100'],
+    'G': ['011', '100', '101', '101', '011'],
+    'H': ['101', '101', '111', '101', '101'],
+    'I': ['111', '010', '010', '010', '111'],
+    'J': ['001', '001', '001', '101', '010'],
+    'K': ['101', '101', '110', '101', '101'],
+    'L': ['100', '100', '100', '100', '111'],
+    'M': ['101', '111', '111', '101', '101'],
+    'N': ['110', '101', '101', '101', '101'],
+    'O': ['010', '101', '101', '101', '010'],
+    'P': ['110', '101', '110', '100', '100'],
+    'Q': ['010', '101', '101', '110', '011'],
+    'R': ['110', '101', '110', '101', '101'],
+    'S': ['011', '100', '010', '001', '110'],
+    'T': ['111', '010', '010', '010', '010'],
+    'U': ['101', '101', '101', '101', '111'],
+    'V': ['101', '101', '101', '101', '010'],
+    'W': ['101', '101', '111', '111', '101'],
+    'X': ['101', '101', '010', '101', '101'],
+    'Y': ['101', '101', '010', '010', '010'],
+    'Z': ['111', '001', '010', '100', '111'],
+    '0': ['111', '101', '101', '101', '111'],
+    '1': ['010', '110', '010', '010', '111'],
+    '2': ['110', '001', '010', '100', '111'],
+    '3': ['110', '001', '010', '001', '110'],
+    '4': ['101', '101', '111', '001', '001'],
+    '5': ['111', '100', '110', '001', '110'],
+    '6': ['011', '100', '111', '101', '111'],
+    '7': ['111', '001', '010', '010', '010'],
+    '8': ['111', '101', '111', '101', '111'],
+    '9': ['111', '101', '111', '001', '110'],
+    '.': ['000', '000', '000', '000', '010'],
+    ',': ['000', '000', '000', '010', '100'],
+    ':': ['000', '010', '000', '010', '000'],
+    '!': ['010', '010', '010', '000', '010'],
+    '?': ['110', '001', '010', '000', '010'],
+    '-': ['000', '000', '111', '000', '000'],
+    '+': ['000', '010', '111', '010', '000'],
+    '/': ['001', '001', '010', '100', '100'],
+    '%': ['101', '001', '010', '100', '101'],
+    '=': ['000', '111', '000', '111', '000'],
+    '(': ['010', '100', '100', '100', '010'],
+    ')': ['010', '001', '001', '001', '010'],
+    '[': ['110', '100', '100', '100', '110'],
+    ']': ['011', '001', '001', '001', '011'],
+    '#': ['101', '111', '101', '111', '101'],
+    '_': ['000', '000', '000', '000', '111'],
+    "'": ['010', '010', '000', '000', '000'],
+    '*': ['000', '101', '010', '101', '000'],
+    '>': ['100', '010', '001', '010', '100'],
+    '<': ['001', '010', '100', '010', '001'],
+  };
+  const FONT_MISSING = ['111', '101', '101', '101', '111'];
+
+  function drawText(ctx, str, x, y, color, scale = 1) {
+    str = String(str).toUpperCase();
+    ctx.fillStyle = typeof color === 'number' ? P8[color] : color;
+    let cx = Math.round(x);
+    const cy = Math.round(y);
+    for (const ch of str) {
+      const g = FONT[ch] || FONT_MISSING;
+      for (let row = 0; row < 5; row++) {
+        const line = g[row];
+        for (let col = 0; col < 3; col++) {
+          if (line[col] === '1') ctx.fillRect(cx + col * scale, cy + row * scale, scale, scale);
+        }
+      }
+      cx += 4 * scale;
+    }
+  }
+  const textWidth = (str, scale = 1) => String(str).length * 4 * scale - scale;
+
+  /* ---------- sprites ---------- */
+  function makeSprite(rows) {
+    const h = rows.length, w = rows[0].length;
+    const c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    const x = c.getContext('2d');
+    for (let y = 0; y < h; y++) {
+      for (let i = 0; i < w; i++) {
+        const ch = rows[y][i];
+        if (ch === '.' || ch === ' ') continue;
+        x.fillStyle = P8[parseInt(ch, 16)] || '#f0f';
+        x.fillRect(i, y, 1, 1);
+      }
+    }
+    return c;
+  }
+  function drawSprite(ctx, spr, x, y, flipX = false, flipY = false) {
+    const w = spr.width, h = spr.height;
+    ctx.save();
+    ctx.translate(Math.round(x) + (flipX ? w : 0), Math.round(y) + (flipY ? h : 0));
+    ctx.scale(flipX ? -1 : 1, flipY ? -1 : 1);
+    ctx.drawImage(spr, 0, 0);
+    ctx.restore();
+  }
+
+  /* ---------- tramas 4x4 (FILLP) ---------- */
+  function bitsFromInt(n) {
+    const bits = [];
+    for (let i = 0; i < 16; i++) bits.push(Boolean(n & (1 << (15 - i))));
+    return bits;
+  }
+  function intFromBits(bits) {
+    let n = 0;
+    for (let i = 0; i < 16; i++) if (bits[i]) n |= (1 << (15 - i));
+    return n;
+  }
+  /* Crea un patrón repetible 4x4 (anclado al origen del canvas). */
+  function makePattern(ctx, bits, colorA, colorB, transparentB = false) {
+    const tile = document.createElement('canvas');
+    tile.width = 4; tile.height = 4;
+    const t = tile.getContext('2d');
+    for (let i = 0; i < 16; i++) {
+      const x = i % 4, y = (i / 4) | 0;
+      if (bits[i]) { t.fillStyle = colorA; t.fillRect(x, y, 1, 1); }
+      else if (!transparentB && colorB) { t.fillStyle = colorB; t.fillRect(x, y, 1, 1); }
+    }
+    return ctx.createPattern(tile, 'repeat');
+  }
+
+  /* Genera las 8 primeras filas de __gfx__ (4 sprites de 8x8: 0..3). */
+  function makeGfx4(frames) {
+    const rows = [];
+    for (let y = 0; y < 8; y++) {
+      let row = '';
+      for (let s = 0; s < 4; s++) {
+        const line = (frames[s] && frames[s][y] ? frames[s][y] : '........');
+        row += line.replace(/\./g, '0').slice(0, 8).padEnd(8, '0');
+      }
+      rows.push(row.padEnd(128, '0'));
+    }
+    return rows;
+  }
+  window.P8H = { drawText, textWidth, makeSprite, drawSprite, makePattern, bitsFromInt, intFromBits, makeGfx4 };
+
+  /* ---------- registro de demos ---------- */
+  const defs = {};
+  function defineDemo(id, def) { defs[id] = def; }
+  window.__gdmDefineDemo = defineDemo;
+
+  const KEY_CODES = new Set([
+    'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space', 'Enter', 'Tab',
+    'ShiftLeft', 'ShiftRight',
+    'KeyA', 'KeyB', 'KeyC', 'KeyD', 'KeyE', 'KeyF', 'KeyG', 'KeyH', 'KeyI', 'KeyJ', 'KeyK', 'KeyL', 'KeyM',
+    'KeyN', 'KeyO', 'KeyP', 'KeyQ', 'KeyR', 'KeyS', 'KeyT', 'KeyU', 'KeyV', 'KeyW', 'KeyX', 'KeyY', 'KeyZ',
+    'Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5',
+  ]);
+  const BTN_CODES = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'KeyZ', 'KeyX'];
+
+  function bootDemos() {
+    window.__gdmDemos = window.__gdmDemos || {};
+    const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    document.querySelectorAll('[data-demo]').forEach((root) => {
+      const id = root.dataset.demo;
+      const def = defs[id];
+      const canvas = root.querySelector('canvas');
+      if (!canvas) return;
+      if (!def) { console.warn('[gdm] demo sin definición:', id); return; }
+
+      const ctx = canvas.getContext('2d');
+      const [W, H] = def.size || [128, 128];
+      canvas.width = W; canvas.height = H;
+      canvas.classList.toggle('pixel', def.pixel !== false);
+      ctx.imageSmoothingEnabled = def.pixel === false;
+
+      const interactive = !!def.keys;
+      if (interactive) {
+        canvas.tabIndex = 0;
+        canvas.setAttribute('role', 'application');
+        canvas.setAttribute('aria-label', def.label || 'Demo interactiva');
+      }
+
+      const keys = new Set();
+      const vkeys = new Set();
+      let prev = new Set();
+      const pointer = { x: W / 2, y: H / 2, down: false, inside: false };
+      const clickHandlers = [];
+      const paramHandlers = [];
+
+      const q = (name) => root.querySelector('[data-param="' + name + '"]');
+      const env = {
+        root, canvas, ctx, W, H, P8, pointer, q,
+        down: (code) => keys.has(code) || vkeys.has(code),
+        just: (code) => (keys.has(code) || vkeys.has(code)) && !prev.has(code),
+        btn: (i) => keys.has(BTN_CODES[i]) || vkeys.has(BTN_CODES[i]),
+        btnp: (i) => (keys.has(BTN_CODES[i]) || vkeys.has(BTN_CODES[i])) && !prev.has(BTN_CODES[i]),
+        val: (name, d) => {
+          const el = q(name);
+          if (!el) return d;
+          if (el.type === 'checkbox') return el.checked;
+          if (el.type === 'range' || el.type === 'number') return parseFloat(el.value);
+          return el.value;
+        },
+        flag: (name, d = true) => {
+          const el = q(name);
+          return el ? (el.type === 'checkbox' ? el.checked : true) : d;
+        },
+        onParam: (name, ev, fn) => {
+          const el = q(name);
+          if (!el) return;
+          el.addEventListener(ev, fn);
+          paramHandlers.push([el, ev, fn]);
+        },
+        onPointerDown: (fn) => clickHandlers.push(fn),
+        // helpers de dibujo PICO-8
+        text: (s, x, y, c, sc = 1) => drawText(ctx, s, x, y, c, sc),
+        sprite: (art, x, y, fx = false, fy = false) => drawSprite(ctx, art, x, y, fx, fy),
+        // color con paleta remapeada
+        pal: (idx, map) => P8[map ? map[idx] : idx],
+      };
+
+      function logical(e) {
+        const r = canvas.getBoundingClientRect();
+        return {
+          x: (e.clientX - r.left) / r.width * W,
+          y: (e.clientY - r.top) / r.height * H,
+        };
+      }
+
+      /* teclado */
+      if (interactive) {
+        canvas.addEventListener('keydown', (e) => {
+          if (!KEY_CODES.has(e.code)) return;
+          e.preventDefault();
+          keys.add(e.code);
+        });
+        canvas.addEventListener('keyup', (e) => {
+          if (KEY_CODES.has(e.code)) { e.preventDefault(); keys.delete(e.code); }
+        });
+        canvas.addEventListener('blur', () => keys.clear());
+        canvas.addEventListener('focus', () => root.classList.add('focus'));
+        canvas.addEventListener('blur', () => root.classList.remove('focus'));
+      }
+
+      /* ratón / táctil */
+      canvas.addEventListener('pointermove', (e) => {
+        const p = logical(e);
+        pointer.x = p.x; pointer.y = p.y; pointer.inside = true;
+      });
+      canvas.addEventListener('pointerleave', () => { pointer.inside = false; });
+      canvas.addEventListener('pointerdown', (e) => {
+        const p = logical(e);
+        pointer.x = p.x; pointer.y = p.y; pointer.down = true; pointer.inside = true;
+        if (interactive) canvas.focus({ preventScroll: true });
+        clickHandlers.forEach((fn) => fn(p.x, p.y, e));
+        if (def.preventDefault !== false) e.preventDefault();
+      });
+      window.addEventListener('pointerup', () => { pointer.down = false; });
+      canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+
+      /* mando táctil */
+      const padBtns = root.querySelectorAll('.pad button[data-key]');
+      padBtns.forEach((b) => {
+        const code = b.dataset.key;
+        const press = (e) => { e.preventDefault(); vkeys.add(code); b.classList.add('down'); if (interactive) canvas.focus({ preventScroll: true }); };
+        const release = (e) => { if (e) e.preventDefault(); vkeys.delete(code); b.classList.remove('down'); };
+        b.addEventListener('pointerdown', press);
+        b.addEventListener('pointerup', release);
+        b.addEventListener('pointercancel', release);
+        b.addEventListener('pointerleave', release);
+      });
+
+      /* ciclo de vida */
+      let api;
+      try {
+        api = def.create(env) || {};
+      } catch (err) {
+        console.error('[gdm] error creando demo', id, err);
+        root.insertAdjacentHTML('beforeend', '<p class="demo-hint" style="color:#ff7b7b">Error al iniciar la demo (ver consola).</p>');
+        return;
+      }
+      if (typeof api.draw !== 'function') api.draw = () => {};
+
+      const fps = def.fps || 30;
+      const stepMs = 1000 / fps;
+      let running = false, visible = false, raf = 0, last = 0, acc = 0, ticks = 0;
+      const record = { root, canvas, env, api, ticks: () => ticks, running: () => running };
+      // Gancho de depuración/pruebas: un tick síncrono idéntico al del bucle real.
+      record.step = (dt) => {
+        api.update(env, typeof dt === 'number' ? dt : stepMs / 1000);
+        prev = snapshotKeys();
+        ticks++;
+        api.draw(env);
+      };
+      window.__gdmDemos[id] = record;
+
+      function snapshotKeys() {
+        const s = new Set(keys);
+        vkeys.forEach((k) => s.add(k));
+        return s;
+      }
+      function frame(ts) {
+        if (!running) return;
+        raf = requestAnimationFrame(frame);
+        if (!last) last = ts;
+        let dt = ts - last;
+        last = ts;
+        if (dt > 250) dt = stepMs;
+        acc += dt;
+        let guard = 0;
+        while (acc >= stepMs && guard++ < 4) {
+          const t0 = performance.now();
+          try { api.update(env, stepMs / 1000); } catch (err) {
+            console.error('[gdm] error en update', id, err);
+            stop(); return;
+          }
+          prev = snapshotKeys();
+          ticks++;
+          acc -= stepMs;
+          if (performance.now() - t0 > 60) { acc = 0; break; } // no acumular retraso
+        }
+        if (acc > stepMs * 4) acc = 0;
+        try { api.draw(env); } catch (err) {
+          console.error('[gdm] error en draw', id, err);
+          stop();
+        }
+      }
+      function start() {
+        if (running) return;
+        running = true; last = 0; acc = 0;
+        raf = requestAnimationFrame(frame);
+      }
+      function stop() {
+        running = false;
+        cancelAnimationFrame(raf);
+      }
+
+      if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver((entries) => {
+          visible = entries[0].isIntersecting;
+          if (visible) start(); else stop();
+        }, { rootMargin: '140px 0px' });
+        io.observe(root);
+      } else {
+        start();
+      }
+
+      // primer dibujo inmediato para que no esté en blanco mientras carga
+      try { api.draw(env); } catch (err) { console.error('[gdm] error en draw inicial', id, err); }
+
+      record.restart = () => { acc = 0; last = 0; if (visible) start(); };
+      void reduceMotion;
+    });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootDemos);
+  else bootDemos();
+})();
+
+/* ============================================================
+   Demos PICO-8: movimiento, salto, tiles, cámara, animación,
+   disparos, paleta/luz y dithering. Todos a 128x128 y 30 fps.
+   ============================================================ */
+(() => {
+  'use strict';
+  const P8 = window.P8;
+  const H = window.P8H;
+  const define = window.__gdmDefineDemo;
+  const { drawText, textWidth, makeSprite, drawSprite, makePattern, bitsFromInt, intFromBits } = H;
+
+  const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+  const circ = (ctx, x, y, r, col) => {
+    ctx.fillStyle = typeof col === 'number' ? P8[col] : col;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+  };
+  const pad2 = (n) => (n < 10 ? '0' + n : '' + n);
+
+  /* ============================================================
+     1 · Movimiento en 8 direcciones (aceleración / fricción)
+     ============================================================ */
+  define('p8-move', {
+    fps: 30, size: [128, 128], keys: true,
+    create(env) {
+      const st = { x: 64, y: 64, vx: 0, vy: 0, face: 1, trail: [] };
+      const reset = () => { st.x = 64; st.y = 64; st.vx = 0; st.vy = 0; st.trail.length = 0; };
+      env.onParam('reset', 'click', reset);
+      return {
+        state: st,
+        update() {
+          const accel = env.flag('accel', true) ? 0.25 : 1;
+          let dx = (env.btn(1) ? 1 : 0) - (env.btn(0) ? 1 : 0);
+          let dy = (env.btn(3) ? 1 : 0) - (env.btn(2) ? 1 : 0);
+          if (dx !== 0) st.face = dx < 0 ? -1 : 1;
+          // normalizar la diagonal: (1,1) no puede ser 1.41 veces más rápido
+          if (dx !== 0 && dy !== 0) { dx *= 0.7071; dy *= 0.7071; }
+          const SPD = 2.0;
+          // la velocidad persigue a la deseada: 0.25 = inercia, 1 = directo
+          st.vx += (dx * SPD - st.vx) * accel;
+          st.vy += (dy * SPD - st.vy) * accel;
+          if (Math.abs(st.vx) < 0.01) st.vx = 0;
+          if (Math.abs(st.vy) < 0.01) st.vy = 0;
+          // recortar a los límites de pantalla (si topa, mata esa velocidad)
+          const nx = clamp(st.x + st.vx, 6, 121);
+          const ny = clamp(st.y + st.vy, 20, 121);
+          if (nx !== st.x + st.vx) st.vx = 0;
+          if (ny !== st.y + st.vy) st.vy = 0;
+          st.x = nx; st.y = ny;
+          st.trail.unshift({ x: st.x, y: st.y });
+          if (st.trail.length > 7) st.trail.pop();
+        },
+        draw() {
+          const ctx = env.ctx;
+          ctx.fillStyle = P8[1]; ctx.fillRect(0, 0, 128, 128);
+          ctx.fillStyle = P8[2];
+          for (let gy = 20; gy < 128; gy += 16) for (let gx = 4; gx < 128; gx += 16) ctx.fillRect(gx, gy, 1, 1);
+          // estela
+          for (let i = st.trail.length - 1; i >= 1; i--) {
+            const t = st.trail[i];
+            circ(ctx, t.x, t.y, Math.max(0.5, 4 - i * 0.55), i % 2 ? 2 : 13);
+          }
+          // vector velocidad
+          ctx.strokeStyle = P8[11]; ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(st.x, st.y); ctx.lineTo(st.x + st.vx * 7, st.y + st.vy * 7); ctx.stroke();
+          // jugador
+          circ(ctx, st.x, st.y, 6, 14);
+          circ(ctx, st.x, st.y, 5, 7);
+          ctx.fillStyle = P8[8];
+          ctx.fillRect(Math.round(st.x) + st.face * 2 - 1, Math.round(st.y) - 2, 2, 2);
+          // HUD
+          drawText(ctx, '8 DIRECCIONES', 4, 3, 6);
+          drawText(ctx, 'VEL ' + Math.hypot(st.vx, st.vy).toFixed(2), 4, 112, 10);
+          drawText(ctx, env.flag('accel', true) ? 'ACEL+FRIC' : 'DIRECTO', 66, 112, 11);
+          drawText(ctx, 'X' + Math.round(st.x) + ' Y' + Math.round(st.y), 4, 120, 6);
+        },
+      };
+    },
+  });
+
+  /* ============================================================
+     2 · Entrada: btn() vs btnp() (mando virtual + auto-repetición)
+     ============================================================ */
+  define('p8-input', {
+    fps: 30, size: [128, 128], keys: true,
+    create(env) {
+      const st = { held: new Array(6).fill(false), just: new Array(6).fill(false), counter: new Array(6).fill(0), pulses: 0, flash: 0 };
+      const rects = [
+        [8, 54, 20, 20, 'IZQ'],   // 0
+        [48, 54, 20, 20, 'DER'],  // 1
+        [28, 34, 20, 20, 'ARR'],  // 2
+        [28, 74, 20, 20, 'ABA'],  // 3
+      ];
+      const circles = [
+        [96, 48, 13, 'O'],        // 4
+        [96, 82, 13, 'X'],        // 5
+      ];
+      function hit(x, y) {
+        for (const [bx, by, bw, bh, , i] of rects.map((r, i) => [...r, i])) {
+          if (x >= bx && x <= bx + bw && y >= by && y <= by + bh) return i;
+        }
+        for (let i = 0; i < circles.length; i++) {
+          const [cx, cy, r] = circles[i];
+          if (Math.hypot(x - cx, y - cy) <= r) return 4 + i;
+        }
+        return -1;
+      }
+      return {
+        state: st,
+        update() {
+          const pointerBtn = env.pointer.down ? hit(env.pointer.x, env.pointer.y) : -1;
+          const prevHeld = st.held.slice();
+          for (let i = 0; i < 6; i++) {
+            const held = env.btn(i) || pointerBtn === i;
+            st.held[i] = held;
+            st.just[i] = false;
+            if (held && !prevHeld[i]) {
+              // pulsación inicial: btnp() devuelve true este frame
+              st.just[i] = true;
+              st.counter[i] = 15; // 15 frames antes de la primera repetición
+              st.pulses++;
+            } else if (held && prevHeld[i]) {
+              // mantenido: btnp() repite a los 15 frames y luego cada 4
+              st.counter[i]--;
+              if (st.counter[i] <= 0) { st.just[i] = true; st.counter[i] = 4; st.pulses++; }
+            } else {
+              st.counter[i] = 0;
+            }
+          }
+          if (st.just.some(Boolean)) st.flash = 3;
+          if (st.flash > 0) st.flash--;
+        },
+        draw() {
+          const ctx = env.ctx;
+          ctx.fillStyle = P8[1]; ctx.fillRect(0, 0, 128, 128);
+          // bitfield: bit i = botón i
+          let bits = 0;
+          for (let i = 0; i < 6; i++) if (st.held[i]) bits |= (1 << i);
+          drawText(ctx, 'BTN() 0B' + bits.toString(2).padStart(6, '0'), 4, 4, 10);
+          drawText(ctx, 'BTNP() PULSOS ' + pad2(st.pulses), 4, 12, st.flash > 0 ? 11 : 6);
+          // D-pad
+          for (const [bx, by, bw, bh, label] of rects) {
+            const i = rects.findIndex((r) => r[0] === bx && r[1] === by);
+            ctx.fillStyle = st.held[i] ? P8[14] : P8[2];
+            ctx.fillRect(bx, by, bw, bh);
+            ctx.strokeStyle = st.just[i] ? P8[7] : P8[13]; ctx.lineWidth = 1;
+            ctx.strokeRect(bx + 0.5, by + 0.5, bw - 1, bh - 1);
+            drawText(ctx, label, bx + 5, by + 8, st.held[i] ? 0 : 6);
+          }
+          // botones redondos
+          for (let i = 0; i < circles.length; i++) {
+            const [cx, cy, r, label] = circles[i];
+            const on = st.held[4 + i];
+            circ(ctx, cx, cy, r, on ? P8[14] : P8[2]);
+            ctx.strokeStyle = st.just[4 + i] ? P8[7] : P8[13];
+            ctx.lineWidth = 1;
+            ctx.beginPath(); ctx.arc(cx, cy, r - 0.5, 0, Math.PI * 2); ctx.stroke();
+            drawText(ctx, label, cx - 1, cy - 2, on ? 0 : 6, 1);
+          }
+          drawText(ctx, 'FLECHAS + Z/X', 4, 105, 6);
+          drawText(ctx, 'MANTEN = BTN', 4, 113, 13);
+          drawText(ctx, 'TOCA = BTNP', 76, 113, 13);
+        },
+      };
+    },
+  });
+
+  /* ============================================================
+     3 · Salto, gravedad, coyote time y buffer de salto
+     ============================================================ */
+  define('p8-jump', {
+    fps: 30, size: [128, 128], keys: true,
+    create(env) {
+      const plats = [
+        { x: 0, y: 112, w: 128 },
+        { x: 20, y: 88, w: 34 },
+        { x: 74, y: 72, w: 30 },
+        { x: 106, y: 92, w: 22 },
+      ];
+      const st = { x: 8, y: 104, vx: 0, vy: 0, ground: true, coyote: 0, buf: 0, cut: false, landFlash: 0, jumpMsg: null, jumps: 0, lastType: '' };
+      const reset = () => Object.assign(st, { x: 8, y: 104, vx: 0, vy: 0, ground: true, coyote: 0, buf: 0, cut: false, landFlash: 0, jumpMsg: null, jumps: 0, lastType: '' });
+      env.onParam('reset', 'click', reset);
+      return {
+        state: st,
+        update() {
+          const G = 0.32, JUMP = -4.6, MAXFALL = 6, MOVE = 1.6;
+          const COYOTE = env.val('coyote', 6);
+          const BUFFER = env.val('buffer', 6);
+          const jumpDown = env.down('KeyZ');
+          const jumpPressed = env.just('KeyZ');
+
+          // — horizontal: directo y con límites
+          st.vx = ((env.btn(1) ? 1 : 0) - (env.btn(0) ? 1 : 0)) * MOVE;
+          st.x = clamp(st.x + st.vx, 0, 120);
+
+          // — buffer: recuerda la pulsación unos frames
+          if (jumpPressed) st.buf = BUFFER;
+
+          // — ¿saltar? suelo/coyote + pulsación/buffer
+          const canJump = (st.ground && jumpPressed) || (st.coyote > 0 && st.buf > 0);
+          if (canJump) {
+            let tipo = 'SALTO';
+            if (!st.ground) tipo = jumpPressed ? 'COYOTE' : 'BUFFER';
+            st.lastType = tipo;
+            st.jumpMsg = { text: tipo, ttl: 20 };
+            st.vy = JUMP; st.ground = false; st.cut = false;
+            st.coyote = 0; st.buf = 0; st.jumps++;
+          }
+          if (st.buf > 0) st.buf--;
+
+          // — salto variable: soltar antes corta el impulso
+          if (!jumpDown && st.vy < -1.6 && !st.cut) { st.vy = -1.6; st.cut = true; }
+
+          // — gravedad e integración
+          st.vy = Math.min(st.vy + G, MAXFALL);
+          const prevFeet = st.y + 8;
+          st.y += st.vy;
+
+          // — aterrizar: solo la cara de arriba de cada plataforma
+          let landed = false;
+          if (st.vy >= 0) {
+            for (const pl of plats) {
+              if (st.x + 8 > pl.x && st.x < pl.x + pl.w) {
+                const feet = st.y + 8;
+                if (prevFeet <= pl.y + 0.001 && feet >= pl.y) {
+                  st.y = pl.y - 8; st.vy = 0; landed = true; break;
+                }
+              }
+            }
+          }
+          const wasGround = st.ground;
+          st.ground = landed;
+          if (landed) {
+            if (!wasGround) st.landFlash = 4;
+            st.coyote = COYOTE;
+          } else if (st.coyote > 0) {
+            st.coyote--;
+          }
+          if (st.landFlash > 0) st.landFlash--;
+          if (st.jumpMsg && --st.jumpMsg.ttl <= 0) st.jumpMsg = null;
+        },
+        draw() {
+          const ctx = env.ctx;
+          ctx.fillStyle = P8[1]; ctx.fillRect(0, 0, 128, 128);
+          // estrellas fijas
+          ctx.fillStyle = P8[13];
+          [[10, 10], [40, 18], [68, 6], [98, 22], [118, 10], [26, 34], [86, 38], [56, 26], [14, 46], [112, 42]].forEach(([x, y]) => ctx.fillRect(x, y, 1, 1));
+          // luna
+          circ(ctx, 108, 22, 7, 10);
+          circ(ctx, 104, 19, 6, 1);
+          // plataformas
+          for (const pl of plats) {
+            ctx.fillStyle = P8[5]; ctx.fillRect(pl.x, pl.y, pl.w, 128 - pl.y);
+            ctx.fillStyle = P8[6]; ctx.fillRect(pl.x, pl.y, pl.w, 1);
+            ctx.fillStyle = P8[13];
+            for (let d = pl.x + 3; d < pl.x + pl.w - 1; d += 7) ctx.fillRect(d, pl.y + 5, 2, 1);
+            ctx.fillStyle = P8[3];
+            for (let d = pl.x + 6; d < pl.x + pl.w - 2; d += 9) ctx.fillRect(d, pl.y + 11, 1, 1);
+          }
+          // jugador (aplastado un poco al aterrizar)
+          const squash = st.landFlash > 0 ? 1 : 0;
+          const px = Math.round(st.x), py = Math.round(st.y);
+          ctx.fillStyle = P8[0]; ctx.fillRect(px - 1 + squash, py + 7, 10 - squash * 2, 1);
+          ctx.fillStyle = P8[14]; ctx.fillRect(px, py + squash, 8, 8 - squash);
+          ctx.fillStyle = P8[15]; ctx.fillRect(px + 1, py + squash, 6, 1);
+          ctx.fillStyle = P8[0];
+          ctx.fillRect(px + (st.vx < 0 ? 1 : 4), py + 2 + squash, 2, 2);
+          ctx.fillRect(px + (st.vx < 0 ? 4 : 1), py + 2 + squash, 1, 2);
+          ctx.fillStyle = P8[8];
+          ctx.fillRect(px, py + 7, 3, 1); ctx.fillRect(px + 5, py + 7, 3, 1);
+          // indicadores
+          const coyOn = !st.ground && st.coyote > 0;
+          drawText(ctx, 'COYOTE ' + Math.max(0, st.coyote), 4, 4, coyOn ? 11 : 6);
+          drawText(ctx, 'BUFFER ' + Math.max(0, st.buf), 4, 12, st.buf > 0 ? 10 : 6);
+          if (st.jumpMsg) {
+            const w = textWidth(st.jumpMsg.text);
+            const mx = clamp(px + 4 - w / 2, 2, 126 - w);
+            drawText(ctx, st.jumpMsg.text, mx, Math.max(24, py - 10), st.jumpMsg.text === 'SALTO' ? 7 : 11);
+          }
+          drawText(ctx, 'Z SALTAR', 88, 120, 13);
+        },
+      };
+    },
+  });
+
+  /* ============================================================
+     4 · Colisión con mapa de tiles (resolución por eje)
+     ============================================================ */
+  const TILEMAP = [
+    '################',
+    '#..............#',
+    '#..###..###....#',
+    '#....#....#....#',
+    '#....#....#....#',
+    '#.####....####.#',
+    '#..............#',
+    '#..####..####..#',
+    '#..#........#..#',
+    '#..#..####..#..#',
+    '#.....#..#.....#',
+    '#######..#######',
+    '#..............#',
+    '#..###..###....#',
+    '#..............#',
+    '################',
+  ];
+  const GOAL_TX = 14, GOAL_TY = 14;
+
+  define('p8-tiles', {
+    fps: 30, size: [128, 128], keys: true,
+    create(env) {
+      const hit = (x, y) => {
+        const pts = [[x, y], [x + 5, y], [x, y + 5], [x + 5, y + 5]];
+        for (const [px, py] of pts) {
+          const tx = Math.floor(px / 8), ty = Math.floor(py / 8);
+          if (tx < 0 || ty < 0 || tx >= 16 || ty >= 16) return true;
+          if (TILEMAP[ty][tx] === '#') return true;
+        }
+        return false;
+      };
+      const st = { x: 12, y: 12, vx: 0, vy: 0, win: false, bump: 0, t: 0, hits: 0 };
+      const reset = () => Object.assign(st, { x: 12, y: 12, vx: 0, vy: 0, win: false, bump: 0, hits: 0 });
+      env.onParam('reset', 'click', reset);
+      return {
+        state: st,
+        update() {
+          st.t++;
+          if (env.just('KeyZ')) reset();
+          if (st.bump > 0) st.bump--;
+          let dx = (env.btn(1) ? 1 : 0) - (env.btn(0) ? 1 : 0);
+          let dy = (env.btn(3) ? 1 : 0) - (env.btn(2) ? 1 : 0);
+          if (dx !== 0 && dy !== 0) { dx *= 0.7071; dy *= 0.7071; }
+          const SPD = 1.7, ACC = 0.35;
+          st.vx += (dx * SPD - st.vx) * ACC;
+          st.vy += (dy * SPD - st.vy) * ACC;
+          if (Math.abs(st.vx) < 0.02) st.vx = 0;
+          if (Math.abs(st.vy) < 0.02) st.vy = 0;
+
+          // eje X
+          st.x += st.vx;
+          if (hit(st.x, st.y)) {
+            let guard = 0;
+            while (hit(st.x, st.y) && guard++ < 20) st.x -= Math.sign(st.vx) * 0.5;
+            if (Math.abs(st.vx) > 0.4) { st.bump = 4; st.hits++; }
+            st.vx = 0;
+          }
+          // eje Y (separado: así se desliza a lo largo de las paredes)
+          st.y += st.vy;
+          if (hit(st.x, st.y)) {
+            let guard = 0;
+            while (hit(st.x, st.y) && guard++ < 20) st.y -= Math.sign(st.vy) * 0.5;
+            if (Math.abs(st.vy) > 0.4) { st.bump = 4; st.hits++; }
+            st.vy = 0;
+          }
+          // meta: tile (14,14)
+          const ctx0 = Math.floor((st.x + 3) / 8), cty = Math.floor((st.y + 3) / 8);
+          if (ctx0 === GOAL_TX && cty === GOAL_TY) st.win = true;
+        },
+        draw() {
+          const ctx = env.ctx;
+          ctx.fillStyle = P8[0]; ctx.fillRect(0, 0, 128, 128);
+          for (let ty = 0; ty < 16; ty++) {
+            for (let tx = 0; tx < 16; tx++) {
+              const ch = TILEMAP[ty][tx];
+              const x = tx * 8, y = ty * 8;
+              if (ch === '#') {
+                ctx.fillStyle = P8[5]; ctx.fillRect(x, y, 8, 8);
+                ctx.fillStyle = P8[6]; ctx.fillRect(x, y, 8, 1);
+                ctx.fillStyle = P8[13];
+                ctx.fillRect(x, y + 7, 8, 1);
+                ctx.fillRect(x + 3, y + 3, 2, 1);
+              } else {
+                ctx.fillStyle = ((tx + ty) & 1) ? P8[1] : P8[0];
+                ctx.fillRect(x, y, 8, 8);
+                if ((tx + ty) & 1) ctx.fillStyle = P8[2];
+                if ((tx + ty) & 1) ctx.fillRect(x + 3, y + 3, 1, 1);
+              }
+            }
+          }
+          // meta
+          const gx = GOAL_TX * 8 + 4, gy = GOAL_TY * 8 + 4;
+          const pulse = Math.floor(st.t / 8) % 2;
+          ctx.fillStyle = P8[pulse ? 10 : 11];
+          ctx.fillRect(gx - 1, gy - 4, 2, 8); ctx.fillRect(gx - 4, gy - 1, 8, 2);
+          ctx.fillStyle = P8[7]; ctx.fillRect(gx - 1, gy - 1, 2, 2);
+          // jugador
+          const px = Math.round(st.x), py = Math.round(st.y);
+          if (st.bump > 0) {
+            ctx.strokeStyle = P8[8]; ctx.lineWidth = 1;
+            ctx.strokeRect(px - 1.5, py - 1.5, 9, 9);
+          }
+          ctx.fillStyle = P8[14]; ctx.fillRect(px, py, 6, 6);
+          ctx.fillStyle = P8[7]; ctx.fillRect(px + 1, py + 1, 4, 2);
+          ctx.fillStyle = P8[0]; ctx.fillRect(px + 1, py + 3, 1, 1); ctx.fillRect(px + 4, py + 3, 1, 1);
+          // caja de colisión (opcional)
+          if (env.flag('hitbox', false)) {
+            ctx.strokeStyle = P8[12]; ctx.lineWidth = 1;
+            ctx.strokeRect(px + 0.5, py + 0.5, 5, 5);
+            ctx.fillStyle = P8[11];
+            [[px, py], [px + 5, py], [px, py + 5], [px + 5, py + 5]].forEach(([hx, hy]) => ctx.fillRect(hx, hy, 1, 1));
+          }
+          // HUD
+          drawText(ctx, 'TILES', 4, 3, 6);
+          drawText(ctx, 'Z REINICIAR', 68, 120, 13);
+          if (st.win) {
+            ctx.fillStyle = P8[1]; ctx.fillRect(18, 50, 92, 28);
+            ctx.strokeStyle = P8[11]; ctx.lineWidth = 1; ctx.strokeRect(18.5, 50.5, 91, 27);
+            drawText(ctx, 'LLEGASTE!', 38, 56, 11, 2);
+            drawText(ctx, 'Z: OTRA VEZ', 46, 69, 6);
+          }
+        },
+      };
+    },
+  });
+
+  /* ============================================================
+     5 · Cámara que sigue al jugador y se recorta al mapa
+     ============================================================ */
+  define('p8-camera', {
+    fps: 30, size: [128, 128], keys: true,
+    create(env) {
+      const MW = 40, MH = 24; // 320 x 192 px
+      const tileAt = (tx, ty) => {
+        if (tx < 0 || ty < 0 || tx >= MW || ty >= MH) return 1;
+        if (tx === 0 || ty === 0 || tx === MW - 1 || ty === MH - 1) return 1;
+        return 0;
+      };
+      const st = { x: 150, y: 96, camX: 0, camY: 0, t: 0 };
+      const reset = () => { st.x = 150; st.y = 96; };
+      env.onParam('reset', 'click', reset);
+      return {
+        state: st,
+        update() {
+          st.t++;
+          let dx = (env.btn(1) ? 1 : 0) - (env.btn(0) ? 1 : 0);
+          let dy = (env.btn(3) ? 1 : 0) - (env.btn(2) ? 1 : 0);
+          if (dx !== 0 && dy !== 0) { dx *= 0.7071; dy *= 0.7071; }
+          st.x = clamp(st.x + dx * 1.9, 8, MW * 8 - 16);
+          st.y = clamp(st.y + dy * 1.9, 8, MH * 8 - 16);
+          // cámara centrada en el jugador, sin salirse del mapa
+          st.camX = clamp(st.x + 4 - 64, 0, MW * 8 - 128);
+          st.camY = clamp(st.y + 4 - 64, 0, MH * 8 - 128);
+        },
+        draw() {
+          const ctx = env.ctx;
+          ctx.fillStyle = P8[0]; ctx.fillRect(0, 0, 128, 128);
+          const cx = Math.floor(st.camX), cy = Math.floor(st.camY);
+          const x0 = Math.floor(cx / 8), x1 = Math.floor((cx + 127) / 8);
+          const y0 = Math.floor(cy / 8), y1 = Math.floor((cy + 127) / 8);
+          for (let ty = y0; ty <= y1; ty++) {
+            for (let tx = x0; tx <= x1; tx++) {
+              const sx = tx * 8 - cx, sy = ty * 8 - cy;
+              if (tileAt(tx, ty) === 1) {
+                ctx.fillStyle = P8[5]; ctx.fillRect(sx, sy, 8, 8);
+                ctx.fillStyle = P8[6]; ctx.fillRect(sx, sy, 8, 1);
+                ctx.fillStyle = P8[13]; ctx.fillRect(sx, sy + 7, 8, 1);
+              } else {
+                ctx.fillStyle = ((tx + ty) & 1) ? P8[1] : P8[0];
+                ctx.fillRect(sx, sy, 8, 8);
+                ctx.fillStyle = ((tx + ty) & 1) ? P8[2] : P8[1];
+                ctx.fillRect(sx + 3, sy + 3, 1, 1);
+              }
+            }
+          }
+          // balizas en coordenadas de mundo (para notar el desplazamiento)
+          [[56, 44, 10], [236, 56, 11], [182, 152, 9], [286, 128, 14]].forEach(([wx, wy, c], k) => {
+            const sx = wx - cx, sy = wy - cy;
+            if (sx < -12 || sx > 140 || sy < -12 || sy > 140) return;
+            const r = 5 + Math.round(Math.sin(st.t * 0.12 + k) * 1);
+            circ(ctx, sx, sy, r + 2, 0);
+            circ(ctx, sx, sy, r, P8[c]);
+            ctx.fillStyle = P8[0]; ctx.fillRect(sx - 1, sy - r, 2, r * 2 + 1); ctx.fillRect(sx - r, sy - 1, r * 2 + 1, 2);
+          });
+          // jugador
+          const px = Math.round(st.x - cx), py = Math.round(st.y - cy);
+          ctx.fillStyle = P8[0]; ctx.fillRect(px, py + 8, 8, 1);
+          ctx.fillStyle = P8[14]; ctx.fillRect(px, py, 8, 8);
+          ctx.fillStyle = P8[7]; ctx.fillRect(px + 1, py + 1, 6, 2);
+          ctx.fillStyle = P8[0]; ctx.fillRect(px + 1, py + 3, 1, 2); ctx.fillRect(px + 6, py + 3, 1, 2);
+          // HUD
+          drawText(ctx, 'CAM ' + Math.round(st.camX) + ' ' + Math.round(st.camY), 4, 4, 6);
+          // minimapa (espacio de pantalla, sin cámara)
+          const mx = 99, my = 4, mw = 25, mh = 15;
+          ctx.fillStyle = P8[0]; ctx.fillRect(mx, my, mw, mh);
+          ctx.strokeStyle = P8[6]; ctx.lineWidth = 1; ctx.strokeRect(mx + 0.5, my + 0.5, mw - 1, mh - 1);
+          ctx.strokeStyle = P8[7];
+          ctx.strokeRect(mx + st.camX / 320 * mw, my + st.camY / 192 * mh, 128 / 320 * mw, 128 / 192 * mh);
+          ctx.fillStyle = P8[14];
+          ctx.fillRect(mx + st.x / 320 * mw - 1, my + st.y / 192 * mh - 1, 2, 2);
+          drawText(ctx, 'MAPA 40X24', 4, 116, 13);
+        },
+      };
+    },
+  });
+
+  /* ============================================================
+     6 · Sprite y animación por frames + flip_x
+     ============================================================ */
+  const ANIM_FRAMES = [
+    [
+      '..eeee..',
+      '.e7777e.',
+      '.e7007e.',
+      '.e7777e.',
+      '..eeee..',
+      '..e..e..',
+      '..e..e..',
+      '..0..0..',
+    ],
+    [
+      '........',
+      '..eeee..',
+      '.e7777e.',
+      '.e7007e.',
+      '.e7777e.',
+      '..eeee..',
+      '.e....e.',
+      '.0....0.',
+    ],
+    [
+      '..eeee..',
+      '.e7777e.',
+      '.e7007e.',
+      '.e7777e.',
+      '..eeee..',
+      '..e..e..',
+      '..e..e..',
+      '..0..0..',
+    ],
+    [
+      '........',
+      '..eeee..',
+      '.e7777e.',
+      '.e7007e.',
+      '.e7777e.',
+      '..eeee..',
+      '..e..e..',
+      '.0....0.',
+    ],
+  ];
+  window.P8_CART_GFX['p8-anim'] = H.makeGfx4(ANIM_FRAMES);
+
+  define('p8-anim', {
+    fps: 30, size: [128, 128], keys: true,
+    create(env) {
+      const sprites = ANIM_FRAMES.map((rows) => makeSprite(rows));
+      const st = { x: 56, y: 48, faceLeft: false, frame: 0, timer: 0, moving: false };
+      return {
+        state: st,
+        update() {
+          const fps = env.val('fps', 8);
+          let dx = (env.btn(1) ? 1 : 0) - (env.btn(0) ? 1 : 0);
+          let dy = (env.btn(3) ? 1 : 0) - (env.btn(2) ? 1 : 0);
+          if (dx !== 0 && dy !== 0) { dx *= 0.7071; dy *= 0.7071; }
+          st.moving = dx !== 0 || dy !== 0;
+          if (dx !== 0) st.faceLeft = dx < 0;
+          st.x = clamp(st.x + dx * 1.3, 2, 118);
+          st.y = clamp(st.y + dy * 1.3, 26, 92);
+          if (st.moving) {
+            st.timer += fps / 30; // fps fotogramas por segundo a 30 fps
+            if (st.timer >= 1) { st.timer -= 1; st.frame = (st.frame + 1) % 4; }
+          } else {
+            st.timer = 0; st.frame = 0;
+          }
+        },
+        draw() {
+          const ctx = env.ctx;
+          ctx.fillStyle = P8[1]; ctx.fillRect(0, 0, 128, 128);
+          // suelo de tablero
+          for (let y = 0; y < 128; y += 8) for (let x = 0; x < 128; x += 8) {
+            ctx.fillStyle = ((x + y) / 8) & 1 ? P8[1] : P8[2];
+            ctx.fillRect(x, y, 8, 8);
+          }
+          // flores decorativas
+          ctx.fillStyle = P8[3];
+          [[12, 28], [104, 40], [30, 70], [112, 84]].forEach(([x, y]) => { ctx.fillRect(x, y, 1, 1); ctx.fillRect(x - 1, y + 1, 3, 1); ctx.fillRect(x, y + 2, 1, 1); });
+          // sombra
+          ctx.fillStyle = P8[0]; ctx.beginPath(); ctx.ellipse(Math.round(st.x) + 4, Math.round(st.y) + 8, 4, 1.5, 0, 0, Math.PI * 2); ctx.fill();
+          // sprite
+          drawSprite(ctx, sprites[st.frame], Math.round(st.x), Math.round(st.y), st.faceLeft);
+          // HUD
+          drawText(ctx, 'FRAME ' + st.frame, 4, 4, 10);
+          drawText(ctx, st.faceLeft ? 'FLIP_X SI' : 'FLIP_X NO', 4, 12, 6);
+          // tira de fotogramas
+          drawText(ctx, 'SPRITES 0..3', 60, 96, 13);
+          for (let s = 0; s < 4; s++) {
+            const sx = 24 + s * 20;
+            ctx.fillStyle = P8[0]; ctx.fillRect(sx - 2, 104, 12, 12);
+            drawSprite(ctx, sprites[s], sx, 106, st.faceLeft);
+            if (s === st.frame) {
+              ctx.strokeStyle = P8[10]; ctx.lineWidth = 1;
+              ctx.strokeRect(sx - 2.5, 103.5, 13, 13);
+            }
+          }
+        },
+      };
+    },
+  });
+
+  /* ============================================================
+     7 · Disparos con btnp, tablas y partículas
+     ============================================================ */
+  define('p8-shoot', {
+    fps: 30, size: [128, 128], keys: true,
+    create(env) {
+      const st = { x: 64, y: 64, dx: 1, dy: 0, bullets: [], targets: [], parts: [], score: 0, cooldown: 0, flash: 0, t: 0 };
+      function spawn() {
+        // aparece lejos del jugador
+        let x, y, tries = 0;
+        do {
+          x = 16 + Math.random() * 96; y = 16 + Math.random() * 96; tries++;
+        } while (Math.hypot(x - st.x, y - st.y) < 36 && tries < 20);
+        st.targets.push({ x, y, vx: (Math.random() * 2 - 1) * 0.7, vy: (Math.random() * 2 - 1) * 0.7 });
+      }
+      const reset = () => {
+        Object.assign(st, { x: 64, y: 64, dx: 1, dy: 0, score: 0, cooldown: 0, flash: 0 });
+        st.bullets.length = 0; st.targets.length = 0; st.parts.length = 0;
+        for (let i = 0; i < 3; i++) spawn();
+      };
+      reset();
+      env.onParam('reset', 'click', reset);
+      return {
+        state: st,
+        update() {
+          st.t++;
+          // mover
+          let dx = (env.btn(1) ? 1 : 0) - (env.btn(0) ? 1 : 0);
+          let dy = (env.btn(3) ? 1 : 0) - (env.btn(2) ? 1 : 0);
+          if (dx !== 0 || dy !== 0) {
+            const len = Math.hypot(dx, dy);
+            st.dx = dx / len; st.dy = dy / len;
+            st.x = clamp(st.x + st.dx * 1.7, 5, 123);
+            st.y = clamp(st.y + st.dy * 1.7, 5, 123);
+          }
+          // disparar: btnp = una vez por pulsación
+          if (st.cooldown > 0) st.cooldown--;
+          if (env.btnp(4) && st.cooldown === 0) {
+            st.bullets.push({ x: st.x + st.dx * 5, y: st.y + st.dy * 5, vx: st.dx * 4.2, vy: st.dy * 4.2, life: 40 });
+            st.cooldown = 7;
+            st.flash = 3;
+          }
+          if (st.flash > 0) st.flash--;
+          // balas (recorrer al revés para borrar sin romper el índice)
+          for (let i = st.bullets.length - 1; i >= 0; i--) {
+            const b = st.bullets[i];
+            b.x += b.vx; b.y += b.vy; b.life--;
+            let hit = false;
+            for (let j = st.targets.length - 1; j >= 0; j--) {
+              const t = st.targets[j];
+              if (Math.abs(b.x - t.x) < 6 && Math.abs(b.y - t.y) < 6) {
+                st.targets.splice(j, 1);
+                st.score++;
+                hit = true;
+                for (let k = 0; k < 9; k++) {
+                  const a = Math.random() * Math.PI * 2, sp = 0.6 + Math.random() * 1.6;
+                  st.parts.push({ x: t.x, y: t.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 10 + Math.floor(Math.random() * 10), c: [8, 9, 10][k % 3] });
+                }
+                spawn();
+                break;
+              }
+            }
+            if (hit || b.life <= 0 || b.x < 0 || b.x > 127 || b.y < 0 || b.y > 127) st.bullets.splice(i, 1);
+          }
+          // blancos: rebotan en el borde
+          for (const t of st.targets) {
+            t.x += t.vx; t.y += t.vy;
+            if (t.x < 8 || t.x > 120) { t.vx *= -1; t.x = clamp(t.x, 8, 120); }
+            if (t.y < 8 || t.y > 120) { t.vy *= -1; t.y = clamp(t.y, 8, 120); }
+          }
+          // partículas
+          for (let i = st.parts.length - 1; i >= 0; i--) {
+            const p = st.parts[i];
+            p.x += p.vx; p.y += p.vy; p.vy += 0.06; p.life--;
+            if (p.life <= 0) st.parts.splice(i, 1);
+          }
+        },
+        draw() {
+          const ctx = env.ctx;
+          ctx.fillStyle = P8[0]; ctx.fillRect(0, 0, 128, 128);
+          ctx.fillStyle = P8[1];
+          for (let g = 0; g < 128; g += 16) { ctx.fillRect(g, 0, 1, 128); ctx.fillRect(0, g, 128, 1); }
+          // blancos
+          for (const t of st.targets) {
+            const x = Math.round(t.x), y = Math.round(t.y);
+            ctx.fillStyle = P8[8]; ctx.fillRect(x - 4, y - 4, 8, 8);
+            ctx.fillStyle = P8[14]; ctx.fillRect(x - 4, y - 4, 8, 2);
+            ctx.fillStyle = P8[7]; ctx.fillRect(x - 2, y - 1, 1, 2); ctx.fillRect(x + 1, y - 1, 1, 2);
+            ctx.fillStyle = P8[0]; ctx.fillRect(x - 1, y + 2, 2, 1);
+          }
+          // partículas
+          for (const p of st.parts) { ctx.fillStyle = P8[p.c]; ctx.fillRect(Math.round(p.x), Math.round(p.y), 1, 1); }
+          // balas
+          for (const b of st.bullets) {
+            ctx.fillStyle = P8[9]; ctx.fillRect(Math.round(b.x) - 1, Math.round(b.y) - 1, 4, 4);
+            ctx.fillStyle = P8[10]; ctx.fillRect(Math.round(b.x), Math.round(b.y), 2, 2);
+          }
+          // jugador
+          const x = Math.round(st.x), y = Math.round(st.y);
+          ctx.strokeStyle = P8[14]; ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(x + st.dx * 5, y + st.dy * 5); ctx.lineTo(x + st.dx * 10, y + st.dy * 10); ctx.stroke();
+          circ(ctx, x, y, 4.5, 12);
+          circ(ctx, x, y, 3.4, 7);
+          ctx.fillStyle = P8[0]; ctx.fillRect(x + Math.round(st.dx * 1.5), y + Math.round(st.dy * 1.5) - 1, 2, 2);
+          if (st.flash > 0) { circ(ctx, x + st.dx * 6, y + st.dy * 6, 2.5, 10); }
+          // HUD
+          drawText(ctx, 'PUNTOS ' + pad2(st.score), 4, 4, 10);
+          drawText(ctx, 'Z DISPARA', 84, 120, 13);
+          drawText(ctx, 'TABLAS + BTNP', 4, 120, 13);
+        },
+      };
+    },
+  });
+
+  /* ============================================================
+     8 · Luz por paleta: remapeo de pantalla (PAL tbl, 1)
+     ============================================================ */
+  const PAL_DAY = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15];
+  const PAL_DUSK = [0, 1, 2, 2, 4, 5, 6, 15, 8, 10, 9, 3, 13, 2, 8, 14];
+  const PAL_NIGHT = [0, 1, 2, 1, 4, 5, 5, 6, 2, 10, 7, 3, 1, 2, 8, 13];
+
+  const hex2rgb = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+  const rgb2hex = (r, g, b) => '#' + [r, g, b].map((v) => Math.round(v).toString(16).padStart(2, '0')).join('');
+  function mixPal(a, b, t) {
+    const out = [];
+    for (let i = 0; i < 16; i++) {
+      const ca = hex2rgb(P8[a[i]]), cb = hex2rgb(P8[b[i]]);
+      out.push(rgb2hex(ca[0] + (cb[0] - ca[0]) * t, ca[1] + (cb[1] - ca[1]) * t, ca[2] + (cb[2] - ca[2]) * t));
+    }
+    return out;
+  }
+  function paletteFor(t) {
+    if (t <= 0.5) return mixPal(PAL_DAY, PAL_DUSK, t * 2);
+    return mixPal(PAL_DUSK, PAL_NIGHT, (t - 0.5) * 2);
+  }
+  function paintScene(ctx, c, night) {
+    // cielo
+    ctx.fillStyle = c[12]; ctx.fillRect(0, 0, 128, 128);
+    // estrellas (solo cuando anochece)
+    if (night > 0.55) {
+      ctx.fillStyle = c[6];
+      [[10, 12], [28, 6], [48, 16], [66, 8], [84, 14], [112, 8], [120, 24], [36, 26], [74, 28], [18, 32]].forEach(([x, y], i) => {
+        if (i % 3 !== 0 || night > 0.8) ctx.fillRect(x, y, 1, 1);
+      });
+    }
+    // sol / luna
+    circ(ctx, 100, 26, 9, c[10]);
+    // nubes
+    ctx.fillStyle = c[7];
+    ctx.fillRect(12, 20, 20, 4); ctx.fillRect(16, 17, 12, 4);
+    ctx.fillRect(56, 12, 16, 3); ctx.fillRect(60, 10, 8, 3);
+    // colinas
+    circ(ctx, 16, 104, 26, c[13]);
+    circ(ctx, 66, 108, 32, c[13]);
+    circ(ctx, 118, 104, 30, c[13]);
+    // suelo
+    ctx.fillStyle = c[11]; ctx.fillRect(0, 100, 128, 28);
+    ctx.fillStyle = c[3]; ctx.fillRect(0, 100, 128, 1); ctx.fillRect(0, 120, 128, 8);
+    ctx.fillStyle = c[3];
+    [[8, 108], [64, 114], [112, 106], [38, 118], [88, 124]].forEach(([x, y]) => ctx.fillRect(x, y, 5, 1));
+    // árbol
+    ctx.fillStyle = c[4]; ctx.fillRect(14, 86, 3, 16);
+    circ(ctx, 15, 82, 10, c[11]);
+    circ(ctx, 11, 78, 6, c[3]);
+    // casa
+    ctx.fillStyle = c[15]; ctx.fillRect(40, 72, 22, 30);
+    ctx.fillStyle = c[8];
+    ctx.beginPath(); ctx.moveTo(36, 73); ctx.lineTo(51, 58); ctx.lineTo(66, 73); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = c[4]; ctx.fillRect(46, 88, 6, 14);
+    ctx.fillStyle = c[9]; ctx.fillRect(56, 78, 5, 6);
+    ctx.fillStyle = c[15]; ctx.fillRect(58, 78, 1, 6);
+    // jugador
+    ctx.fillStyle = c[4]; ctx.fillRect(84, 108, 2, 6); ctx.fillRect(90, 108, 2, 6);
+    ctx.fillStyle = c[14]; ctx.fillRect(83, 96, 10, 10);
+    ctx.fillStyle = c[7]; circ(ctx, 88, 90, 5, c[7]);
+    ctx.fillStyle = c[0]; ctx.fillRect(87, 89, 1, 1); ctx.fillRect(91, 89, 1, 1);
+  }
+
+  define('p8-pal', {
+    fps: 30, size: [128, 128],
+    create(env) {
+      const st = { time: 0, flash: 0 };
+      env.onParam('flash', 'click', () => { st.flash = 6; });
+      return {
+        state: st,
+        update() {
+          st.time = env.val('time', 0) / 100;
+          if (st.flash > 0) st.flash--;
+        },
+        draw() {
+          const ctx = env.ctx;
+          let pal;
+          const night = clamp((st.time - 0.5) * 2, 0, 1);
+          if (st.flash > 0) pal = new Array(16).fill(P8[8]);
+          else pal = paletteFor(st.time);
+          paintScene(ctx, pal, night);
+          // etiqueta de fase (usando la propia paleta remapeada)
+          let label = 'DIA';
+          if (st.time > 0.66) label = 'NOCHE';
+          else if (st.time > 0.33) label = 'ATARDECER';
+          if (st.flash > 0) label = 'GOLPE';
+          ctx.fillStyle = 'rgba(0,0,0,0.35)';
+          ctx.fillRect(2, 2, textWidth(label) + 6, 10);
+          drawText(ctx, label, 5, 4, pal[7]);
+        },
+      };
+    },
+  });
+
+  /* ============================================================
+     9 · FILLP: laboratorio de tramas 4x4 y dithering
+     ============================================================ */
+  const PRESETS = {
+    p25: 0x8421, // 4/16 en diagonal
+    p50: 0x33cc, // damero
+    lines: 0xaaaa, // rayas verticales
+    p75: 0x7bde, // 12/16
+    solid: 0xffff,
+  };
+  define('p8-fillp', {
+    fps: 30, size: [128, 128],
+    create(env) {
+      const st = { bits: bitsFromInt(0x33cc), painted: null, t: 0 };
+      const OXC = 4, OYC = 16, CELL = 14;
+      const cellAt = (x, y) => {
+        const cx = Math.floor((x - OXC) / CELL), cy = Math.floor((y - OYC) / CELL);
+        if (cx < 0 || cy < 0 || cx > 3 || cy > 3) return -1;
+        return cy * 4 + cx;
+      };
+      const toggle = (i) => { st.bits[i] = !st.bits[i]; };
+      env.onPointerDown((x, y) => {
+        const i = cellAt(x, y);
+        if (i >= 0) { toggle(i); st.painted = i; }
+      });
+      Object.entries(PRESETS).forEach(([name, value]) => {
+        env.onParam(name, 'click', () => { st.bits = bitsFromInt(value); });
+      });
+      return {
+        state: st,
+        update() {
+          st.t++;
+          if (env.pointer.down) {
+            const i = cellAt(env.pointer.x, env.pointer.y);
+            if (i >= 0 && i !== st.painted) { toggle(i); st.painted = i; }
+          } else {
+            st.painted = null;
+          }
+        },
+        draw() {
+          const ctx = env.ctx;
+          ctx.fillStyle = P8[1]; ctx.fillRect(0, 0, 128, 128);
+          const colA = P8[parseInt(env.val('colA', 7), 10) || 0];
+          const colB = P8[parseInt(env.val('colB', 8), 10) || 0];
+          const transp = env.flag('transp', false);
+          const value = intFromBits(st.bits);
+          const hex = value.toString(16).toUpperCase().padStart(4, '0');
+          drawText(ctx, 'FILLP 0X' + hex, 4, 4, 10);
+          drawText(ctx, st.bits.filter(Boolean).length + '/16', 100, 4, 6);
+
+          // ---- editor 4x4 ----
+          for (let i = 0; i < 16; i++) {
+            const cx = i % 4, cy = (i / 4) | 0;
+            const x = OXC + cx * CELL, y = OYC + cy * CELL;
+            ctx.fillStyle = st.bits[i] ? colA : (transp ? P8[2] : colB);
+            ctx.fillRect(x, y, CELL - 1, CELL - 1);
+            if (transp && !st.bits[i]) {
+              ctx.fillStyle = P8[1]; ctx.fillRect(x + 4, y + 4, 5, 5);
+            }
+            ctx.strokeStyle = P8[13]; ctx.lineWidth = 1; ctx.strokeRect(x - 0.5, y - 0.5, CELL, CELL);
+          }
+          // celda bajo el puntero
+          const hov = env.pointer.inside && !env.pointer.down ? cellAt(env.pointer.x, env.pointer.y) : -1;
+          if (hov >= 0) {
+            const hx = OXC + (hov % 4) * CELL, hy = OYC + ((hov / 4) | 0) * CELL;
+            ctx.strokeStyle = P8[7]; ctx.lineWidth = 1; ctx.strokeRect(hx + 0.5, hy + 0.5, CELL - 3, CELL - 3);
+          }
+          drawText(ctx, 'PINTA', 4, 78, 6);
+
+          // ---- muestras con la trama editada ----
+          const pat = makePattern(ctx, st.bits, colA, colB, transp);
+          ctx.fillStyle = pat;
+          ctx.beginPath(); ctx.arc(95, 32, 16, 0, Math.PI * 2); ctx.fill();
+          ctx.fillRect(73, 54, 42, 22);
+          ctx.fillRect(73, 88, 42, 6);
+          ctx.strokeStyle = P8[13]; ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.arc(95, 32, 16.5, 0, Math.PI * 2); ctx.stroke();
+          ctx.strokeRect(72.5, 53.5, 43, 23);
+          ctx.strokeRect(72.5, 87.5, 43, 7);
+
+          // rejilla de 4 px para ver el anclaje de la trama a pantalla
+          if (env.flag('grid', false)) {
+            ctx.strokeStyle = 'rgba(200,210,255,0.22)'; ctx.lineWidth = 1;
+            ctx.beginPath();
+            for (let gx = 64; gx <= 126; gx += 4) { ctx.moveTo(gx + 0.5, 10); ctx.lineTo(gx + 0.5, 98); }
+            for (let gy = 12; gy <= 98; gy += 4) { ctx.moveTo(64, gy + 0.5); ctx.lineTo(127, gy + 0.5); }
+            ctx.stroke();
+          }
+
+          // ---- banda de sombreado ordenado (tramas fijas) ----
+          drawText(ctx, 'SOMBRA', 4, 90, 6);
+          const bands = [0x8421, 0x33cc, 0x7bde, 0xffff];
+          for (let k = 0; k < 4; k++) {
+            const p = makePattern(ctx, bitsFromInt(bands[k]), P8[0], P8[1], false);
+            ctx.fillStyle = P8[1]; ctx.fillRect(4 + k * 31, 102, 28, 20);
+            ctx.fillStyle = p; ctx.fillRect(4 + k * 31, 102, 28, 20);
+            ctx.strokeStyle = P8[13]; ctx.strokeRect(4.5 + k * 31, 102.5, 27, 19);
+          }
+        },
+      };
+    },
+  });
+
+  /* ============================================================
+     10 · Lunar Lander (zine MBoffin, p. 34-46)
+     ============================================================ */
+  define('p8-lander', {
+    fps: 30, size: [128, 128], keys: true,
+    create(env) {
+      // estrellas fijas: se generan una vez con semilla fija (como srand(1))
+      const stars = [];
+      {
+        let s = 1234567;
+        const rnd = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+        for (let i = 0; i < 55; i++) stars.push([Math.floor(rnd() * 128), Math.floor(rnd() * 100), 5 + Math.floor(rnd() * 3)]);
+      }
+      const rndb = (lo, hi) => lo + Math.floor(Math.random() * (hi - lo + 1));
+      const st = { p: null, gnd: [], pad: { x: 0, y: 0, width: 15 }, g: 0.025, over: false, win: false, t: 0 };
+
+      function makeGround() {
+        const top = 96, btm = 120;
+        st.pad.width = 15;
+        st.pad.x = rndb(0, 126 - st.pad.width);
+        st.pad.y = rndb(top, btm);
+        st.gnd = new Array(128).fill(btm);
+        for (let i = st.pad.x; i <= st.pad.x + st.pad.width; i++) st.gnd[i] = st.pad.y;
+        for (let i = st.pad.x + st.pad.width + 1; i <= 127; i++) {
+          st.gnd[i] = Math.min(btm, Math.max(top, st.gnd[i - 1] + rndb(-3, 3)));
+        }
+        for (let i = st.pad.x - 1; i >= 0; i--) {
+          st.gnd[i] = Math.min(btm, Math.max(top, st.gnd[i + 1] + rndb(-3, 3)));
+        }
+      }
+      function reset() {
+        st.p = { x: 60, y: 8, dx: 0, dy: 0, thrust: 0.075 };
+        makeGround();
+        st.over = false; st.win = false;
+      }
+      reset();
+      env.onParam('reset', 'click', reset);
+      const endGame = (won) => { st.over = true; st.win = won; };
+      return {
+        state: st,
+        update() {
+          st.t++;
+          if (st.over) {
+            if (env.btnp(5) || env.just('KeyZ')) reset();
+            return;
+          }
+          const p = st.p;
+          p.dy += st.g;                       // gravedad acumulativa (30 fps)
+          const left = env.btn(0), right = env.btn(1), up = env.btn(2);
+          // el empuje suma VELOCIDAD, no posición: la nave "resbala"
+          if (left) p.dx -= p.thrust;
+          if (right) p.dx += p.thrust;
+          if (up) p.dy -= p.thrust;
+          p.x += p.dx; p.y += p.dy;
+          // límites: el sprite mide 8 px → 127 - 8 = 119
+          if (p.x < 0) { p.x = 0; p.dx = 0; }
+          if (p.x > 119) { p.x = 119; p.dx = 0; }
+          if (p.y < 0) { p.y = 0; p.dy = 0; }
+          if (p.y > 127) { p.y = 127; p.dy = 0; }
+          // aterrizaje (zine p. 42-43)
+          const l_x = Math.floor(p.x), r_x = Math.floor(p.x + 7), b_y = Math.floor(p.y + 7);
+          const over_pad = l_x >= st.pad.x && r_x <= st.pad.x + st.pad.width;
+          const on_pad = b_y >= st.pad.y - 1;
+          const slow = p.dy < 1;
+          if (over_pad && on_pad && slow) endGame(true);
+          else if (over_pad && on_pad) endGame(false);
+          else {
+            for (let i = l_x; i <= r_x; i++) {
+              if (st.gnd[i] <= b_y) { endGame(false); break; }
+            }
+          }
+        },
+        draw() {
+          const ctx = env.ctx;
+          ctx.fillStyle = P8[0]; ctx.fillRect(0, 0, 128, 128);
+          for (const [x, y, c] of stars) { ctx.fillStyle = P8[c]; ctx.fillRect(x, y, 1, 1); }
+          // terreno: una columna por píxel (como gnd[i] del zine)
+          ctx.fillStyle = P8[5];
+          for (let i = 0; i < 128; i++) ctx.fillRect(i, st.gnd[i], 1, 128 - st.gnd[i]);
+          ctx.fillStyle = P8[3];
+          for (let i = 0; i < 128; i += 3) ctx.fillRect(i, st.gnd[i], 1, 1);
+          // plataforma
+          ctx.fillStyle = P8[11]; ctx.fillRect(st.pad.x, st.pad.y - 1, st.pad.width + 1, 2);
+          ctx.fillStyle = P8[7]; ctx.fillRect(st.pad.x + 1, st.pad.y - 1, 1, 2); ctx.fillRect(st.pad.x + st.pad.width - 1, st.pad.y - 1, 1, 2);
+          const p = st.p;
+          const x = Math.round(p.x), y = Math.round(p.y);
+          if (!st.over) {
+            if (env.btn(2)) {
+              ctx.fillStyle = P8[9]; ctx.fillRect(x + 3, y + 8, 2, 3 + (st.t % 2));
+              ctx.fillStyle = P8[10]; ctx.fillRect(x + 3, y + 8, 2, 1);
+            }
+            // nave 8x8: triángulo + base + ventana
+            ctx.fillStyle = P8[7];
+            ctx.beginPath(); ctx.moveTo(x + 4, y); ctx.lineTo(x + 7.5, y + 6); ctx.lineTo(x + 0.5, y + 6); ctx.closePath(); ctx.fill();
+            ctx.fillStyle = P8[6]; ctx.fillRect(x + 1, y + 6, 6, 2);
+            ctx.fillStyle = P8[8]; ctx.fillRect(x + 3, y + 2, 2, 2);
+            ctx.fillStyle = P8[7]; ctx.fillRect(x, y + 6, 1, 2); ctx.fillRect(x + 7, y + 6, 1, 2);
+          } else if (!st.win) {
+            ctx.fillStyle = P8[8]; ctx.fillRect(x, y + 1, 8, 6);
+            ctx.fillStyle = P8[9]; ctx.fillRect(x + 2, y, 4, 8);
+            ctx.fillStyle = P8[10]; ctx.fillRect(x + 3, y + 3, 2, 2);
+          } else {
+            ctx.fillStyle = P8[7]; ctx.fillRect(x + 3, y - 5, 1, 5);
+            ctx.fillStyle = P8[11]; ctx.fillRect(x + 4, y - 5, 5, 3);
+          }
+          if (st.over) {
+            ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(14, 46, 100, 36);
+            ctx.strokeStyle = P8[st.win ? 11 : 8]; ctx.lineWidth = 1; ctx.strokeRect(14.5, 46.5, 99, 35);
+            const title = st.win ? 'YOU WIN!' : 'TOO BAD!';
+            drawText(ctx, title, 64 - Math.floor(textWidth(title, 2) / 2), 52, st.win ? 11 : 8, 2);
+            const sub = 'Z / X: PLAY AGAIN';
+            drawText(ctx, sub, 64 - Math.floor(textWidth(sub) / 2), 69, 6);
+          } else {
+            drawText(ctx, 'G ' + st.g.toFixed(3), 4, 4, 6);
+            drawText(ctx, 'DY ' + p.dy.toFixed(2), 4, 12, p.dy < 1 ? 11 : 9);
+            drawText(ctx, 'THRUST 0.075', 52, 120, 13);
+          }
+        },
+      };
+    },
+  });
+})();
+</script>
+</body>
+</html>

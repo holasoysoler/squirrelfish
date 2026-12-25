@@ -1,0 +1,503 @@
+<section class="page-hero" id="fisica" style="--page-accent: var(--fisica)">
+  <div class="crumb"><a href="index.html">Guía</a> / Fundamentos · técnicas</div>
+  <h1>Técnicas de física</h1>
+  <p class="lead">La física de un juego no busca exactitud: busca <strong>previsibilidad</strong>, <strong>sensación</strong> y <strong>control</strong>. Un integrador estable, un timestep fijo, colisiones bien resueltas y un puñado de restricciones te dan el 95% de lo que la gente llama «física divertida». Cuatro laboratorios: rebotes e integradores, cuerdas de Verlet, deslizamiento eje a eje y órbitas.</p>
+  <div class="steps-pill">
+    <span><b>4</b> labs interactivos</span><span><b>Euler semi-implícito</b></span><span><b>Verlet</b></span><span><b>resolución por ejes</b></span><span><b>impulsos</b></span><span><b>raycasts</b></span><span><b>capas</b></span>
+  </div>
+</section>
+
+<div class="callout info">
+  <span class="ct">Cómo leer esta página</span>
+  <p>Los labs son simulaciones en canvas (JavaScript) de los algoritmos que se explican; el código de los paneles es el algoritmo en JavaScript para que coincida con el lab, más una sección con el <strong>código Godot 4</strong> que resuelve lo mismo con el motor (<code>CharacterBody2D</code>, <code>move_and_collide</code>, <code>move_and_slide</code>, <code>RayCast2D</code>, <code>Area2D</code>). La parte de movimiento de personajes está en <a href="movimiento.html">Movimiento</a>; la de choques y capas en <a href="godot.html#gd-physics">Godot · Física y colisiones</a>.</p>
+</div>
+
+<!-- ===================================================== fisica-modelo -->
+<article class="recipe fisica" id="fisica-modelo">
+  <div class="recipe-head">
+    <div class="recipe-title-row"><span class="tag fisica">Modelo</span><h3>Integradores, timestep fijo y unidades</h3></div>
+    <p class="recipe-lead">Simular física es repetir «acelera → actualiza velocidad → actualiza posición». La forma exacta de hacerlo y <em>cuándo</em> (con qué paso de tiempo) determina si el juego es estable, reproducible y justo.</p>
+  </div>
+  <div class="recipe-body text">
+    <div class="prose">
+      <h4>Las tres ecuaciones</h4>
+      <ul>
+        <li><strong>Euler explícito:</strong> <code>x += v·dt</code> y después <code>v += a·dt</code>. Simple, pero en sistemas con energía (órbitas, muelles) <strong>gana energía</strong> y acaba explotando.</li>
+        <li><strong>Euler semi-implícito</strong> (el estándar): primero <code>v += a·dt</code>, luego <code>x += v·dt</code>. Estable en la práctica, barato y fácil de leer. Es el que usan el lab de rebotes y casi todos los juegos.</li>
+        <li><strong>Verlet:</strong> guardar la posición anterior en vez de la velocidad: <code>x' = 2x − x_prev + a·dt²</code>. No necesitas velocidad y las restricciones de distancia son triviales → ideal para cuerdas, telas, péndulos (Lab 2).</li>
+        <li><strong>RK4 / subpasos:</strong> más precisos (órbitas muy estables) a cambio de más evaluaciones. En juegos, normalmente se resuelve con <strong>subpasos</strong> (dividir <code>dt</code> en 2-4) en vez de con integradores de orden superior.</li>
+      </ul>
+      <h4>Timestep fijo</h4>
+      <p>No uses el <code>delta</code> real del frame para la simulación: si un frame tarda 40 ms y otro 4 ms, el comportamiento cambia y las colisiones se vuelven azarosas. Acumula tiempo y ejecuta pasos fijos de <code>1/60 s</code> (Godot: <code>_physics_process</code>, 60 Hz por defecto). Limita el número de pasos por frame (p. ej. 4) para que una pausa larga no provoque una avalancha de física.</p>
+      <h4>Unidades y coerencia</h4>
+      <ul>
+        <li>Trabaja en <strong>píxeles y segundos</strong>: velocidad px/s, aceleración px/s², gravedad por defecto de Godot 2D ≈ 980 px/s².</li>
+        <li><strong>Masa</strong> solo importa en colisiones entre cuerpos y en impulsos; para el jugador suele ser 1 y se habla de aceleración directamente.</li>
+        <li>Un cuerpo = masa + radio/forma + estado (posición, velocidad). La fuerza no se guarda: se convierte en aceleración cada paso.</li>
+      </ul>
+    </div>
+    <div class="code-panel" data-lang="js" data-file="integrador.js">
+<pre><code>// Bucle de simulación con timestep fijo (acumulador)
+const FIXED_DT = 1 / 60;
+let acc = 0;
+
+function frame(realDt, bodies, gravity) {
+  acc += Math.min(realDt, 0.1);        // clamp: evita avalancha tras un parón
+  let steps = 0;
+  while (acc >= FIXED_DT && steps++ < 4) {
+    integrate(bodies, gravity, FIXED_DT);
+    acc -= FIXED_DT;
+  }
+  if (acc > FIXED_DT) acc = 0;
+}
+
+function integrate(bodies, g, dt) {
+  for (const b of bodies) {
+    // Euler semi-implícito: primero velocidad, después posición
+    b.vy += g * dt;
+    b.vx *= Math.exp(-0.02 * dt);        // drag dependiente de dt
+    b.vy *= Math.exp(-0.02 * dt);
+    b.x += b.vx * dt;
+    b.y += b.vy * dt;
+  }
+}
+
+// Variante explícita (MALA con energía): primero posición, luego velocidad
+// b.x += b.vx * dt; b.vx += ax * dt;  -> gana energía en órbitas/muelles
+
+// Verlet (sin velocidad explícita): guarda ox, oy = posición anterior
+// vx = x - ox; vy = y - oy; ox = x; oy = y;
+// x += vx * damping + ax * dt * dt;  y += vy * damping + ay * dt * dt;</code></pre>
+    </div>
+  </div>
+  <div class="why">
+    <h4>Por qué se hace así</h4>
+    <ul>
+      <li><strong>Semi-implícito es el mínimo viable:</strong> una línea de diferencia con Euler explícito y resuelve la inestabilidad que hace que los muelles reboten cada vez más alto.</li>
+      <li><strong>El acumulador desacopla render y simulación:</strong> el render puede ir a 144 fps y la física a 60 pasos fijos por segundo; el juego se comporta igual en cualquier máquina.</li>
+      <li><strong>El clamp de 4 pasos evita el «efecto spiral of death»:</strong> si un frame tarda 2 s, no ejecutas 120 pasos de física; descartas el retraso y sigues.</li>
+      <li><strong>Subpasos para lo rápido:</strong> una bala a 900 px/s recorre 15 px por paso a 60 Hz; si su radio es 4, puede atravesar una pared de 10 px (<em>tunneling</em>). Divide <code>dt</code> en 2-4 subpasos o usa raycast de barrido (<a href="#fisica-colisiones">ver abajo</a>).</li>
+    </ul>
+  </div>
+</article>
+
+<!-- ===================================================== fisica-rebote -->
+<article class="recipe fisica" id="fisica-rebote">
+  <div class="recipe-head">
+    <div class="recipe-title-row"><span class="tag fisica">Lab 1</span><span class="tag demo">▶ demo</span><h3>Rebotes, fricción y energía</h3></div>
+    <p class="recipe-lead">Cuerpos que caen, rebotan contra el suelo y chocan entre sí. Cambia la <strong>restitución</strong>, el <strong>drag</strong> y la <strong>gravedad</strong>, y compara el integrador semi-implícito con el explícito y con subpasos. El medidor de energía te dice si el integrador la conserva o la gana.</p>
+  </div>
+  <div class="recipe-body">
+    <div class="demo" data-demo="fis-rebote">
+      <div class="screen"><canvas></canvas></div>
+      <div class="demo-hint">Haz clic en el lienzo para lanzar una bola desde ese punto. <strong>Restitución</strong> 1 = rebote perfecto; 0.6 = pierde energía. Con <strong>Euler explícito</strong> verás la energía subir con el tiempo. Cambia a <strong>subpasos</strong> para ver el efecto en colisiones.</div>
+      <div class="demo-bar">
+        <label>Gravedad <input type="range" data-param="grav" min="0" max="2000" step="25" value="900"></label>
+        <label>Restitución <input type="range" data-param="rest" min="0.5" max="1" step="0.01" value="0.86"></label>
+        <label>Drag <input type="range" data-param="drag" min="0" max="0.6" step="0.01" value="0.02"></label>
+        <label>Integrador
+          <select data-param="integrator">
+            <option value="semi">semi-implícito</option>
+            <option value="explicit">explícito</option>
+            <option value="substeps">semi + 4 subpasos</option>
+          </select>
+        </label>
+        <button type="button" class="btn" data-param="add">Añadir bola</button>
+        <button type="button" class="btn" data-param="reset">Reiniciar</button>
+      </div>
+    </div>
+    <div class="code-panel" data-lang="js" data-file="rebote.js">
+<pre><code>// Colisión con paredes (AABB por círculo) y resolución
+const FLOOR = 220, LEFT = 10, RIGHT = 350, TOP = 8;
+const rest = 0.86;            // coeficiente de restitución (0..1)
+const friction = 1.4;         // fricción con el suelo (1/s)
+
+function collideWalls(b, dt) {
+  if (b.x - b.r &lt; LEFT)  { b.x = LEFT + b.r;  if (b.vx &lt; 0) b.vx = -b.vx * rest; }
+  if (b.x + b.r &gt; RIGHT) { b.x = RIGHT - b.r; if (b.vx &gt; 0) b.vx = -b.vx * rest; }
+  if (b.y - b.r &lt; TOP)   { b.y = TOP + b.r;   if (b.vy &lt; 0) b.vy = -b.vy * rest; }
+  if (b.y + b.r &gt; FLOOR) {
+    b.y = FLOOR - b.r;
+    // umbral: si llega muy lento, se para (evita micro-rebotes infinitos)
+    if (b.vy &gt; 0) b.vy = Math.abs(b.vy) &gt; 26 ? -b.vy * rest : 0;
+    b.vx *= Math.exp(-friction * dt);   // fricción proporcional al tiempo
+  }
+}
+
+// Colisión círculo-círculo con impulso
+function collidePair(a, b) {
+  let dx = b.x - a.x, dy = b.y - a.y;
+  const d = Math.hypot(dx, dy) || 0.001;
+  const minD = a.r + b.r;
+  if (d &gt;= minD) return;
+  const nx = dx / d, ny = dy / d;
+  const invA = 1 / a.m, invB = 1 / b.m, invSum = invA + invB;
+
+  // 1) separar solapamiento por masas
+  const overlap = minD - d;
+  a.x -= nx * overlap * (invA / invSum); a.y -= ny * overlap * (invA / invSum);
+  b.x += nx * overlap * (invB / invSum); b.y += ny * overlap * (invB / invSum);
+
+  // 2) impulso normal solo si se acercan
+  const rvx = b.vx - a.vx, rvy = b.vy - a.vy;
+  const vn = rvx * nx + rvy * ny;
+  if (vn &gt; 0) return;
+  const j = -(1 + rest) * vn / invSum;
+  a.vx -= j * nx * invA; a.vy -= j * ny * invA;
+  b.vx += j * nx * invB; b.vy += j * ny * invB;
+}</code></pre>
+    </div>
+  </div>
+  <div class="why">
+    <h4>Por qué se hace así</h4>
+    <ul>
+      <li><strong>Restitución = cuánta velocidad normal se conserva.</strong> <code>vy = -vy · rest</code> es suficiente para una pared; con masas distintas, el impulso <code>j = -(1+e)·v_n / (1/m₁ + 1/m₂)</code> reparte bien el cambio.</li>
+      <li><strong>Primero separar, después impulsar.</strong> Si no empujas los cuerpos fuera del solapamiento, el siguiente frame vuelven a chocar y la escena «explotan» o vibra.</li>
+      <li><strong>Solo si se acercan</strong> (<code>vn &lt; 0</code>): si ya se separan, un impulso extra los pegaría de nuevo.</li>
+      <li><strong>Fricción con exponencial:</strong> <code>v · e^(−k·dt)</code> da el mismo resultado a cualquier fps; <code>v · 0.98</code> por frame depende de la tasa de refresco.</li>
+      <li><strong>Umbral de reposo:</strong> sin él, una bola «dormida» acumula micro-rebotes y nunca se queda quieta.</li>
+      <li><strong>El integrador importa:</strong> con Euler explícito la energía total crece en cada paso (mira el medidor); con semi-implícito se mantiene y con restitución &lt; 1 baja como debe.</li>
+    </ul>
+  </div>
+</article>
+
+<!-- ===================================================== fisica-verlet -->
+<article class="recipe fisica" id="fisica-verlet">
+  <div class="recipe-head">
+    <div class="recipe-title-row"><span class="tag fisica">Lab 2</span><span class="tag demo">▶ demo</span><h3>Cuerda de Verlet: restricciones de distancia</h3></div>
+    <p class="recipe-lead">Una cadena de puntos unidos por segmentos de longitud fija. No hay velocidad ni fuerzas de muelle: hay <strong>posiciones</strong> y se corrigen las distancias varias veces por paso. Arrastra un nudo, cambia la gravedad, el viento y las iteraciones: la cuerda se vuelve más rígida con más iteraciones.</p>
+  </div>
+  <div class="recipe-body">
+    <div class="demo" data-demo="fis-verlet">
+      <div class="screen"><canvas></canvas></div>
+      <div class="demo-hint">Arrastra cualquier nudo de la cuerda (no el anclaje). <strong>Viento</strong> negativo la empuja a la izquierda. Prueba 1 iteración (elástica) frente a 12 (casi rígida).</div>
+      <div class="demo-bar">
+        <label>Segmentos <input type="range" data-param="seg" min="8" max="36" step="1" value="22"></label>
+        <label>Iteraciones <input type="range" data-param="iters" min="1" max="12" step="1" value="5"></label>
+        <label>Gravedad <input type="range" data-param="grav" min="0" max="1600" step="25" value="900"></label>
+        <label>Viento <input type="range" data-param="wind" min="-1" max="1" step="0.05" value="0"></label>
+        <button type="button" class="btn" data-param="reset">Reiniciar</button>
+      </div>
+    </div>
+    <div class="code-panel" data-lang="js" data-file="verlet.js">
+<pre><code>// Cuerda de Verlet: segmentos con longitud fija a base de proyecciones
+const SEG_LEN = 8;
+const points = [];   // { x, y, ox, oy, pinned }
+
+function step(dt, gravity, wind, iterations) {
+  // 1) integración posicional (no hay vector velocidad)
+  for (const p of points) {
+    if (p.pinned) continue;
+    const vx = (p.x - p.ox) * 0.992;     // amortiguación de velocity implícita
+    const vy = (p.y - p.oy) * 0.992;
+    p.ox = p.x; p.oy = p.y;
+    p.x += vx + wind * 260 * dt * dt;
+    p.y += vy + gravity * dt * dt;       // dt² porque a = g (constante)
+  }
+
+  // 2) restricciones de distancia, iteradas para rigidez
+  for (let it = 0; it &lt; iterations; it++) {
+    for (let i = 0; i &lt; points.length - 1; i++) {
+      const a = points[i], b = points[i + 1];
+      const dx = b.x - a.x, dy = b.y - a.y;
+      const d = Math.hypot(dx, dy) || 0.0001;
+      const diff = (d - SEG_LEN) / d;
+      if (a.pinned) { b.x -= dx * diff; b.y -= dy * diff; }
+      else if (b.pinned) { a.x += dx * diff; a.y += dy * diff; }
+      else {
+        const ox = dx * diff * 0.5, oy = dy * diff * 0.5;
+        a.x += ox; a.y += oy; b.x -= ox; b.y -= oy;
+      }
+    }
+  }
+}
+
+// Arrastrar un nudo: fija su posición y su posición anterior (sin velocidad falsa)
+// p.x = pointer.x; p.y = pointer.y; p.ox = p.x; p.oy = p.y;</code></pre>
+    </div>
+  </div>
+  <div class="why">
+    <h4>Por qué se hace así</h4>
+    <ul>
+      <li><strong>Verlet guarda la posición anterior</strong> en vez de la velocidad: <code>v = x − x_prev</code>. Integrar es sumar <code>a·dt²</code>, y la amortiguación multiplica por 0.99. Por eso no hay «velocidad 0» que resetea el balanceo.</li>
+      <li><strong>Las restricciones son proyecciones:</strong> si un segmento mide más o menos que <code>SEG_LEN</code>, mueves sus extremos en la dirección del segmento. Repetirlo <em>N</em> veces por paso reparte el error y da rigidez; con 1 iteración la cuerda es elástica.</li>
+      <li><strong>Gauss-Seidel:</strong> este esquema iterativo (corregir cada restricción usando el estado ya corregido de las anteriores) converge rápido y es estable con pasos fijos. No es física exacta, es una restricción posicional.</li>
+      <li><strong>Anclajes y cadenas:</strong> un punto con <code>pinned</code> no se mueve; al arrastrar, fija <code>ox = x</code> para que al soltar no herede una velocidad enorme.</li>
+      <li><strong>¿Cuándo no usar Verlet?</strong> Si necesitas respuestas de impulso precisas (billar, plataformas con rebote) o cuerpos rígidos con rotación. Para cuerdas, telas, pelo, péndulos y puentes es el mejor coste/resultado.</li>
+    </ul>
+  </div>
+</article>
+
+<!-- ===================================================== fisica-deslizar -->
+<article class="recipe fisica" id="fisica-deslizar">
+  <div class="recipe-head">
+    <div class="recipe-title-row"><span class="tag fisica">Lab 3</span><span class="tag demo">▶ demo</span><h3>Resolución de colisiones: eje a eje vs juntos</h3></div>
+    <p class="recipe-lead">El error de colisión más común: mover el personaje en X e Y a la vez y, si choca, «no moverlo». En top-down te quedas pegado a las paredes. La solución: resolver <strong>primero X y después Y</strong> (o al revés). Mantén <kbd>→</kbd> + <kbd>↓</kbd> para rodear los muros y compara los dos modos.</p>
+  </div>
+  <div class="recipe-body">
+    <div class="demo" data-demo="fis-deslizar">
+      <div class="screen">
+        <canvas></canvas>
+      </div>
+      <div class="demo-hint">Haz clic en el lienzo y usa las flechas o WASD. Llega a la zona verde: con <strong>ambos ejes a la vez</strong> te atascas en la primera pared; con <strong>eje a eje</strong> deslizas por el muro y llegas. Pulsa <kbd>R</kbd> para reiniciar.</div>
+      <div class="demo-bar">
+        <label>Resolución
+          <select data-param="mode">
+            <option value="separado">eje a eje (desliza)</option>
+            <option value="juntos">ambos ejes (se atasca)</option>
+          </select>
+        </label>
+        <label>Velocidad <input type="range" data-param="speed" min="80" max="260" step="5" value="170"></label>
+        <button type="button" class="btn" data-param="reset">Reiniciar</button>
+      </div>
+      <div class="pad" aria-hidden="true">
+        <div class="pad-dpad">
+          <button type="button" class="u" data-key="ArrowUp">▲</button>
+          <button type="button" class="l" data-key="ArrowLeft">◀</button>
+          <div class="mid"></div>
+          <button type="button" class="r" data-key="ArrowRight">▶</button>
+          <button type="button" class="d" data-key="ArrowDown">▼</button>
+        </div>
+        <span></span>
+      </div>
+    </div>
+    <div class="code-panel" data-lang="js" data-file="deslizar.js">
+<pre><code>// Jugador AABB 12×12 moviéndose con input normalizado
+function movePlayer(p, ix, iy, speed, dt, walls) {
+  const len = Math.hypot(ix, iy);
+  if (len &gt; 0) { ix /= len; iy /= len; }
+  const nx = p.x + ix * speed * dt;
+  const ny = p.y + iy * speed * dt;
+
+  // MAL: mover ambos y revertir todo si hay choque → se pega a las paredes
+  // if (!hits(nx, ny, p, walls)) { p.x = nx; p.y = ny; }
+
+  // BIEN: un eje cada vez. Si X choca, se queda la x anterior,
+  // pero Y se sigue aplicando → deslizamiento natural.
+  if (!hits(nx, p.y, p, walls)) p.x = nx;
+  if (!hits(p.x, ny, p, walls)) p.y = ny;
+}
+
+function hits(x, y, p, walls) {
+  for (const w of walls) {
+    if (x &lt; w.x + w.w &amp;&amp; x + p.w &gt; w.x &amp;&amp; y &lt; w.y + w.h &amp;&amp; y + p.h &gt; w.y) return true;
+  }
+  return false;
+}</code></pre>
+    </div>
+  </div>
+  <div class="why">
+    <h4>Por qué se hace así</h4>
+    <ul>
+      <li><strong>Un eje a la vez desacopla dos restricciones.</strong> Si el movimiento X te bloquea contra una pared, el Y sigue siendo válido; el personaje avanza a lo largo del muro. Es la base de casi todo el movimiento top-down «pegado pero fluido».</li>
+      <li><strong>En Godot no lo escribes a mano:</strong> <code>CharacterBody2D.move_and_slide()</code> hace esta resolución (y añade pendientes, plataformas, etc.) con <code>motion_mode = FLOATING</code> para top-down. El lab sirve para entender qué hay debajo.</li>
+      <li><strong>Con colisiones juntas</strong> el resultado depende del orden y de la geometría: dos muros en esquina pueden bloquear los dos ejes para siempre. Evita esa clase de bugs antes de que aparezcan.</li>
+      <li><strong>La normalización es obligatoria:</strong> con input diagonal (1,1), sin dividir por √2, te mueves un 41% más rápido en diagonal.</li>
+      <li><strong>No atraviesas geometría delgada</strong> si la velocidad por paso es menor que el grosor del muro. A 170 px/s y 60 fps son 2.8 px por paso; con muros de 12 px no hay tunneling. Si hay dash o balas, divide en subpasos o usa raycast (sección siguiente).</li>
+    </ul>
+  </div>
+</article>
+
+<!-- ===================================================== fisica-orbita -->
+<article class="recipe fisica" id="fisica-orbita">
+  <div class="recipe-head">
+    <div class="recipe-title-row"><span class="tag fisica">Lab 4</span><span class="tag demo">▶ demo</span><h3>Órbitas: gravedad que depende de la distancia</h3></div>
+    <p class="recipe-lead">La gravedad de un plataformas es constante; la de un jardín espacial no: <code>a = GM / r²</code>. Tres planetas orbitan una estrella fija; arrastra para lanzar uno nuevo con un tipo de tiro («slingshot»). La velocidad de una órbita circular es <code>v = √(GM/r)</code>; cambia la masa de la estrella y verás las órbitas cerrarse o abrirse.</p>
+  </div>
+  <div class="recipe-body">
+    <div class="demo" data-demo="fis-orbita">
+      <div class="screen"><canvas></canvas></div>
+      <div class="demo-hint">Arrastra desde un punto hacia atrás y suelta: la línea verde es la velocidad de lanzamiento. <strong>Reset</strong> vuelve a las tres órbitas circulares. Sube <strong>GM</strong> para órbitas más rápidas y cerradas.</div>
+      <div class="demo-bar">
+        <label>GM <input type="range" data-param="GM" min="50000" max="800000" step="10000" value="250000"></label>
+        <label><input type="checkbox" data-param="trails" checked> Estelas</label>
+        <button type="button" class="btn" data-param="reset">Reset órbitas</button>
+      </div>
+    </div>
+    <div class="code-panel" data-lang="js" data-file="orbita.js">
+<pre><code>// Gravedad central (dos cuerpos: estrella fija + planetas)
+const CX = 180, CY = 120;
+const STAR_R = 12, SOFT = 12;      // suavizado para evitar división por 0
+
+function accel(body, GM) {
+  const dx = CX - body.x, dy = CY - body.y;
+  const d2 = dx * dx + dy * dy + SOFT * SOFT;
+  const d = Math.sqrt(d2);
+  const a = GM / d2;               // módulo: GM / r²
+  return { ax: (dx / d) * a, ay: (dy / d) * a };
+}
+
+function stepBody(b, GM, dt) {
+  const sub = 2, h = dt / sub;     // subpasos para órbitas estables
+  for (let s = 0; s &lt; sub; s++) {
+    const { ax, ay } = accel(b, GM);
+    b.vx += ax * h;                // Euler semi-implícito
+    b.vy += ay * h;
+    b.x += b.vx * h;
+    b.y += b.vy * h;
+  }
+}
+
+function circularOrbit(r, GM) {
+  const v = Math.sqrt(GM / r);     // v = √(GM/r) — velocidad tangencial
+  return v;
+}
+
+// Órbita circular de radio r: posición (CX + r, CY), velocidad (0, v)
+// Si v &lt; v_circ: cae hacia la estrella; si v &gt; v_esc: se escapa.
+// v_esc = √(2GM/r) ≈ 1.41 × v_circ.</code></pre>
+    </div>
+  </div>
+  <div class="why">
+    <h4>Por qué se hace así</h4>
+    <ul>
+      <li><strong>La fuerza cae con el cuadrado</strong> y siempre apunta al centro: <code>a = GM/r²</code>. Con la estrella fija, la aceleración del planeta no depende de su masa (principio de equivalencia); por eso los tres planetas tienen la misma velocidad a igual radio.</li>
+      <li><strong>La velocidad circular sale de igualar gravedad y centrípeta:</strong> <code>GM/r² = v²/r</code> → <code>v = √(GM/r)</code>. Es una prueba rápida para comprobar tu integrador: lanza un planeta a esa velocidad y debe mantener el radio.</li>
+      <li><strong>El suavizado (<code>SOFT</code>) evita singularidades:</strong> si un cuerpo cae al centro, <code>a → ∞</code> y explota. Un radio mínimo o la eliminación al tocar la estrella lo soluciona.</li>
+      <li><strong>Subpasos → estabilidad:</strong> con un paso grande, la posición se aleja de la órbita y la energía se descontrola; dos subpasos a 60 Hz son suficientes para órbitas suaves.</li>
+      <li><strong>Slingshot:</strong> el lanzamiento es solo <code>v = (inicio − fin) · k</code>; la gravedad de la estrella hace el resto y las órbitas asimétricas emergen solas (caos de tres cuerpos simplificado).</li>
+    </ul>
+  </div>
+</article>
+
+<!-- ===================================================== fisica-colisiones -->
+<article class="recipe fisica" id="fisica-colisiones">
+  <div class="recipe-head">
+    <div class="recipe-title-row"><span class="tag fisica">En Godot</span><h3>Colisiones, raycasts y capas en Godot 4</h3></div>
+    <p class="recipe-lead">El motor ya trae detección y resolución. Tu trabajo es elegir el nodo adecuado, decidir qué choca con qué (capas y máscaras) y no pelear contra el paso físico.</p>
+  </div>
+  <div class="recipe-body text">
+    <div class="prose">
+      <h4>Qué nodo usar</h4>
+      <ul>
+        <li><strong><code>CharacterBody2D</code></strong>: jugador y enemigos controlados por código. Se mueve con <code>velocity</code> + <code>move_and_slide()</code> (desliza) o <code>move_and_collide()</code> (se para y devuelve la colisión).</li>
+        <li><strong><code>StaticBody2D</code></strong>: escenario inmóvil. <strong><code>RigidBody2D</code></strong>: simulación real (impulsos, giro, gravedad) — perfecto para cajas y escombros, malo para controles precisos.</li>
+        <li><strong><code>Area2D</code></strong>: detecta sin bloquear (pickups, daño, puertas, triggers). No frena cuerpos.</li>
+        <li><strong><code>RayCast2D</code></strong>/<code>intersect_ray</code>: línea de visión, balas, escaleras, sondas. <code>RayCast2D</code> es un nodo con <code>target_position</code>; <code>intersect_ray</code> es consulta instantánea.</li>
+      </ul>
+      <h4>Capas y máscaras</h4>
+      <p><code>collision_layer</code> = dónde estoy; <code>collision_mask</code> = qué detecto. Un enemigo en layer 2 que solo escanea máscara 1 choca con el mundo (1) pero no con otros enemigos. Cambia estas máscaras en el Inspector; son bits (1, 2, 4, 8…).</p>
+      <h4>Tunneling y subpasos</h4>
+      <p>Un cuerpo rápido que se mueve con <code>move_and_collide(velocity*dt)</code> puede atravesar un muro fino si el desplazamiento por paso supera su grosor. Opciones: reducir <code>dt</code> (más subpasos con <code>Engine.physics_ticks_per_second</code> o <code>max_physics_steps_per_frame</code>), usar un rayo de barrido, o hacer la bala un <code>Area2D</code> con raycast continuo. En Godot 4, <code>move_and_slide()</code> hace <em>sweep</em> y suele evitarlo; <code>move_and_collide()</code> también soporta recuperación de colisión, pero el paso físico sigue siendo discreto.</p>
+      <h4>Área dentro de física</h4>
+      <p>No cambies <code>monitoring</code>/<code>monitorable</code> ni añadas/quites nodos de física dentro de <code>_physics_process</code> o de una señal de colisión: usa <code>set_deferred("monitoring", false)</code>; si necesitas liberar, <code>queue_free()</code>.</p>
+    </div>
+    <div class="code-panel" data-lang="gd" data-file="rebote.gd">
+<pre><code># Pelota que rebota con el mundo usando move_and_collide.
+# Escena: CharacterBody2D + CollisionShape2D (CircleShape2D) + Sprite2D.
+extends CharacterBody2D
+
+@export var gravity: float = 900.0
+@export var bounce: float = 0.82
+@export var min_speed: float = 30.0
+
+func _ready() -> void:
+    motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
+
+func _physics_process(delta: float) -> void:
+    velocity.y += gravity * delta
+    var collision := move_and_collide(velocity * delta)
+    if collision:
+        var normal := collision.get_normal()
+        velocity = velocity.bounce(normal) * bounce
+        if velocity.length() &lt; min_speed:
+            velocity = Vector2.ZERO
+
+# --- Raycast instantáneo (línea de visión, disparo hitscan) ---
+func _has_line_of_sight(from: Vector2, to: Vector2) -> bool:
+    var query := PhysicsRayQueryParameters2D.create(from, to)
+    query.collision_mask = 1            # solo paredes (layer 1)
+    query.exclude = [self.get_rid()]    # no chocarse consigo mismo
+    var hit := get_world_2d().direct_space_state.intersect_ray(query)
+    return hit.is_empty()
+
+# --- RigidBody2D: impulso en vez de posición ---
+# func empujar(body: RigidBody2D, direccion: Vector2, fuerza: float) -> void:
+#     body.apply_central_impulse(direccion * fuerza)
+# body.linear_damp sube la fricción con el aire; PhysicsMaterial.bounce = 0.82
+# physics_material_override en el RigidBody2D para rebote y fricción.
+
+# --- Area2D: recolectar sin bloquear ---
+# extends Area2D
+# func _ready() -> void:
+#     body_entered.connect(_on_body_entered)
+# func _on_body_entered(body: Node2D) -> void:
+#     if body.is_in_group("player"):
+#         queue_free()               # diferido al final del frame</code></pre>
+    </div>
+  </div>
+  <div class="why">
+    <h4>Por qué se hace así</h4>
+    <ul>
+      <li><strong>Un nodo, una intención.</strong> <code>CharacterBody2D</code> para control, <code>RigidBody2D</code> para simulación, <code>Area2D</code> para detección, <code>RayCast2D</code> para consultas. Mezclarlos (mover un RigidBody con <code>position =</code>) rompe la física y el motor te lo avisará.</li>
+      <li><strong>Las capas son rendimiento y corrección.</strong> Filtrar por máscara evita colisiones innecesarias y deja que las balas enemigas no te dañen, los pickups no bloqueen, etc.</li>
+      <li><strong>La normal manda en el rebote.</strong> <code>velocity.bounce(normal)</code> refleja la velocidad respecto a la superficie; multiplicar por <code>bounce</code> pierde energía. Con <code>move_and_collide</code> recibes la colisión; con <code>move_and_slide</code> el motor ya desliza y no debes invertir la velocidad a mano.</li>
+      <li><strong>Rays vs Area2D:</strong> el rayo te da el punto exacto y la normal, pero es una línea; un <code>Area2D</code> da volumen y señales pero cuesta más y no te dice el punto de impacto. Para balas rápidas, rayo; para zonas, área.</li>
+      <li><strong>En Godot el paso es fijo:</strong> <code>_physics_process</code> corre a 60 Hz por defecto; no metas física en <code>_process</code> (variable).</li>
+    </ul>
+  </div>
+  <div class="subhead">Comparativa rápida de colisiones</div>
+  <div class="table-wrap">
+    <table class="mini-table">
+      <thead><tr><th>Forma</th><th>Test</th><th>Cuándo</th><th>Notas</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Círculo-círculo</strong></td><td><code>dist &lt; r1+r2</code></td><td>Pelotas, personajes redondos, pickups</td><td>El más barato y el más robusto; normal trivial</td></tr>
+        <tr><td><strong>AABB</strong></td><td>solapamiento de intervalos x e y</td><td>Top-down, tiles, cajas de UI</td><td>Barato; resuelve ejes por separado</td></tr>
+        <tr><td><strong>Círculo-rect</strong></td><td>punto más cercano del rect al centro</td><td>Jugador redondo contra paredes</td><td>Normal = dirección de ese punto</td></tr>
+        <tr><td><strong>SAT</strong></td><td>ejes de proyección de ambos polígonos</td><td>Polígonos convexos (OBB, triángulos)</td><td>Más caro; normales de mínima penetración</td></tr>
+        <tr><td><strong>Raycast</strong></td><td>intersección de segmento con formas</td><td>Balas, línea de visión, sensores</td><td>No resuelve; solo informa. Barrido anti-tunneling</td></tr>
+        <tr><td><strong>Broadphase</strong></td><td>rejilla espacial / AABB / quadtree</td><td>Muchos objetos</td><td>Filtra pares antes del test fino; O(n²) → casi lineal</td></tr>
+      </tbody>
+    </table>
+  </div>
+</article>
+
+<!-- ===================================================== fisica-gotchas -->
+<article class="recipe fisica" id="fisica-gotchas">
+  <div class="recipe-head">
+    <div class="recipe-title-row"><span class="tag fisica">Trampas</span><h3>Errores frecuentes y checklist de física</h3></div>
+    <p class="recipe-lead">Los bugs de física más caros son de arquitectura, no de fórmulas.</p>
+  </div>
+  <div class="recipe-body text">
+    <div class="prose">
+      <h4>Los 9 fallos clásicos</h4>
+      <ol>
+        <li><strong>Física con delta variable:</strong> el juego se comporta distinto a 30 y 144 fps. Usa paso fijo.</li>
+        <li><strong>Mover con <code>position +=</code></strong> un cuerpo físico: atravesará paredes y romperá el motor. Usa <code>velocity</code> + <code>move_and_*</code> o <code>linear_velocity</code>.</li>
+        <li><strong>Tunneling:</strong> objetos rápidos cruzan geometría fina. Subpasos, barrido o raycast.</li>
+        <li><strong>Resolver ambos ejes juntos:</strong> el personaje se pega en las esquinas (Lab 3).</li>
+        <li><strong>No separar tras solapar:</strong> vibración y explosión de energía en montones de cuerpos.</li>
+        <li><strong>Impulsos sin comprobar <code>vn &lt; 0</code>:</strong> cuerpos que ya se separan reciben un empujón extra.</li>
+        <li><strong>Escalar shapes de colisión:</strong> en Godot, no escales el <code>CollisionShape2D</code>; cambia su <code>size</code>/<code>radius</code>. Escalar puede dar colisiones incorrectas y avisos.</li>
+        <li><strong>Cambiar <code>monitoring</code> dentro de la señal:</strong> usa <code>set_deferred</code>; y <code>queue_free()</code>, no <code>free()</code>.</li>
+        <li><strong>Determinismo:</strong> físicas con punto flotante y orden de iteración no son deterministas entre máquinas; si necesitas replays o lockstep, usa paso fijo, enteros o un motor de física dedicado.</li>
+      </ol>
+      <h4>Checklist</h4>
+    </div>
+    <div class="code-panel" data-lang="text" data-file="checklist-fisica.txt">
+<pre><code>[ ] Simulación en paso fijo (1/60) con acumulador; render en _process.
+[ ] dt limitado por frame (máx. 4 pasos) para evitar avalanchas.
+[ ] Fuerzas/velocidades expresadas por segundo; nunca «por frame».
+[ ] Velocidad máxima x dt menor que el semáforo de muros más fino (o subpasos).
+[ ] Colisión de jugador eje a eje / move_and_slide.
+[ ] Colisiones entre cuerpos: separar y luego impulso solo si vn &lt; 0.
+[ ] Umbral de reposo para evitar micro-rebotes.
+[ ] Capas y máscaras revisadas: quién choca con quién.
+[ ] Raycasts con exclude=[self.get_rid()] y máscara correcta.
+[ ] RigidBody2D se mueve con impulsos, nunca con position.
+[ ] Probar en el peor fps esperado y con los objetos más rápidos.</code></pre>
+    </div>
+  </div>
+  <div class="why">
+    <h4>Por qué se hace así</h4>
+    <ul>
+      <li><strong>La mayoría de los bugs no son de matemática:</strong> son de orden de operaciones (posición vs velocidad antes de colisionar) y de escala temporal. Un simulador bien escrito se lee como una receta.</li>
+      <li><strong>La estabilidad se nota:</strong> si el jugador ve el personaje vibrar en una esquina o atravesar una bala, deja de confiar en el juego. Es preferible física simple y consistente a «realista» e inestable.</li>
+    </ul>
+  </div>
+</article>
+
+<div class="callout info">
+  <span class="ct">Fuentes de esta página</span>
+  <p>Física y colisiones en Godot 4: <a href="https://docs.godotengine.org/en/stable/tutorials/physics/using_character_body_2d.html">Using CharacterBody2D</a>, <a href="https://docs.godotengine.org/en/stable/tutorials/physics/ray-casting.html">Ray-casting</a>, <a href="https://docs.godotengine.org/en/stable/tutorials/physics/using_area_2d.html">Using Area2D</a>, <a href="https://docs.godotengine.org/en/stable/classes/class_characterbody2d.html">CharacterBody2D</a> y <a href="https://docs.godotengine.org/en/stable/classes/class_rigidbody2d.html">RigidBody2D</a>. Timestep fijo y bucle: <a href="https://docs.godotengine.org/en/stable/tutorials/scripting/idle_and_physics_processing.html">Idle and physics processing</a> y <a href="https://gameprogrammingpatterns.com/game-loop.html">Game Programming Patterns · Game Loop</a>. Verlet y restricciones: <a href="https://en.wikipedia.org/wiki/Verlet_integration">Wikipedia · Verlet integration</a>; integración simpléctica: <a href="https://en.wikipedia.org/wiki/Symplectic_integrator">Wikipedia · Symplectic integrator</a>. Los labs, fórmulas y código son implementación propia de esta guía.</p>
+</div>

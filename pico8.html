@@ -1,0 +1,3919 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Resumen interactivo del manual oficial de PICO-8 v0.2.7: bucle, paleta, input, movimiento, salto, tiles, cámara, animación, disparos, luz con paleta/fillp, audio y gotchas.">
+<meta name="color-scheme" content="dark light">
+<title>PICO-8 · Manual oficial · Guía de Game Dev</title>
+<style>/* ============================================================
+   Manual de Campo · Game Dev con PICO-8 y Godot
+   Estilos base (tema oscuro por defecto, tema claro opcional)
+   ============================================================ */
+
+:root {
+  --bg: #090b14;
+  --bg-2: #0d1020;
+  --panel: #131829;
+  --panel-2: #1a2038;
+  --panel-3: #222a48;
+  --border: #2a3356;
+  --border-soft: #1d2440;
+  --fg: #e9edfb;
+  --muted: #9aa5c6;
+  --dim: #6c7699;
+  --pico: #ff77a8;
+  --pico-2: #ff004d;
+  --godot: #4aa8e0;
+  --zine: #ffd94a;
+  --green: #38d980;
+  --yellow: #ffec27;
+  --red: #ff5c5c;
+  --blue: #29adff;
+  --accent: #ff77a8;
+  --code-bg: #0a0d19;
+  --code-fg: #e6eaf8;
+  --code-border: #232b4a;
+  --radius: 14px;
+  --radius-sm: 9px;
+  --sidebar-w: 278px;
+  --maxw: 1180px;
+  --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "SFMono-Regular", "Cascadia Code", "JetBrains Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+
+html[data-theme="light"] {
+  --bg: #f3f1ea;
+  --bg-2: #ece9e0;
+  --panel: #ffffff;
+  --panel-2: #f2f0e9;
+  --panel-3: #e8e5db;
+  --border: #d6d2c4;
+  --border-soft: #e4e0d4;
+  --fg: #1d2133;
+  --muted: #5a6178;
+  --dim: #858ba0;
+  --code-bg: #0a0d19;
+  --code-fg: #e6eaf8;
+  --code-border: #232b4a;
+  --shadow: 0 10px 30px rgba(30, 30, 50, 0.12);
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; scroll-padding-top: 70px; -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font);
+  font-size: 15.5px;
+  line-height: 1.62;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection { background: rgba(255, 119, 168, 0.35); }
+
+a { color: var(--blue); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+h1, h2, h3, h4 { line-height: 1.2; margin: 0; letter-spacing: -0.01em; }
+p { margin: 0 0 0.8em; }
+ul, ol { margin: 0.3em 0 0.9em; padding-left: 1.3em; }
+li { margin: 0.25em 0; }
+strong { color: var(--fg); }
+code, kbd, samp { font-family: var(--mono); }
+
+.skip {
+  position: absolute; left: -999px; top: 0; z-index: 100;
+  background: var(--accent); color: #101020; padding: 8px 14px; border-radius: 0 0 8px 0;
+}
+.skip:focus { left: 0; }
+
+/* ---------- Barra superior (móvil) ---------- */
+.topbar {
+  display: none;
+  position: sticky; top: 0; z-index: 40;
+  height: 52px; align-items: center; gap: 10px;
+  padding: 0 12px;
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border-soft);
+}
+.topbar-title { font-weight: 700; font-size: 14px; letter-spacing: 0.02em; flex: 1; }
+.topbar-title span { color: var(--accent); }
+.menu-btn, .icon-btn {
+  background: var(--panel); color: var(--fg); border: 1px solid var(--border);
+  border-radius: 9px; width: 36px; height: 36px; font-size: 17px; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.menu-btn:hover, .icon-btn:hover { background: var(--panel-2); }
+
+/* ---------- Layout ---------- */
+.layout { display: flex; min-height: 100vh; }
+
+.sidebar {
+  position: sticky; top: 0; height: 100vh; width: var(--sidebar-w); flex: 0 0 var(--sidebar-w);
+  overflow-y: auto; overscroll-behavior: contain;
+  background: linear-gradient(180deg, var(--bg-2), var(--bg) 70%);
+  border-right: 1px solid var(--border-soft);
+  padding: 22px 16px 40px;
+  z-index: 45;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+.brand { padding: 0 8px 16px; border-bottom: 1px solid var(--border-soft); margin-bottom: 14px; }
+.brand-kicker {
+  font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.18em; color: var(--dim);
+  text-transform: uppercase; margin-bottom: 6px;
+}
+.brand-title { font-size: 19px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; }
+.brand-title em { font-style: normal; color: var(--accent); }
+.brand-sub { font-size: 12px; color: var(--muted); margin-top: 6px; }
+
+.nav { display: flex; flex-direction: column; gap: 2px; }
+.nav-group { margin-top: 16px; }
+.nav-label {
+  display: flex; align-items: center; gap: 7px;
+  font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.14em;
+  text-transform: uppercase; color: var(--dim);
+  padding: 0 10px 6px;
+}
+.nav-label .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); flex: none; }
+.dot.pico { background: var(--pico); }
+.dot.godot { background: var(--godot); }
+.dot.zine { background: var(--zine); }
+.dot.ref { background: var(--green); }
+.dot.home { background: var(--accent); }
+
+.nav a {
+  display: flex; align-items: center; gap: 7px;
+  padding: 5.5px 10px; border-radius: 8px;
+  color: var(--muted); font-size: 13.4px; line-height: 1.3;
+  border-left: 2px solid transparent;
+  transition: background 0.12s, color 0.12s;
+}
+.nav a:hover { background: var(--panel); color: var(--fg); text-decoration: none; }
+.nav a.active { background: var(--panel-2); color: var(--fg); border-left-color: var(--accent); }
+.nav a .play {
+  font-size: 8px; color: var(--accent); flex: none; width: 10px; text-align: center;
+  opacity: 0.9;
+}
+.nav a .num {
+  font-family: var(--mono); font-size: 10px; color: var(--dim); width: 16px; flex: none; text-align: right;
+}
+
+.sidebar-foot {
+  margin-top: 22px; padding: 12px 10px 0; border-top: 1px solid var(--border-soft);
+  font-size: 11.5px; color: var(--dim); line-height: 1.5;
+}
+.sidebar-foot code { color: var(--muted); font-size: 11px; }
+
+.scrim { display: none; }
+
+/* ---------- Main ---------- */
+main {
+  flex: 1; min-width: 0;
+  padding: 34px clamp(18px, 4vw, 56px) 90px;
+  max-width: calc(var(--maxw) + 2 * clamp(18px, 4vw, 56px));
+  margin: 0 auto;
+  width: 100%;
+}
+
+section.chapter { margin-bottom: 54px; scroll-margin-top: 24px; }
+
+.chapter-head { padding: 8px 0 18px; border-bottom: 1px solid var(--border-soft); margin-bottom: 22px; }
+.chapter-kicker {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-family: var(--mono); font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase;
+  margin-bottom: 10px;
+}
+.chapter-kicker.pico { color: var(--pico); }
+.chapter-kicker.godot { color: var(--godot); }
+.chapter-kicker.zine { color: var(--zine); }
+.chapter-kicker.ref { color: var(--green); }
+.chapter-kicker.home { color: var(--accent); }
+.chapter-kicker::before { content: ""; width: 18px; height: 2px; background: currentColor; border-radius: 2px; }
+
+.chapter-head h2 { font-size: clamp(26px, 3.6vw, 36px); letter-spacing: -0.025em; margin-bottom: 10px; }
+.chapter-lead { color: var(--muted); max-width: 76ch; font-size: 15.5px; margin: 0; }
+
+/* ---------- Hero ---------- */
+.hero {
+  position: relative; overflow: hidden;
+  border: 1px solid var(--border); border-radius: 20px;
+  padding: clamp(22px, 4vw, 44px);
+  background:
+    radial-gradient(900px 400px at 85% -10%, rgba(255, 119, 168, 0.16), transparent 60%),
+    radial-gradient(700px 380px at -5% 110%, rgba(41, 173, 255, 0.14), transparent 60%),
+    linear-gradient(180deg, var(--panel), var(--bg-2));
+  margin-bottom: 34px;
+}
+.hero::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0.35;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.09) 1px, transparent 1px);
+  background-size: 14px 14px;
+  mask-image: linear-gradient(180deg, rgba(0,0,0,0.9), transparent 75%);
+}
+.hero > * { position: relative; z-index: 1; }
+.hero-eyebrow {
+  display: inline-flex; flex-wrap: wrap; gap: 8px; align-items: center;
+  font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent);
+  margin-bottom: 14px;
+}
+.hero h1 {
+  font-size: clamp(30px, 5vw, 52px); letter-spacing: -0.035em; line-height: 1.04;
+  margin-bottom: 14px; font-weight: 800;
+  max-width: 20ch;
+}
+.hero h1 .grad {
+  background: linear-gradient(90deg, var(--pico), var(--zine) 45%, var(--godot));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.hero-sub { color: var(--muted); font-size: clamp(15px, 1.6vw, 17.5px); max-width: 70ch; margin-bottom: 20px; }
+
+.hero-stats {
+  display: flex; flex-wrap: wrap; gap: 10px; margin: 20px 0 22px;
+}
+.stat-chip {
+  display: flex; align-items: baseline; gap: 8px;
+  background: color-mix(in srgb, var(--panel-2) 80%, transparent);
+  border: 1px solid var(--border); border-radius: 11px; padding: 8px 13px;
+  font-size: 12.5px; color: var(--muted);
+}
+.stat-chip b { font-size: 18px; color: var(--fg); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+
+.hero-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.btn {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 9px 16px; border-radius: 10px; font-size: 13.5px; font-weight: 600;
+  border: 1px solid var(--border); background: var(--panel-2); color: var(--fg); cursor: pointer;
+  transition: transform 0.1s, background 0.12s, border-color 0.12s;
+  font-family: var(--font);
+}
+.btn:hover { background: var(--panel-3); text-decoration: none; }
+.btn:active { transform: translateY(1px); }
+.btn.primary { background: var(--accent); color: #1a1020; border-color: transparent; }
+.btn.primary:hover { background: #ff90b8; }
+.btn.small { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
+.btn[disabled] { opacity: 0.5; cursor: default; }
+
+/* ---------- Cards / rutas ---------- */
+.grid-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; margin: 18px 0 6px; }
+.card {
+  background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 16px 17px; min-width: 0;
+}
+.grid-cards > * { min-width: 0; }
+.card h3 { font-size: 15.5px; margin-bottom: 6px; }
+.card p { font-size: 13.5px; color: var(--muted); margin: 0; }
+.card .card-kicker { font-family: var(--mono); font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--dim); margin-bottom: 6px; }
+.card.link { display: block; transition: border-color 0.12s, transform 0.12s; }
+.card.link:hover { text-decoration: none; border-color: var(--accent); transform: translateY(-2px); }
+
+/* ---------- Recetas ---------- */
+.recipe {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: clamp(16px, 2.4vw, 24px);
+  margin-bottom: 22px;
+  scroll-margin-top: 24px;
+  min-width: 0;
+}
+.recipe-head { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+.recipe-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.recipe-title-row h3 { font-size: clamp(18px, 2.1vw, 22px); letter-spacing: -0.02em; }
+.recipe-lead { color: var(--muted); font-size: 14px; margin: 0; max-width: 80ch; }
+
+.tag {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-family: var(--mono); font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase;
+  padding: 3px 8px; border-radius: 999px; border: 1px solid; white-space: nowrap; font-weight: 600;
+}
+.tag.pico { color: var(--pico); border-color: rgba(255, 119, 168, 0.45); background: rgba(255, 119, 168, 0.09); }
+.tag.godot { color: var(--godot); border-color: rgba(74, 168, 224, 0.45); background: rgba(74, 168, 224, 0.09); }
+.tag.zine { color: var(--zine); border-color: rgba(255, 217, 74, 0.45); background: rgba(255, 217, 74, 0.09); }
+.tag.demo { color: var(--green); border-color: rgba(56, 217, 128, 0.4); background: rgba(56, 217, 128, 0.08); }
+.tag.plain { color: var(--muted); border-color: var(--border); background: var(--panel-2); }
+
+.recipe-body {
+  display: grid; grid-template-columns: minmax(280px, 390px) minmax(0, 1fr);
+  gap: 18px; align-items: start;
+}
+.recipe-body.reverse { grid-template-columns: minmax(0, 1fr) minmax(280px, 390px); }
+.recipe-body.single { grid-template-columns: minmax(0, 1fr); }
+.recipe-body.text { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); }
+.recipe-body.text .prose { min-width: 0; }
+.prose h4 { font-size: 13px; margin: 14px 0 6px; color: var(--fg); letter-spacing: 0.01em; }
+.prose h4:first-child { margin-top: 0; }
+.prose p, .prose li { font-size: 14px; color: var(--muted); }
+.prose ul { padding-left: 1.15em; }
+.prose > :last-child { margin-bottom: 0; }
+.recipe > .code-panel.full { margin-top: 14px; }
+.recipe-extra { margin-top: 14px; display: grid; gap: 12px; }
+.subhead {
+  display: flex; align-items: center; gap: 8px;
+  font-family: var(--mono); font-size: 11px; letter-spacing: 0.13em; text-transform: uppercase;
+  color: var(--dim); margin: 22px 0 8px;
+}
+.subhead::after { content: ""; flex: 1; height: 1px; background: var(--border-soft); }
+.recipe.wide .recipe-body { grid-template-columns: minmax(0, 1fr); }
+
+/* ---------- Demo ---------- */
+.demo {
+  background: var(--bg-2);
+  border: 1px solid var(--border-soft);
+  border-radius: 12px;
+  padding: 10px;
+  display: flex; flex-direction: column; gap: 8px;
+  min-width: 0;
+}
+.demo .screen {
+  position: relative; border-radius: 8px; overflow: hidden;
+  border: 1px solid #000;
+  background: #000;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+  outline: 2px solid transparent; outline-offset: 2px;
+  transition: outline-color 0.15s;
+  cursor: pointer;
+}
+.demo.focus .screen, .demo:focus-within .screen { outline-color: var(--accent); }
+.demo canvas { display: block; width: 100%; height: auto; touch-action: none; }
+.demo canvas.pixel { image-rendering: pixelated; image-rendering: crisp-edges; }
+.demo canvas:focus { outline: none; }
+.demo .crt::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: repeating-linear-gradient(180deg, rgba(0, 0, 0, 0.12) 0 1px, transparent 1px 3px);
+  mix-blend-mode: multiply; opacity: 0.5;
+}
+.focus-hint {
+  position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%);
+  background: rgba(8, 10, 20, 0.86); color: #fff; font-size: 11.5px; font-family: var(--mono);
+  padding: 4px 9px; border-radius: 6px; border: 1px solid rgba(255, 255, 255, 0.16);
+  pointer-events: none; white-space: nowrap; opacity: 0.95; transition: opacity 0.2s;
+}
+.demo:focus-within .focus-hint { opacity: 0; }
+.demo.playing .focus-hint { opacity: 0; }
+
+.demo-hint { font-size: 12px; color: var(--dim); line-height: 1.45; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.demo-hint kbd, kbd {
+  font-size: 10.5px; font-family: var(--mono); background: var(--panel-2); color: var(--fg);
+  border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 5px; padding: 1px 5px;
+  white-space: nowrap;
+}
+.demo-bar { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; font-size: 12px; color: var(--muted); }
+.demo-bar label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; user-select: none; }
+.demo-bar input[type="range"] { width: 92px; accent-color: var(--accent); height: 18px; }
+.demo-bar input[type="checkbox"] { accent-color: var(--accent); width: 15px; height: 15px; cursor: pointer; }
+.demo-bar select {
+  background: var(--panel-2); color: var(--fg); border: 1px solid var(--border);
+  border-radius: 6px; font-size: 12px; padding: 3px 6px; font-family: var(--font);
+}
+.demo-bar .btn { padding: 4px 9px; font-size: 11.5px; border-radius: 7px; }
+.demo-bar .val { font-family: var(--mono); font-size: 11px; color: var(--fg); min-width: 28px; text-align: right; }
+
+.demo-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+/* mando táctil */
+.pad {
+  display: none; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px;
+  padding: 2px 2px 0; user-select: none; -webkit-user-select: none; touch-action: none;
+}
+.pad-dpad { display: grid; grid-template-columns: repeat(3, 38px); grid-template-rows: repeat(3, 34px); gap: 3px; }
+.pad button {
+  background: var(--panel-2); color: var(--fg); border: 1px solid var(--border);
+  border-radius: 8px; font-size: 14px; font-family: var(--mono); cursor: pointer;
+  display: flex; align-items: center; justify-content: center; padding: 0;
+}
+.pad button:active, .pad button.down { background: var(--accent); color: #160f1e; border-color: transparent; }
+.pad .pad-ab { display: flex; gap: 8px; }
+.pad .pad-ab button { width: 44px; height: 44px; border-radius: 50%; font-weight: 700; }
+.pad .u { grid-column: 2; grid-row: 1; }
+.pad .l { grid-column: 1; grid-row: 2; }
+.pad .r { grid-column: 3; grid-row: 2; }
+.pad .d { grid-column: 2; grid-row: 3; }
+.pad .mid { grid-column: 2; grid-row: 2; border: 0; background: transparent; pointer-events: none; }
+
+@media (hover: none), (pointer: coarse) {
+  .pad { display: grid; }
+}
+
+/* ---------- Código ---------- */
+.code-panel {
+  min-width: 0; border: 1px solid var(--code-border); border-radius: 12px;
+  background: var(--code-bg); overflow: hidden; color: var(--code-fg);
+}
+.code-head {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  padding: 7px 10px; background: #0f1322; border-bottom: 1px solid var(--code-border);
+  font-family: var(--mono); font-size: 11px; color: #8d97b8;
+}
+.code-head .file { color: #c9d2ee; }
+.code-head .lang {
+  font-size: 9.5px; letter-spacing: 0.08em; text-transform: uppercase;
+  padding: 1px 6px; border-radius: 4px; background: #1c2340; color: #9fb0dd;
+}
+.code-head .spacer { flex: 1; }
+.code-head button {
+  background: #1a2140; color: #c7d0ec; border: 1px solid #2c3560; border-radius: 6px;
+  font-family: var(--font); font-size: 11px; padding: 3px 8px; cursor: pointer;
+}
+.code-head button:hover { background: #232c52; color: #fff; }
+.code-head button.ok { background: #143a2a; border-color: #1f6b4a; color: #7ff0b3; }
+.code-panel pre {
+  margin: 0; padding: 13px 14px; overflow-x: hidden; max-height: 500px; overflow-y: auto;
+  font-family: var(--mono); font-size: 12.4px; line-height: 1.58; tab-size: 2;
+  scrollbar-width: thin; scrollbar-color: #2c3560 transparent;
+}
+.code-panel pre code { font-family: inherit; white-space: pre-wrap; overflow-wrap: anywhere; }
+.tok-k { color: #ff8fb8; }         /* keyword */
+.tok-s { color: #b7e57a; }         /* string */
+.tok-c { color: #6d7898; font-style: italic; } /* comment */
+.tok-n { color: #7cc8ff; }         /* number */
+.tok-f { color: #ffd479; }         /* builtin / function */
+
+/* ---------- Por qué ---------- */
+.why {
+  margin-top: 16px; border-radius: 12px;
+  background: color-mix(in srgb, var(--accent) 6%, var(--panel-2));
+  border: 1px solid var(--border-soft);
+  border-left: 3px solid var(--accent);
+  padding: 12px 16px 10px;
+}
+.why h4 {
+  font-size: 11.5px; font-family: var(--mono); letter-spacing: 0.13em; text-transform: uppercase;
+  color: var(--accent); margin-bottom: 6px;
+}
+.why p, .why li { font-size: 13.6px; color: var(--muted); }
+.why li::marker { color: var(--accent); }
+.why strong { color: var(--fg); }
+.why code { font-size: 12px; background: var(--panel); border: 1px solid var(--border-soft); padding: 0 4px; border-radius: 4px; color: var(--fg); overflow-wrap: anywhere; }
+.recipe.pico .why { border-left-color: var(--pico); background: color-mix(in srgb, var(--pico) 5%, var(--panel-2)); }
+.recipe.pico .why h4 { color: var(--pico); }
+.recipe.pico .why li::marker { color: var(--pico); }
+.recipe.godot .why { border-left-color: var(--godot); background: color-mix(in srgb, var(--godot) 6%, var(--panel-2)); }
+.recipe.godot .why h4 { color: var(--godot); }
+.recipe.godot .why li::marker { color: var(--godot); }
+.recipe.zine .why { border-left-color: var(--zine); background: color-mix(in srgb, var(--zine) 6%, var(--panel-2)); }
+.recipe.zine .why h4 { color: #e0b92a; }
+.recipe.zine .why li::marker { color: #e0b92a; }
+
+/* ---------- Callouts ---------- */
+.callout {
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  padding: 11px 14px;
+  margin: 14px 0;
+  font-size: 13.6px;
+  background: var(--panel);
+  color: var(--muted);
+}
+.callout > :last-child { margin-bottom: 0; }
+.callout .ct {
+  display: block; font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.12em;
+  text-transform: uppercase; margin-bottom: 4px; font-weight: 700;
+}
+.callout strong { color: var(--fg); }
+.callout code { font-size: 12px; background: var(--panel-2); padding: 1px 4px; border-radius: 4px; color: var(--fg); }
+.callout.tip { border-color: rgba(56, 217, 128, 0.35); background: rgba(56, 217, 128, 0.06); }
+.callout.tip .ct { color: var(--green); }
+.callout.warn { border-color: rgba(255, 236, 39, 0.35); background: rgba(255, 236, 39, 0.06); }
+.callout.warn .ct { color: #e8cf2c; }
+.callout.info { border-color: rgba(41, 173, 255, 0.35); background: rgba(41, 173, 255, 0.06); }
+.callout.info .ct { color: var(--blue); }
+
+/* ---------- Tablas ---------- */
+.table-wrap { overflow-x: auto; max-width: 100%; margin: 14px 0; border: 1px solid var(--border); border-radius: 11px; }
+table { border-collapse: collapse; width: 100%; font-size: 13.3px; }
+th, td { text-align: left; padding: 8px 11px; border-bottom: 1px solid var(--border-soft); vertical-align: top; }
+th { background: var(--panel-2); color: var(--fg); font-weight: 600; font-size: 12px; letter-spacing: 0.02em; white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+td { color: var(--muted); }
+td strong { color: var(--fg); }
+td code, th code { font-size: 12px; background: var(--panel-2); border: 1px solid var(--border-soft); padding: 0 4px; border-radius: 4px; color: var(--fg); white-space: nowrap; }
+p code, li code, .card code { font-size: 12.5px; background: var(--panel-2); border: 1px solid var(--border-soft); padding: 1px 5px; border-radius: 5px; color: var(--fg); overflow-wrap: anywhere; }
+
+/* ---------- Paleta ---------- */
+.palette-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; margin: 14px 0; }
+.pal { border-radius: 8px; overflow: hidden; border: 1px solid var(--border); font-family: var(--mono); font-size: 10px; background: var(--panel); }
+.pal .swatch { height: 34px; }
+.pal .meta { padding: 3px 5px 4px; line-height: 1.3; color: var(--muted); }
+.pal .meta b { display: block; color: var(--fg); font-size: 11px; }
+.pal button.copy-hex { all: unset; cursor: pointer; display: block; }
+.pal button.copy-hex:hover { color: var(--fg); }
+
+/* ---------- Checklist de skills ---------- */
+.skill-progress { display: flex; align-items: center; gap: 12px; margin: 14px 0 16px; }
+.progress-track { flex: 1; height: 8px; background: var(--panel-2); border: 1px solid var(--border); border-radius: 999px; overflow: hidden; }
+.progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), var(--yellow)); transition: width 0.25s; }
+.progress-text { font-family: var(--mono); font-size: 11.5px; color: var(--muted); min-width: 92px; text-align: right; }
+.skill-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.skill {
+  display: flex; gap: 10px; align-items: flex-start;
+  background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+  padding: 9px 12px; cursor: pointer; font-size: 13.5px; color: var(--muted);
+  transition: border-color 0.12s;
+}
+.skill:hover { border-color: var(--panel-3); }
+.skill input { margin-top: 3px; accent-color: var(--green); width: 16px; height: 16px; flex: none; cursor: pointer; }
+.skill .sk-body { min-width: 0; }
+.skill .sk-title { color: var(--fg); font-weight: 600; display: block; }
+.skill .sk-src { font-family: var(--mono); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dim); margin-top: 2px; display: block; }
+.skill:has(input:checked) { border-color: rgba(56, 217, 128, 0.45); background: rgba(56, 217, 128, 0.05); }
+.skill:has(input:checked) .sk-title { text-decoration: line-through; text-decoration-color: rgba(56, 217, 128, 0.6); color: var(--muted); }
+
+/* ---------- Mapas de nodos / pasos ---------- */
+.steps-pill { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; font-size: 12px; }
+.steps-pill span { background: var(--panel-2); border: 1px solid var(--border); padding: 3px 9px; border-radius: 999px; color: var(--muted); }
+.steps-pill span b { color: var(--fg); }
+.tree { font-family: var(--mono); font-size: 12.5px; background: var(--code-bg); color: #c9d2ee; border: 1px solid var(--code-border); border-radius: 10px; padding: 12px 14px; overflow-x: auto; line-height: 1.65; margin: 12px 0; }
+.tree .c { color: #6d7898; }
+.tree .g { color: #7cc8ff; }
+.tree .p { color: #ff8fb8; }
+
+/* ---------- Footer ---------- */
+.footer {
+  margin-top: 50px; padding-top: 18px; border-top: 1px solid var(--border-soft);
+  color: var(--dim); font-size: 12.5px;
+  display: flex; flex-wrap: wrap; gap: 8px 20px; justify-content: space-between;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1060px) {
+  .recipe-body, .recipe-body.reverse, .recipe-body.text { grid-template-columns: minmax(0, 1fr); }
+  .recipe-body .demo { order: -1; }
+  .recipe-body.reverse .demo { order: -1; }
+  .recipe-body .demo .screen { max-width: 520px; width: 100%; }
+  .demo { max-width: 560px; }
+  .demo canvas { width: 100%; height: auto; }
+}
+
+@media (max-width: 900px) {
+  .topbar { display: flex; }
+  .sidebar {
+    position: fixed; left: 0; top: 0; bottom: 0; height: 100vh;
+    transform: translateX(-102%); transition: transform 0.22s ease;
+    box-shadow: var(--shadow);
+  }
+  body.nav-open .sidebar { transform: translateX(0); }
+  body.nav-open .scrim {
+    display: block; position: fixed; inset: 0; z-index: 44;
+    background: rgba(0, 0, 0, 0.55); backdrop-filter: blur(2px);
+  }
+  main { padding-top: 22px; }
+  html { scroll-padding-top: 62px; }
+}
+
+@media (max-width: 620px) {
+  body { font-size: 15px; }
+  .palette-grid { grid-template-columns: repeat(4, 1fr); }
+  .code-panel pre { font-size: 11.6px; max-height: 380px; }
+  .hero { border-radius: 16px; }
+  .demo-bar input[type="range"] { width: 80px; }
+  .skill-list { grid-template-columns: 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+/* ============================================================
+   Ampliación multipágina: fundamentos, juegos, widgets
+   ============================================================ */
+:root {
+  --luz: #ffcf5c;
+  --fisica: #5fd6c8;
+  --mov: #ff9a62;
+  --loop: #c39bff;
+  --mec: #9bd86a;
+  --inc: #ff7d9c;
+  --guia: #ffb454;
+  --fnd: #7fd6ff;
+  --val: #58e0a0;
+}
+
+/* enlaces de cabecera / marca */
+.topbar-title { color: var(--fg); text-decoration: none; }
+.topbar-title:hover { text-decoration: none; }
+.brand-link { display: block; color: inherit; }
+.brand-link:hover { text-decoration: none; }
+.brand-link:hover .brand-title em { color: #ff9cc2; }
+
+.dot.fnd { background: var(--fnd); }
+.dot.luz { background: var(--luz); }
+.dot.fisica { background: var(--fisica); }
+.dot.mov { background: var(--mov); }
+.dot.loop { background: var(--loop); }
+.dot.mec { background: var(--mec); }
+.dot.inc { background: var(--inc); }
+.dot.val { background: var(--val); }
+
+/* subnavegación de la página activa */
+.nav a.sub {
+  padding: 4px 10px 4px 24px; font-size: 12px; color: var(--dim);
+  border-left-color: transparent; border-radius: 7px;
+}
+.nav a.sub:hover { color: var(--fg); }
+.nav a.sub.active { color: var(--fg); background: var(--panel); border-left-color: var(--accent); }
+.nav a.sub .play { font-size: 7px; width: 8px; }
+.nav a[data-has-demo="1"] .play { opacity: 0.55; }
+
+/* acentos por materia */
+.chapter-kicker.luz { color: var(--luz); }
+.chapter-kicker.fisica { color: var(--fisica); }
+.chapter-kicker.mov { color: var(--mov); }
+.chapter-kicker.loop { color: var(--loop); }
+.chapter-kicker.mec { color: var(--mec); }
+.chapter-kicker.inc { color: var(--inc); }
+.chapter-kicker.guia { color: var(--guia); }
+.chapter-kicker.val { color: var(--val); }
+
+.tag.luz { color: var(--luz); border-color: rgba(255, 207, 92, 0.45); background: rgba(255, 207, 92, 0.08); }
+.tag.fisica { color: var(--fisica); border-color: rgba(95, 214, 200, 0.45); background: rgba(95, 214, 200, 0.08); }
+.tag.mov { color: var(--mov); border-color: rgba(255, 154, 98, 0.45); background: rgba(255, 154, 98, 0.08); }
+.tag.loop { color: var(--loop); border-color: rgba(195, 155, 255, 0.45); background: rgba(195, 155, 255, 0.08); }
+.tag.mec { color: var(--mec); border-color: rgba(155, 216, 106, 0.45); background: rgba(155, 216, 106, 0.08); }
+.tag.inc { color: var(--inc); border-color: rgba(255, 125, 156, 0.45); background: rgba(255, 125, 156, 0.08); }
+
+.recipe.luz .why { border-left-color: var(--luz); background: color-mix(in srgb, var(--luz) 6%, var(--panel-2)); }
+.recipe.luz .why h4 { color: var(--luz); }
+.recipe.luz .why li::marker { color: var(--luz); }
+.recipe.fisica .why { border-left-color: var(--fisica); background: color-mix(in srgb, var(--fisica) 6%, var(--panel-2)); }
+.recipe.fisica .why h4 { color: var(--fisica); }
+.recipe.fisica .why li::marker { color: var(--fisica); }
+.recipe.mov .why { border-left-color: var(--mov); background: color-mix(in srgb, var(--mov) 6%, var(--panel-2)); }
+.recipe.mov .why h4 { color: var(--mov); }
+.recipe.mov .why li::marker { color: var(--mov); }
+.recipe.loop .why { border-left-color: var(--loop); background: color-mix(in srgb, var(--loop) 6%, var(--panel-2)); }
+.recipe.loop .why h4 { color: var(--loop); }
+.recipe.loop .why li::marker { color: var(--loop); }
+.recipe.mec .why { border-left-color: var(--mec); background: color-mix(in srgb, var(--mec) 6%, var(--panel-2)); }
+.recipe.mec .why h4 { color: var(--mec); }
+.recipe.mec .why li::marker { color: var(--mec); }
+.recipe.inc .why { border-left-color: var(--inc); background: color-mix(in srgb, var(--inc) 6%, var(--panel-2)); }
+.recipe.inc .why h4 { color: var(--inc); }
+.recipe.inc .why li::marker { color: var(--inc); }
+
+/* portada de página */
+.page-hero {
+  position: relative; overflow: hidden;
+  border: 1px solid var(--border); border-radius: 18px;
+  padding: clamp(20px, 3.4vw, 38px);
+  margin-bottom: 26px;
+  background:
+    radial-gradient(700px 320px at 92% -20%, color-mix(in srgb, var(--page-accent, var(--accent)) 18%, transparent), transparent 65%),
+    linear-gradient(180deg, var(--panel), var(--bg-2));
+}
+.page-hero .crumb {
+  font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--dim); margin-bottom: 10px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+}
+.page-hero .crumb a { color: var(--muted); }
+.page-hero h1 { font-size: clamp(27px, 4vw, 42px); letter-spacing: -0.03em; line-height: 1.08; margin-bottom: 10px; }
+.page-hero .lead { color: var(--muted); font-size: clamp(14.5px, 1.5vw, 16.5px); max-width: 78ch; margin-bottom: 14px; }
+.page-hero .steps-pill { margin-top: 6px; }
+
+/* pager */
+.pager { display: flex; justify-content: space-between; gap: 12px; margin: 34px 0 0; flex-wrap: wrap; }
+.pager a {
+  display: flex; flex-direction: column; gap: 2px;
+  background: var(--panel); border: 1px solid var(--border); border-radius: 11px;
+  padding: 10px 14px; font-size: 14px; font-weight: 600; color: var(--fg);
+  min-width: 160px; transition: border-color 0.12s, transform 0.12s;
+}
+.pager a:hover { text-decoration: none; border-color: var(--accent); transform: translateY(-1px); }
+.pager a span { font-family: var(--mono); font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--dim); font-weight: 500; }
+.pager .pager-next { text-align: right; margin-left: auto; }
+
+/* tabs */
+.tabs { margin: 14px 0 6px; }
+.tab-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.tab-btn {
+  background: var(--panel-2); color: var(--muted); border: 1px solid var(--border);
+  border-radius: 999px; padding: 6px 12px; font-family: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer;
+}
+.tab-btn:hover { color: var(--fg); border-color: var(--panel-3); }
+.tab-btn.active { background: var(--accent); color: #170f1e; border-color: transparent; }
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+.tab-panel > :first-child { margin-top: 0; }
+
+/* filtros */
+.filter-bar { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 14px; }
+.filter-btn {
+  background: var(--panel-2); color: var(--muted); border: 1px solid var(--border);
+  border-radius: 999px; padding: 5px 11px; font-family: inherit; font-size: 12px; font-weight: 600; cursor: pointer;
+}
+.filter-btn:hover { color: var(--fg); }
+.filter-btn.active { background: var(--accent); color: #170f1e; border-color: transparent; }
+.is-hidden { display: none !important; }
+
+/* diagramas */
+.loop-flow { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin: 12px 0; }
+.loop-flow .step {
+  background: var(--panel-2); border: 1px solid var(--border); border-radius: 9px;
+  padding: 6px 10px; font-size: 12.5px; color: var(--fg);
+}
+.loop-flow .step b { display: block; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--dim); font-family: var(--mono); font-weight: 500; }
+.loop-flow .arr { color: var(--dim); font-family: var(--mono); }
+.loop-flow .step.hot { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 20%, transparent); }
+.diagram { background: var(--bg-2); border: 1px solid var(--border-soft); border-radius: 12px; padding: 12px; margin: 14px 0; overflow-x: auto; }
+.diagram svg { display: block; max-width: 100%; height: auto; margin: 0 auto; }
+.diagram text { font-family: var(--font); }
+
+/* MDA interactivo */
+.mda-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+.mda-checks { display: grid; gap: 6px; }
+.mda-check {
+  display: flex; gap: 8px; align-items: flex-start;
+  background: var(--panel-2); border: 1px solid var(--border-soft); border-radius: 9px;
+  padding: 7px 10px; font-size: 12.8px; color: var(--muted); cursor: pointer;
+}
+.mda-check:hover { border-color: var(--border); }
+.mda-check input { accent-color: var(--accent); margin-top: 2px; width: 15px; height: 15px; flex: none; }
+.mda-check b { color: var(--fg); display: block; font-size: 12.8px; }
+.mda-check small { display: block; color: var(--dim); font-size: 11.5px; margin-top: 1px; }
+.mda-out { background: var(--panel-2); border: 1px solid var(--border-soft); border-radius: 11px; padding: 12px 14px; font-size: 13px; color: var(--muted); }
+.mda-out h4 { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--dim); margin: 10px 0 4px; }
+.mda-out h4:first-child { margin-top: 0; }
+.mda-out ul { margin: 0; padding-left: 1.1em; }
+.mda-tag { display: inline-block; background: var(--panel); border: 1px solid var(--border); border-radius: 999px; padding: 2px 8px; font-size: 11.5px; color: var(--fg); margin: 2px 4px 2px 0; }
+.mda-empty { color: var(--dim); font-style: italic; }
+
+/* rankings, timelines, cifras */
+.rank-list { display: grid; gap: 12px; margin: 14px 0; }
+.rank-card {
+  display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 12px;
+  background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px 15px;
+}
+.rank-num {
+  font-family: var(--mono); font-weight: 700; font-size: 22px; color: var(--inc);
+  line-height: 1; padding-top: 3px; letter-spacing: -0.04em;
+}
+.rank-card h3 { font-size: 17px; margin-bottom: 2px; }
+.rank-meta { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.05em; color: var(--dim); margin-bottom: 7px; display: flex; flex-wrap: wrap; gap: 4px 10px; }
+.rank-card p { font-size: 13.2px; color: var(--muted); margin: 0 0 7px; }
+.rank-card p:last-child { margin-bottom: 0; }
+.rank-card .loop-line { font-size: 12.8px; color: var(--fg); background: var(--panel-2); border: 1px solid var(--border-soft); border-radius: 9px; padding: 8px 10px; margin: 6px 0; }
+.rank-card .loop-line b { color: var(--inc); font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase; display: block; margin-bottom: 3px; }
+
+.timeline { list-style: none; padding: 0; margin: 14px 0; border-left: 2px solid var(--border); }
+.timeline li { position: relative; padding: 0 0 12px 16px; font-size: 13.3px; color: var(--muted); }
+.timeline li::before { content: ""; position: absolute; left: -6px; top: 5px; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); border: 2px solid var(--bg); }
+.timeline li b { color: var(--fg); font-family: var(--mono); font-size: 11.5px; margin-right: 6px; }
+
+.kv-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin: 12px 0; }
+.kv { background: var(--panel-2); border: 1px solid var(--border-soft); border-radius: 10px; padding: 9px 11px; font-size: 12px; color: var(--muted); min-width: 0; }
+.kv b { display: block; font-size: 17px; color: var(--fg); letter-spacing: -0.02em; margin-bottom: 2px; font-variant-numeric: tabular-nums; }
+.kv code { font-size: 11px; }
+
+.badge { display: inline-flex; align-items: center; gap: 5px; font-family: var(--mono); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; padding: 3px 8px; border-radius: 999px; border: 1px solid; font-weight: 600; }
+.badge.ok { color: var(--green); border-color: rgba(56, 217, 128, 0.45); background: rgba(56, 217, 128, 0.08); }
+.badge.warn { color: var(--yellow); border-color: rgba(255, 236, 39, 0.4); background: rgba(255, 236, 39, 0.07); }
+.badge.fix { color: var(--red); border-color: rgba(255, 92, 92, 0.45); background: rgba(255, 92, 92, 0.07); }
+.badge.info { color: var(--blue); border-color: rgba(41, 173, 255, 0.45); background: rgba(41, 173, 255, 0.07); }
+
+/* fichas de juego / mecánica */
+.game-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin: 14px 0; }
+.game-card {
+  background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px 15px;
+  display: flex; flex-direction: column; gap: 6px; min-width: 0;
+}
+.game-card h3 { font-size: 16px; }
+.game-card .meta { font-family: var(--mono); font-size: 10.5px; color: var(--dim); letter-spacing: 0.05em; }
+.game-card p { font-size: 13px; color: var(--muted); margin: 0; }
+.game-card .links { margin-top: auto; padding-top: 6px; display: flex; flex-wrap: wrap; gap: 6px; }
+.game-card .links a { font-size: 12px; font-weight: 600; }
+
+/* demo wide / utilidades */
+.demo.wide canvas { max-height: 420px; object-fit: contain; }
+.demo-bar .sep { width: 1px; height: 16px; background: var(--border); }
+.recipe-body .demo .demo-bar { font-size: 11.5px; }
+.recipe-body .demo .demo-hint { font-size: 11.5px; }
+.mono { font-family: var(--mono); }
+.dim { color: var(--dim); }
+.small { font-size: 12px; }
+.nowrap { white-space: nowrap; }
+.center { text-align: center; }
+.mt-0 { margin-top: 0; }
+.mb-0 { margin-bottom: 0; }
+.mini-table { font-size: 12.5px; }
+.mini-table th, .mini-table td { padding: 6px 8px; }
+
+/* validación */
+.check-item { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 8px; margin: 8px 0; font-size: 13.5px; color: var(--muted); }
+.check-item .ck { color: var(--green); font-weight: 700; }
+.check-item .ck.x { color: var(--red); }
+.check-item strong { color: var(--fg); }
+
+@media (max-width: 760px) {
+  .mda-grid { grid-template-columns: minmax(0, 1fr); }
+  .rank-card { grid-template-columns: 40px minmax(0, 1fr); padding: 12px; }
+  .rank-num { font-size: 18px; }
+  .pager a { min-width: 0; flex: 1; }
+}
+</style>
+</head>
+<body data-page="pico8">
+<a class="skip" href="#main">Saltar al contenido</a>
+<header class="topbar">
+  <button id="menuBtn" class="menu-btn" type="button" aria-label="Abrir o cerrar el menú">☰</button>
+  <a class="topbar-title" href="index.html">Manual de Campo <span>GAME DEV</span></a>
+  <button id="themeBtn" class="icon-btn" type="button" aria-label="Cambiar tema claro u oscuro">☾</button>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar" aria-label="Navegación de la guía">
+    <div class="brand">
+      <a class="brand-link" href="index.html">
+        <div class="brand-kicker">Guía de game dev · ed. 2</div>
+        <div class="brand-title">Game Dev <em>sin fricción</em></div>
+      </a>
+      <div class="brand-sub">Fundamentos + manuales + juegos<br>resumen, demos jugables y código</div>
+    </div>
+    <nav class="nav" aria-label="Secciones de la guía">
+  <div class="nav-group">
+    <div class="nav-label"><span class="dot home"></span>Empieza aquí</div>
+    <a href="index.html">Portada</a>
+    <a href="index.html#mapa">Mapa de la guía</a>
+    <a href="index.html#ruta">Ruta de skills</a>
+    <a href="juegos.html">Catálogo de juegos</a>
+  </div>
+  <div class="nav-group">
+    <div class="nav-label"><span class="dot fnd"></span>Fundamentos · técnicas</div>
+    <a href="luz.html" data-has-demo="1">Iluminación <span class="play">▶</span></a>
+    <a href="fisica.html" data-has-demo="1">Física <span class="play">▶</span></a>
+    <a href="movimiento.html" data-has-demo="1">Movimiento <span class="play">▶</span></a>
+    <a href="loops.html" data-has-demo="1">Gameplay loops <span class="play">▶</span></a>
+    <a href="mecanicas.html" data-has-demo="1">Mecánicas <span class="play">▶</span></a>
+    <a href="incrementales.html" data-has-demo="1">Incrementales · Top 10 <span class="play">▶</span></a>
+  </div>
+  <div class="nav-group">
+    <div class="nav-label"><span class="dot pico"></span>Manuales y zine</div>
+    <a href="pico8.html" class="active" aria-current="page">PICO-8 · manual <span class="play">▶</span></a>
+    <a class="sub" href="#pico8">El modelo mental</a>
+    <a class="sub" href="#p8-loop">Bucle, límites y 30 fps</a>
+    <a class="sub" href="#p8-paleta">Paleta, PAL y PALT</a>
+    <a class="sub" href="#p8-input"><span class="play">▶</span>Entrada: btn / btnp</a>
+    <a class="sub" href="#p8-move"><span class="play">▶</span>Movimiento 8 direcciones</a>
+    <a class="sub" href="#p8-jump"><span class="play">▶</span>Salto: coyote y buffer</a>
+    <a class="sub" href="#p8-tiles"><span class="play">▶</span>Colisión con tiles</a>
+    <a class="sub" href="#p8-camera"><span class="play">▶</span>Cámara y mapa</a>
+    <a class="sub" href="#p8-anim"><span class="play">▶</span>Sprites y animación</a>
+    <a class="sub" href="#p8-shoot"><span class="play">▶</span>Disparos y objetos</a>
+    <a class="sub" href="#p8-pal"><span class="play">▶</span>Luz 1: paleta de pantalla</a>
+    <a class="sub" href="#p8-fillp"><span class="play">▶</span>Luz 2: tramas y dithering</a>
+    <a class="sub" href="#p8-audio">Audio, sistema y depuración</a>
+    <a class="sub" href="#p8-gotchas">Gotchas de PICO-8</a>
+    <a href="godot.html" data-has-demo="1">Godot 4 · tutoriales <span class="play">▶</span></a>
+    <a href="zine.html" data-has-demo="1">Zine · MBoffin <span class="play">▶</span></a>
+  </div>
+  <div class="nav-group">
+    <div class="nav-label"><span class="dot ref"></span>Referencia</div>
+    <a href="chuleta.html">Chuleta PICO-8 ↔ Godot</a>
+    <a href="chuleta.html#fuentes">Fuentes y créditos</a>
+    <a href="validacion.html">Validación por agente</a>
+  </div>
+</nav>
+    <div class="sidebar-foot">
+      <strong style="color:var(--muted)">13 páginas · 100% offline.</strong> Cada página es autocontenida, sin dependencias externas.
+      Los cartuchos <code>.p8</code> se descargan desde PICO-8/Zine y se abren con <code>LOAD</code>. Las demos de técnicas y de Godot son simulaciones en canvas del comportamiento descrito.
+    </div>
+  </aside>
+  <div class="scrim" id="scrim"></div>
+  <main id="main">
+<section class="chapter" id="pico8">
+  <div class="chapter-head">
+    <div class="chapter-kicker pico">PICO-8 · Manual oficial v0.2.7</div>
+    <h2>PICO-8: la máquina de reglas simples</h2>
+    <p class="chapter-lead">128×128 píxeles, 16 colores, 6 botones, 30 fps por defecto y Lua con 8192 tokens. Todo el manual cabe en una idea: <strong>un bucle de tres funciones y un estado de dibujo global</strong>. Aquí está lo que de verdad usarás para mover, colisionar, iluminar y hacer que las cosas respondan — con el porqué de cada línea.</p>
+    <div class="steps-pill" style="margin-top:12px">
+      <span><b>128×128</b> pantalla</span><span><b>16</b> colores</span><span><b>30/60</b> fps</span><span><b>0..5</b> botones</span><span><b>64</b> SFX · 4 canales</span><span><b>8192</b> tokens</span><span><b>256</b> sprites 8×8</span>
+    </div>
+  </div>
+
+  <!-- ======================= p8-loop ======================= -->
+  <article class="recipe pico" id="p8-loop">
+    <div class="recipe-head">
+      <div class="recipe-title-row"><span class="tag pico">PICO-8</span><h3>Bucle, límites y por qué 30 fps</h3></div>
+      <p class="recipe-lead">PICO-8 llama a tres funciones si las defines. No hay delta time ni configuración: el juego está pensado para ejecutarse 30 veces por segundo y tú ajustas los números «por frame». Entender esto es la mitad de PICO-8.</p>
+    </div>
+    <div class="recipe-body text">
+      <div class="prose">
+        <h4>Los tres callbacks</h4>
+        <ul>
+          <li><code>_init()</code> — una vez, al arrancar el cart.</li>
+          <li><code>_update()</code> — 30 veces por segundo: input, física, lógica.</li>
+          <li><code>_draw()</code> — una vez por frame visible: empieza siempre con <code>cls()</code>.</li>
+        </ul>
+        <p>Si <code>_draw()</code> no llega a tiempo, PICO-8 <strong>no se rompe</strong>: baja a 15 fps y llama a <code>_update()</code> dos veces por frame para que la simulación no se ralentice. La presentación se degrada, el juego no.</p>
+        <h4>60 fps con <code>_update60()</code></h4>
+        <p>Si defines <code>_update60()</code> en vez de <code>_update()</code>, ambos corren a 60 fps. A cambio tienes <strong>la mitad de CPU por frame</strong> antes de caer a 30 fps. Y ojo: en hosts lentos (web, móviles) pueden forzar 30/15 fps con varios updates por draw igualmente.</p>
+        <h4>Números y tiempo</h4>
+        <p>Todos los números son <strong>punto fijo 16.16</strong>: rango ≈ ±32768 y error mínimo ≈ 0.00002. Un contador que suma 1 por frame desborda a los ~18 minutos. <code>t()</code> y <code>time()</code> devuelven los segundos desde que arrancó el cart, contados en updates (no es el reloj real).</p>
+      </div>
+      <div class="code-panel" data-lang="lua" data-file="bucle.lua" data-cart="p8-loop">
+<pre><code>function _init()
+  -- una sola vez, al arrancar
+  x=64 y=64 col=7
+end
+
+function _update()
+  -- 30 veces por segundo (o 60 con _update60)
+  if btn(0) then x-=2 end
+  if btn(1) then x+=2 end
+  if btn(2) then y-=2 end
+  if btn(3) then y+=2 end
+end
+
+function _draw()
+  -- una vez por frame visible: empieza SIEMPRE limpiando
+  cls(1)
+  circfill(x,y,6,col)
+end</code></pre>
+      </div>
+    </div>
+    <div class="why">
+      <h4>Por qué se hace así</h4>
+      <ul>
+        <li><strong>Sin delta, todo es por frame.</strong> «Gravedad 0.2» significa 0.2 px por frame añadidos a la velocidad, 30 veces por segundo. Si pasas a <code>_update60</code> sin tocar las constantes, todo va al doble de velocidad: las aceleraciones se dividen entre 4 y las velocidades entre 2.</li>
+        <li><strong>Presupuesto fijo:</strong> 8192 tokens de código, 128×128, 4M instrucciones/s. <code>stat(1)</code> (o <code>CTRL-P</code>) te dice la carga de CPU desde el último frame; <code>stat(0)</code> la memoria. Mide antes de optimizar.</li>
+        <li><strong>El manual no usa la librería estándar de Lua:</strong> nada de <code>math.floor</code> ni de la librería estándar; usa las funciones propias de PICO-8: <code>flr()</code>, <code>print()</code>, <code>min()</code>, <code>mid()</code>, <code>rnd()</code>…</li>
+        <li><strong><code>cls()</code> no lo resetea todo:</strong> limpia la pantalla y el <em>clip</em>, pero no la cámara, la paleta ni la trama de relleno. Para todo el estado de dibujo, <code>reset()</code>.</li>
+      </ul>
+    </div>
+    <div class="callout warn">
+      <span class="ct">Ojo con los fps</span>
+      <p>El zine y casi todos los tutoriales usan <code>_update</code> a 30 fps. Antes de pasar a <code>_update60</code>, decide si de verdad lo necesitas: el juego tiene que seguir siendo jugable a 30 fps en una máquina lenta.</p>
+    </div>
+  </article>
+
+  <!-- ======================= p8-paleta ======================= -->
+  <article class="recipe pico" id="p8-paleta">
+    <div class="recipe-head">
+      <div class="recipe-title-row"><span class="tag pico">PICO-8</span><span class="tag plain">referencia</span><h3>La paleta: 16 colores, <code>pal()</code> y <code>palt()</code></h3></div>
+      <p class="recipe-lead">PICO-8 no tiene luces, ni alfa, ni shaders. Tiene una paleta fija y tres «paletas» que la remapean: dibujo, pantalla y secundaria. Dominar eso es dominar el color, los fundidos y casi toda la ilusión de luz.</p>
+    </div>
+    <div class="recipe-body text">
+      <div class="prose">
+        <h4>Índices, no colores</h4>
+        <p>Dibujas con un índice <code>0..15</code>. El color real puede cambiar después sin volver a dibujar: eso es la paleta de <strong>pantalla</strong> (índice <code>1</code>), que se aplica al mostrar el frame y afecta <em>incluso a lo ya dibujado</em>.</p>
+        <h4>Dibujo vs pantalla</h4>
+        <ul>
+          <li><code>pal(c0, c1)</code> (2 argumentos) = paleta de dibujo: cambia lo que dibujes <strong>después</strong>.</li>
+          <li><code>pal(tabla, 1)</code> = paleta de pantalla: recolorea <strong>todo el frame</strong>, ya dibujado o no.</li>
+          <li><code>pal(tabla, 2)</code> = paleta secundaria: parejas de colores que usa <code>fillp</code> al aplicar tramas a sprites.</li>
+          <li><code>pal()</code> resetea las tres; <code>pal(p)</code> resetea una. <code>pal()</code> también restablece la transparencia de <code>palt</code>.</li>
+        </ul>
+        <p>Las tablas son de 16 entradas y <strong>el índice 0 va al final</strong> (las tablas Lua empiezan en 1): <code>{c1, c2, …, c0}</code>.</p>
+      </div>
+      <div class="code-panel" data-lang="lua" data-file="paleta.lua">
+<pre><code>-- DIBUJO (0): afecta a lo que dibujes DESPUÉS
+pal(9,8)          -- el naranja (9) se dibujará como rojo (8)
+spr(1,20,20)      -- este sprite sale con el naranja cambiado
+pal()             -- reset de todo el estado de paleta
+
+-- PANTALLA (1): recolorea TODO el frame, incluso lo ya dibujado
+-- (tabla de 16 destinos; el color 0 se escribe al final)
+local noche={1,2,1,4,5,5,6,2,10,7,3,1,2,8,13,0}
+pal(noche,1)      -- cielo 12-&gt;1, sol 10-&gt;7, hierba 11-&gt;3...
+pal(1)            -- reset solo de la paleta de pantalla
+
+-- TRANSPARENCIA: por defecto solo el 0 es transparente
+-- en spr(), sspr(), map() y tline().
+palt(8,true)      -- el rojo tampoco se dibuja
+palt(0b1100000000000000)  -- bitfield: bits 0 y 1 transparentes
+palt()            -- reset: 0 transparente, resto opaco</code></pre>
+      </div>
+    </div>
+    <div class="palette-grid" data-palette aria-label="Paleta oficial de PICO-8"></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Llamada</th><th>Qué cambia</th><th>Cuándo se nota</th><th>Uso típico</th></tr></thead>
+        <tbody>
+          <tr><td><code>pal(c0,c1)</code> o <code>pal(tabla)</code></td><td>Paleta de dibujo (0)</td><td>En lo que dibujes después</td><td>Recolorear un sprite: enemigo congelado, traje, equipo</td></tr>
+          <tr><td><code>pal(tabla,1)</code></td><td>Paleta de pantalla (1)</td><td>Al mostrar el frame, en todo</td><td>Noche, atardecer, fundidos, flash a pantalla completa</td></tr>
+          <tr><td><code>pal(tabla,2)</code></td><td>Paleta secundaria (2)</td><td>En sprites con <code>fillp</code> activo</td><td>Tramas de 2 colores dentro de sprites</td></tr>
+          <tr><td><code>palt(c,true)</code></td><td>Transparencia</td><td>En <code>spr</code>, <code>sspr</code>, <code>map</code>, <code>tline</code></td><td>Quitar fondos, recortar siluetas</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="why">
+      <h4>Por qué se hace así</h4>
+      <ul>
+        <li><strong>La paleta de pantalla es un recoloreado de salida muy barato.</strong> Con una tabla de 16 números cambias la hora del día de todo un nivel sin tocar un solo <code>rectfill</code>, y funciona igual de bien con gráficos que con texto.</li>
+        <li><strong>Es persistente:</strong> <code>pal(tabla,1)</code> sigue activa hasta que la cambies, hagas <code>pal(1)</code>, <code>pal()</code> o <code>reset()</code>. Si la pones en <code>_init</code>, se queda para siempre.</li>
+        <li><strong>El error clásico:</strong> <code>pal(8,1)</code> no activa la paleta de pantalla; son dos argumentos = <code>pal(c0=8, c1=1)</code> en la de dibujo. La de pantalla es <code>pal(tabla, 1)</code>.</li>
+        <li><strong>Dibujo vs pantalla:</strong> si solo quieres que <em>un</em> enemigo parpadee, usa la paleta de dibujo (0) y respétala al terminar; la de pantalla afectaría también al HUD y al fondo.</li>
+        <li><strong>Coste muy bajo:</strong> la paleta de pantalla se aplica en la salida; es una de las técnicas más baratas de PICO-8 (el manual no promete coste cero).</li>
+      </ul>
+    </div>
+  </article>
+
+  <!-- ======================= p8-input ======================= -->
+  <article class="recipe pico" id="p8-input">
+    <div class="recipe-head">
+      <div class="recipe-title-row"><span class="tag pico">PICO-8</span><span class="tag demo">▶ demo</span><h3>Entrada: <code>btn()</code> mantiene, <code>btnp()</code> pulsa</h3></div>
+      <p class="recipe-lead">Seis botones: <code>0</code> izquierda, <code>1</code> derecha, <code>2</code> arriba, <code>3</code> abajo, <code>4</code> O (Z) y <code>5</code> X. La mitad de los bugs de control son confundir «mantener» con «pulsar» — o no saber que <code>btnp()</code> repite solo.</p>
+    </div>
+    <div class="recipe-body">
+      <div class="demo" data-demo="p8-input">
+        <div class="screen">
+          <canvas></canvas>
+          <span class="focus-hint">Haz clic · flechas + Z/X</span>
+        </div>
+        <div class="demo-hint"><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> + <kbd>Z</kbd> <kbd>X</kbd>, o toca el mando. Mantén pulsado para ver la auto-repetición de <code>btnp()</code>.</div>
+        <div class="pad" aria-hidden="true">
+          <div class="pad-dpad">
+            <button type="button" class="u" data-key="ArrowUp">▲</button>
+            <button type="button" class="l" data-key="ArrowLeft">◀</button>
+            <div class="mid"></div>
+            <button type="button" class="r" data-key="ArrowRight">▶</button>
+            <button type="button" class="d" data-key="ArrowDown">▼</button>
+          </div>
+          <span></span>
+          <div class="pad-ab">
+            <button type="button" data-key="KeyZ">Z</button>
+            <button type="button" data-key="KeyX">X</button>
+          </div>
+        </div>
+      </div>
+      <div class="code-panel" data-lang="lua" data-file="entrada.lua" data-cart="p8-input">
+<pre><code>x,y=64,64
+col=7
+puls=0
+
+function _update()
+  -- btn(): true mientras el botón está mantenido -&gt; movimiento
+  if btn(0) then x=mid(8,x-2,120) end
+  if btn(1) then x=mid(8,x+2,120) end
+  if btn(2) then y=mid(8,y-2,120) end
+  if btn(3) then y=mid(8,y+2,120) end
+
+  -- btnp(): true en la pulsación nueva (y repite a los 15 frames,
+  -- luego cada 4, a 30 fps) -&gt; saltar, disparar, abrir menú
+  if btnp(4) then
+    col=8+rnd(8)
+    puls+=1
+  end
+end
+
+function _draw()
+  cls(1)
+  circfill(x,y,8,col)
+  -- btn() sin argumentos: bitfield de los 12 botones de P1 y P2
+  print("btn() "..btn(),2,2,6)
+  print("pulsos "..puls,2,10,6)
+end</code></pre>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Índice</th><th>Botón</th><th>Teclas por defecto (jugador 1)</th><th>Uso típico</th></tr></thead>
+        <tbody>
+          <tr><td><code>0 / 1 / 2 / 3</code></td><td>← → ↑ ↓</td><td>Flechas</td><td>Mover con <code>btn()</code></td></tr>
+          <tr><td><code>4</code></td><td>O</td><td><kbd>Z</kbd>, <kbd>C</kbd>, <kbd>N</kbd></td><td>Saltar / acción con <code>btnp()</code></td></tr>
+          <tr><td><code>5</code></td><td>X</td><td><kbd>X</kbd>, <kbd>V</kbd>, <kbd>M</kbd></td><td>Disparar / reiniciar / cancelar</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="recipe-extra">
+      <div class="code-panel full" data-lang="lua" data-file="raton_teclado.lua">
+<pre><code>-- Ratón y teclado: modo devkit (experimental, pero documentado).
+-- flags: 0x1 activa · 0x2 botones del ratón = btn(4..6) · 0x4 pointer lock
+poke(0x5f2d, 0x1)
+
+function _update()
+  -- teclado: stat(30) = hay tecla, stat(31) = carácter
+  if stat(30) then
+    local key=stat(31)
+  end
+  -- ratón: coordenadas en píxeles (0..127) y botones (bitfield)
+  local mx,my=stat(32),stat(33)
+  if (stat(34)&amp;1)==1 then   -- bit 0 = botón izquierdo
+    pset(mx,my,7)
+  end
+  -- rueda: stat(36); movimiento relativo: stat(38) y stat(39) (requiere 0x4)
+end</code></pre>
+      </div>
+    </div>
+    <div class="why">
+      <h4>Por qué se hace así</h4>
+      <ul>
+        <li><strong><code>btnp()</code> no es «un frame y ya»:</strong> si mantienes el botón, vuelve a disparar a los 15 frames y después cada 4 (a 30 fps; el doble a 60). Eso es fantástico para menús, y peligroso para un salto: si mantienes Z, ¡saltaría otra vez al aterrizar! Para saltar una vez por pulsación, usa un flanco de subida con estado (<code>down and not prev_down</code>, como en la receta de salto).</li>
+        <li><strong>La repetición se ajusta:</strong> <code>poke(0x5f5c, delay_inicial)</code> fija el retardo inicial (<code>255</code> = sin repetición) y <code>poke(0x5f5d, repeticion)</code> el retardo entre repeticiones; <code>0</code> en ambos vuelve a 15 y 4.</li>
+        <li><strong><code>btnp()</code> se reinicia al inicio de cada <code>_update</code>:</strong> úsalo dentro de <code>_update</code>/<code>_update60</code>, no en <code>_draw</code>.</li>
+        <li><strong>Un mando físico no puede pulsar izquierda y derecha a la vez</strong> (ni suele arriba + lateral con comodidad). Si tu juego depende de eso, replantéalo: usa X/O para acciones en lugar de arriba.</li>
+        <li><strong><code>btn()</code> sin argumentos</strong> devuelve un bitfield: bit 0..5 = botones de P1, bits 8..13 = P2. Útil para pausa o «cualquier botón» (<code>btnp()>0</code> en el zine).</li>
+        <li><strong>Ratón y teclado son opcionales:</strong> el manual pide que los carts de la BBS funcionen con los 6 botones por defecto; el modo devkit (<code>poke(0x5f2d, …)</code> + <code>stat(30..39)</code>) es experimental y muestra un aviso al jugador.</li>
+      </ul>
+    </div>
+  </article>
+
+  <!-- ======================= p8-move ======================= -->
+  <article class="recipe pico" id="p8-move">
+    <div class="recipe-head">
+      <div class="recipe-title-row"><span class="tag pico">PICO-8</span><span class="tag demo">▶ demo</span><h3>Movimiento en 8 direcciones que se siente bien</h3></div>
+      <p class="recipe-lead">Dos errores novatos en uno: la diagonal sale un 41% más rápida, y la velocidad cambia de golpe. Se arreglan normalizando la intención y haciendo que la velocidad persiga a la deseada con aceleración y fricción.</p>
+    </div>
+    <div class="recipe-body">
+      <div class="demo" data-demo="p8-move">
+        <div class="screen">
+          <canvas></canvas>
+          <span class="focus-hint">Haz clic · flechas para mover</span>
+        </div>
+        <div class="demo-hint"><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> mover. La línea verde es el vector velocidad. Prueba a soltar: sin aceleración el círculo frena de golpe.</div>
+        <div class="pad" aria-hidden="true">
+          <div class="pad-dpad">
+            <button type="button" class="u" data-key="ArrowUp">▲</button>
+            <button type="button" class="l" data-key="ArrowLeft">◀</button>
+            <div class="mid"></div>
+            <button type="button" class="r" data-key="ArrowRight">▶</button>
+            <button type="button" class="d" data-key="ArrowDown">▼</button>
+          </div>
+          <span></span>
+          <div class="pad-ab"></div>
+        </div>
+        <div class="demo-bar">
+          <label><input type="checkbox" data-param="accel" checked> Aceleración + fricción</label>
+          <button class="btn" type="button" data-param="reset">Reiniciar</button>
+        </div>
+      </div>
+      <div class="code-panel" data-lang="lua" data-file="movimiento.lua" data-cart="p8-move">
+<pre><code>x,y=64,64
+vx,vy=0,0
+
+function _update()
+  -- 1) intención de movimiento: -1, 0 o 1 en cada eje
+  local dx=(btn(1) and 1 or 0)-(btn(0) and 1 or 0)
+  local dy=(btn(3) and 1 or 0)-(btn(2) and 1 or 0)
+
+  -- 2) normalizar la diagonal: (1,1) mide sqrt(2) ≈ 1.414
+  if dx!=0 and dy!=0 then
+    dx*=0.7071
+    dy*=0.7071
+  end
+
+  -- 3) la velocidad persigue a la deseada:
+  --    0.25 = inercia suave · 1 = control directo
+  local spd=2      -- px por frame (a 30 fps)
+  local acc=0.25
+  vx+=(dx*spd-vx)*acc
+  vy+=(dy*spd-vy)*acc
+
+  -- 4) integrar y recortar a pantalla: mid(min, valor, max)
+  x=mid(6,x+vx,121)
+  y=mid(20,y+vy,121)
+end
+
+function _draw()
+  cls(1)
+  -- estela: dos fantasmas detrás del vector velocidad
+  circfill(x-vx*2,y-vy*2,3,2)
+  circfill(x-vx*4,y-vy*4,2,13)
+  -- jugador
+  circfill(x,y,6,14)
+  circfill(x,y,5,7)
+  circfill(x+2,y-1,1,8)
+  print("vel "..sqrt(vx*vx+vy*vy),2,2,10)
+end</code></pre>
+      </div>
+    </div>
+    <div class="why">
+      <h4>Por qué se hace así</h4>
+      <ul>
+        <li><strong>Normalizar la diagonal:</strong> <code>dx</code> y <code>dy</code> valen ±1; su vector mide √2 ≈ 1.414. Multiplicar ambos por <code>0.7071</code> (=1/√2) hace que moverse en diagonal mida exactamente 1: misma velocidad en todas las direcciones.</li>
+        <li><strong><code>vx += (objetivo − vx) * 0.25</code>:</strong> es un suavizado exponencial. Con <code>acc=1</code> la velocidad es instantánea (control arcade seco); con <code>0.25</code> hay ~4 frames de inercia al arrancar y al frenar. Se siente como peso. Al soltar, el objetivo es 0, así que la misma línea hace de fricción.</li>
+        <li><strong>Se elige «por frame» a propósito:</strong> a 30 fps fijos, <code>0.25</code> significa siempre lo mismo. No mezcles unidades: <code>spd=2</code> son px/frame, no px/s.</li>
+        <li><strong><code>mid(a, b, c)</code> recorta:</strong> devuelve el valor central. <code>mid(6, x+vx, 121)</code> deja el centro del círculo (radio 6) entre 6 y 121 para que no se salga de 128×128. Un <code>if</code> con dos comparaciones hace lo mismo, pero <code>mid</code> es más corto y no se equivoca.</li>
+        <li><strong>La estela y el vector</strong> no son decoración: mientras aprendes, ver el vector velocidad te dice al instante si la aceleración está haciendo lo que crees.</li>
+        <li><strong>¿Y el movimiento «a casillas»?</strong> Si el juego es de rejilla (roguelike, puzzle), no uses esto: usa <code>btnp()</code> y mueve <code>1</code> tile por pulsación, como los menús.</li>
+      </ul>
+    </div>
+  </article>
+
+  <!-- ======================= p8-jump ======================= -->
+  <article class="recipe pico" id="p8-jump">
+    <div class="recipe-head">
+      <div class="recipe-title-row"><span class="tag pico">PICO-8</span><span class="tag demo">▶ demo</span><h3>Salto y gravedad: coyote time y buffer</h3></div>
+      <p class="recipe-lead">La gravedad es una aceleración por frame; el salto, un impulso negativo. Lo que hace que se sienta justo son dos ventanas de perdón: unos frames para saltar después de salir de una plataforma (<em>coyote</em>) y otros para recordar un salto pulsado justo antes de aterrizar (<em>buffer</em>).</p>
+    </div>
+    <div class="recipe-body">
+      <div class="demo" data-demo="p8-jump">
+        <div class="screen">
+          <canvas></canvas>
+          <span class="focus-hint">Haz clic · flechas + Z para saltar</span>
+        </div>
+        <div class="demo-hint"><kbd>←</kbd><kbd>→</kbd> mover · <kbd>Z</kbd> saltar (mantén para saltar más alto). Camina fuera de una plataforma y pulsa Z justo después: verás «COYOTE». Pulsa Z justo antes de aterrizar: «BUFFER».</div>
+        <div class="pad" aria-hidden="true">
+          <div class="pad-dpad">
+            <button type="button" class="u" data-key="ArrowUp">▲</button>
+            <button type="button" class="l" data-key="ArrowLeft">◀</button>
+            <div class="mid"></div>
+            <button type="button" class="r" data-key="ArrowRight">▶</button>
+            <button type="button" class="d" data-key="ArrowDown">▼</button>
+          </div>
+          <span></span>
+          <div class="pad-ab">
+            <button type="button" data-key="KeyZ">Z</button>
+          </div>
+        </div>
+        <div class="demo-bar">
+          <label>Coyote <input type="range" data-param="coyote" min="0" max="10" step="1" value="6"> <span class="val">6f</span></label>
+          <label>Buffer <input type="range" data-param="buffer" min="0" max="10" step="1" value="6"> <span class="val">6f</span></label>
+          <button class="btn" type="button" data-param="reset">Reiniciar</button>
+        </div>
+      </div>
+      <div class="code-panel" data-lang="lua" data-file="salto.lua" data-cart="p8-jump">
+<pre><code>p={x=8,y=104,vy=0,ground=true,cut=false,coyote=0,buf=0,prev_down=false}
+
+local COYOTE=6   -- frames de perdón tras dejar el suelo
+local BUFFER=6   -- frames de perdón si pulsas antes de aterrizar
+local G=0.32     -- gravedad (px/frame²)
+local JUMP=-4.6  -- impulso inicial
+local MAXFALL=6
+
+-- plataformas: x, borde superior y, ancho
+local plats={
+  {x=0, y=112, w=128},
+  {x=20, y=88, w=34},
+  {x=74, y=72, w=30},
+  {x=106, y=92, w=22},
+}
+
+function _update()
+  -- horizontal directo
+  local mx=((btn(1) and 1 or 0)-(btn(0) and 1 or 0))*1.6
+  p.x=mid(0,p.x+mx,120)
+
+  -- buffer: recuerda la pulsación BUFFER frames.
+  -- Flanco con estado: btnp(4) auto-repite a los 15/4 frames y recargaría
+  -- el buffer en el aire; down and not prev_down da 1 sola pulsación por toque.
+  local down=btn(4)
+  local pressed=down and not p.prev_down
+  p.prev_down=down
+  if pressed then p.buf=BUFFER end
+
+  -- saltar si hay suelo/coyote y hay pulsación/buffer
+  if (p.ground and pressed) or (p.coyote&gt;0 and p.buf&gt;0) then
+    p.vy=JUMP
+    p.ground=false
+    p.cut=false
+    p.coyote=0
+    p.buf=0
+  end
+  if p.buf&gt;0 then p.buf-=1 end
+
+  -- salto variable: soltar antes corta el impulso una sola vez
+  if not btn(4) and p.vy&lt;-1.6 and not p.cut then
+    p.vy=-1.6
+    p.cut=true
+  end
+
+  -- gravedad + integración
+  p.vy=min(p.vy+G,MAXFALL)
+  local prev_feet=p.y+8
+  p.y+=p.vy
+
+  -- aterrizar solo sobre la cara de arriba de las plataformas
+  local landed=false
+  if p.vy&gt;=0 then
+    for pl in all(plats) do
+      local feet=p.y+8
+      if p.x+8&gt;pl.x and p.x&lt;pl.x+pl.w
+      and prev_feet&lt;=pl.y and feet&gt;=pl.y then
+        p.y=pl.y-8
+        p.vy=0
+        landed=true
+        break
+      end
+    end
+  end
+
+  -- coyote: cuenta atrás desde el último frame con suelo
+  p.ground=landed
+  if landed then
+    p.coyote=COYOTE
+  elseif p.coyote&gt;0 then
+    p.coyote-=1
+  end
+end
+
+function _draw()
+  cls(1)
+  for pl in all(plats) do
+    rectfill(pl.x,pl.y,pl.x+pl.w-1,127,5)
+    rectfill(pl.x,pl.y,pl.x+pl.w-1,pl.y,6)
+  end
+  rectfill(p.x,p.y,p.x+7,p.y+7,14)
+  rectfill(p.x+1,p.y+1,p.x+6,p.y+2,15)
+  print("coyote "..p.coyote,2,2,6)
+  print("buffer "..p.buf,2,10,6)
+end</code></pre>
+      </div>
+    </div>
+    <div class="why">
+      <h4>Por qué se hace así</h4>
+      <ul>
+        <li><strong>Orden gravedad → mover → colisión.</strong> Primero se actualiza la velocidad, después la posición y por último se corrige. Si corriges antes de mover, el personaje atraviesa o se queda flotando.</li>
+        <li><strong>El «coyote time» existe porque los jugadores pulsan tarde:</strong> 6 frames a 30 fps son 0,2 s. Al salir de una plataforma se guarda <code>COYOTE</code> y se descuenta cada frame; mientras sea &gt; 0, el salto aún vale. Se pone a 0 al saltar para no regalar dos saltos.</li>
+        <li><strong>El buffer perdona pulsar pronto:</strong> la pulsación puede llegar cuando aún estás en el aire. Se guarda en <code>p.buf</code> y el salto se dispara en cuanto tocas suelo (al frame siguiente, con <code>p.coyote</code> recién recargado).</li>
+        <li><strong>Saltar con flanco de subida, no con <code>btnp</code>:</strong> <code>btnp</code> repite a los 15 frames y recargaría el buffer en el aire (rebote automático al aterrizar). El flanco <code>down and not p.prev_down</code> se guarda en <code>p.prev_down</code> y da una sola pulsación por toque.</li>
+        <li><strong>Salto variable:</strong> mientras subes (<code>vy &lt; -1.6</code>), si sueltas Z se recorta la velocidad ascendente una sola vez. Pulsación corta = salto bajo; mantener = salto alto. Es el truco de «game feel» más barato que existe.</li>
+        <li><strong>Colisión solo con la cara superior:</strong> solo se aterriza si venías de arriba (<code>prev_feet &lt;= pl.y</code>) y bajabas (<code>vy &gt;= 0</code>). Así las plataformas son atravesables desde abajo (one-way) sin código extra. Para paredes, mira la receta de tiles.</li>
+        <li><strong><code>break</code> tras aterrizar:</strong> evita que dos plataformas solapadas te recoloquen dos veces en el mismo frame.</li>
+      </ul>
+    </div>
+  </article>
+
+  <!-- ======================= p8-tiles ======================= -->
+  <article class="recipe pico" id="p8-tiles">
+    <div class="recipe-head">
+      <div class="recipe-title-row"><span class="tag pico">PICO-8</span><span class="tag demo">▶ demo</span><h3>Colisiones con tilemap: eje a eje y deslizamiento</h3></div>
+      <p class="recipe-lead">El mapa es una rejilla de tiles de 8×8. En vez de resolver la colisión «de golpe», mueve y comprueba primero en X, luego en Y: si chocas con una pared lateral, el eje Y sigue vivo y te deslizas por ella. El mapa cabe entero en una pantalla: 16×16 tiles = 128×128.</p>
+    </div>
+    <div class="recipe-body">
+      <div class="demo" data-demo="p8-tiles">
+        <div class="screen">
+          <canvas></canvas>
+          <span class="focus-hint">Haz clic · flechas para moverte</span>
+        </div>
+        <div class="demo-hint">Llega a la estrella amarilla. <kbd>←↑↓→</kbd> moverse · <kbd>Z</kbd> reiniciar. Prueba a caminar en diagonal contra una pared: te deslizas en vez de quedarte clavado.</div>
+        <div class="pad" aria-hidden="true">
+          <div class="pad-dpad">
+            <button type="button" class="u" data-key="ArrowUp">▲</button>
+            <button type="button" class="l" data-key="ArrowLeft">◀</button>
+            <div class="mid"></div>
+            <button type="button" class="r" data-key="ArrowRight">▶</button>
+            <button type="button" class="d" data-key="ArrowDown">▼</button>
+          </div>
+          <span></span>
+          <div class="pad-ab"></div>
+        </div>
+        <div class="demo-bar">
+          <label><input type="checkbox" data-param="hitbox"> Ver caja de colisión</label>
+          <button class="btn" type="button" data-param="reset">Reiniciar</button>
+        </div>
+      </div>
+      <div class="code-panel" data-lang="lua" data-file="tiles.lua" data-cart="p8-tiles">
+<pre><code>local TILE=8
+local W,H=16,16
+local map={
+  "################",
+  "#..............#",
+  "#..###..###....#",
+  "#....#....#....#",
+  "#....#....#....#",
+  "#.####....####.#",
+  "#..............#",
+  "#..####..####..#",
+  "#..#........#..#",
+  "#..#..####..#..#",
+  "#.....#..#.....#",
+  "#######..#######",
+  "#..............#",
+  "#..###..###....#",
+  "#..............#",
+  "################",
+}
+
+p={x=12,y=12}
+local vx,vy=0,0
+
+-- ¿hay muro en el píxel (px,py)? -&gt; índice de tile con división entera
+local function solid(px,py)
+  local tx,ty=px\TILE,py\TILE
+  if tx&lt;0 or ty&lt;0 or tx&gt;=W or ty&gt;=H then return true end
+  return sub(map[ty+1],tx+1,tx+1)=="#"
+end
+
+-- caja de 6x6: basta con mirar sus 4 esquinas
+local function hit(x,y)
+  return solid(x,y) or solid(x+5,y)
+      or solid(x,y+5) or solid(x+5,y+5)
+end
+
+function _update()
+  local dx=(btn(1) and 1 or 0)-(btn(0) and 1 or 0)
+  local dy=(btn(3) and 1 or 0)-(btn(2) and 1 or 0)
+  if dx!=0 and dy!=0 then
+    dx*=0.7071
+    dy*=0.7071
+  end
+  vx+=(dx*1.7-vx)*0.35
+  vy+=(dy*1.7-vy)*0.35
+
+  -- eje X: si choca, retrocede hasta el borde y mata vx
+  p.x+=vx
+  if hit(p.x,p.y) then
+    while hit(p.x,p.y) do
+      if vx&gt;0 then p.x-=0.5 else p.x+=0.5 end
+    end
+    vx=0
+  end
+
+  -- eje Y, por separado: así te deslizas por las paredes
+  p.y+=vy
+  if hit(p.x,p.y) then
+    while hit(p.x,p.y) do
+      if vy&gt;0 then p.y-=0.5 else p.y+=0.5 end
+    end
+    vy=0
+  end
+end
+
+function _draw()
+  cls(0)
+  for ty=0,H-1 do
+    local row=map[ty+1]
+    for tx=0,W-1 do
+      if sub(row,tx+1,tx+1)=="#" then
+        rectfill(tx*8,ty*8,tx*8+7,ty*8+7,5)
+        rectfill(tx*8,ty*8,tx*8+7,ty*8,6)
+      end
+    end
+  end
+  -- meta en el tile (14,14)
+  rectfill(114,114,117,117,10)
+  rectfill(112,115,119,116,10)
+  -- jugador
+  rectfill(p.x,p.y,p.x+5,p.y+5,14)
+  rectfill(p.x+1,p.y+1,p.x+4,p.y+2,7)
+  if flr((p.x+3)/8)==14 and flr((p.y+3)/8)==14 then
+    print("llegaste!",46,56,11)
+  end
+end</code></pre>
+      </div>
+    </div>
+    <div class="why">
+      <h4>Por qué se hace así</h4>
+      <ul>
+        <li><strong>Separar ejes = deslizarse gratis.</strong> Si mueves X e Y a la vez y compruebas una sola vez, al chocar contra una pared lateral también cancelas el movimiento vertical: el personaje se queda pegado. Resolviendo X y luego Y, solo se anula el eje que choca y el otro sigue fluyendo.</li>
+        <li><strong>Cuatro esquinas, no todo el sprite:</strong> para una caja de 6×6 basta comprobar sus 4 esquinas contra la rejilla. Es barato y suficiente mientras la velocidad sea menor que un tile (aquí 1,7 px por frame).</li>
+        <li><strong>Índice de tile:</strong> <code>px\8</code> es división entera (equivale a <code>flr(px/8)</code>) y devuelve la columna del tile. <code>sub(fila, tx+1, tx+1)</code> extrae un carácter de la cadena; recuerda que las cadenas no se indexan con <code>map[ty][tx]</code> en PICO-8.</li>
+        <li><strong>Retroceder 0,5 px</strong> en vez de teletransportar al borde: es la solución más simple y robusta; no deja huecos visibles porque la penetración es mínima. En un juego con velocidades altas, ajusta al borde exacto del tile.</li>
+        <li><strong>En un cart real con sprites y mapa del editor</strong>, sustituye la tabla de cadenas por <code>mget(tx,ty)</code> y las banderas: <code>solid = fget(mget(tx,ty), 0)</code> (flag 0 = sólido). <code>map()</code> dibuja el mapa entero; el bucle de <code>_draw</code> de arriba es solo para que el cart descargable no necesite hoja de sprites.</li>
+        <li><strong>La «caja de colisión»</strong> que activa el checkbox es la lección de diseño: la caja suele ser más pequeña que el sprite. Así el personaje «perdona» esquinas y el control se siente mejor.</li>
+      </ul>
+    </div>
+  </article>
+
+  <!-- ======================= p8-camera ======================= -->
+  <article class="recipe pico" id="p8-camera">
+    <div class="recipe-head">
+      <div class="recipe-title-row"><span class="tag pico">PICO-8</span><span class="tag demo">▶ demo</span><h3>Cámara: sigue al jugador y se corta en los bordes del mapa</h3></div>
+      <p class="recipe-lead">No hay que mover el mundo: <code>camera(x,y)</code> suma un desplazamiento a todo lo que dibujas. La única decisión es dónde colocarla, cómo recortarla a los límites del mapa y acordarte de quitarla para el HUD.</p>
+    </div>
+    <div class="recipe-body">
+      <div class="demo" data-demo="p8-camera">
+        <div class="screen">
+          <canvas></canvas>
+          <span class="focus-hint">Haz clic · flechas para caminar</span>
+        </div>
+        <div class="demo-hint"><kbd>←↑↓→</kbd> caminar. El minimapa de la esquina muestra el rectángulo de la vista: fíjate en cómo se detiene al llegar a los bordes del mapa (40×24 tiles = 320×192 px).</div>
+        <div class="pad" aria-hidden="true">
+          <div class="pad-dpad">
+            <button type="button" class="u" data-key="ArrowUp">▲</button>
+            <button type="button" class="l" data-key="ArrowLeft">◀</button>
+            <div class="mid"></div>
+            <button type="button" class="r" data-key="ArrowRight">▶</button>
+            <button type="button" class="d" data-key="ArrowDown">▼</button>
+          </div>
+          <span></span>
+          <div class="pad-ab"></div>
+        </div>
+        <div class="demo-bar">
+          <button class="btn" type="button" data-param="reset">Volver al centro</button>
+        </div>
+      </div>
+      <div class="code-panel" data-lang="lua" data-file="camara.lua" data-cart="p8-camera">
+<pre><code>local MW,MH=40,24        -- mapa de 320x192 px
+p={x=150,y=96}
+local camx,camy=0,0
+
+local function wall(tx,ty)
+  return tx&lt;0 or ty&lt;0 or tx&gt;=MW or ty&gt;=MH
+      or tx==0 or ty==0 or tx==MW-1 or ty==MH-1
+end
+
+function _update()
+  local dx=(btn(1) and 1 or 0)-(btn(0) and 1 or 0)
+  local dy=(btn(3) and 1 or 0)-(btn(2) and 1 or 0)
+  if dx!=0 and dy!=0 then
+    dx*=0.7071
+    dy*=0.7071
+  end
+  p.x=mid(8,p.x+dx*1.9,MW*8-16)
+  p.y=mid(8,p.y+dy*1.9,MH*8-16)
+  -- centrar en el jugador y recortar a los límites del mapa
+  camx=mid(0,p.x+4-64,MW*8-128)
+  camy=mid(0,p.y+4-64,MH*8-128)
+end
+
+function _draw()
+  cls(0)
+  camera(camx,camy)
+  -- dibujar solo los tiles visibles
+  local x0,x1=flr(camx/8),flr((camx+127)/8)
+  local y0,y1=flr(camy/8),flr((camy+127)/8)
+  for ty=y0,y1 do
+    for tx=x0,x1 do
+      local sx,sy=tx*8-camx,ty*8-camy
+      if wall(tx,ty) then
+        rectfill(sx,sy,sx+7,sy+7,5)
+        rectfill(sx,sy,sx+7,sy,6)
+      else
+        rectfill(sx,sy,sx+7,sy+7,(tx+ty)%2)
+      end
+    end
+  end
+  -- el jugador va en coordenadas de mundo
+  rectfill(p.x,p.y,p.x+7,p.y+7,14)
+  rectfill(p.x+1,p.y+1,p.x+6,p.y+2,7)
+  camera()                 -- ¡restaurar para el HUD!
+  print("cam "..camx.." "..camy,4,4,6)
+end</code></pre>
+      </div>
+    </div>
+    <div class="why">
+      <h4>Por qué se hace así</h4>
+      <ul>
+        <li><strong><code>camera(x,y)</code> desplaza el dibujo en −x, −y:</strong> dibujas en coordenadas de mundo y PICO-8 resta la cámara a cada <code>rectfill</code>, <code>spr</code>, etc. El jugador no cambia de coordenadas: sigue en <code>p.x, p.y</code>.</li>
+        <li><strong>El centro se convierte en límites con <code>mid</code>:</strong> <code>p.x+4−64</code> deja al jugador en el centro de la pantalla. Los mínimos (0) y máximos (<code>ancho_mapa−128</code>) evitan que la cámara enseñe el vacío más allá del mapa.</li>
+        <li><strong>Dibuja solo lo visible:</strong> el bucle calcula las columnas y filas de tiles que caben en pantalla a partir de <code>camx/camy</code>. En un mapa de 40×24 esto dibuja ~17×17 tiles en vez de 960; en un cart real con el mapa del editor, <code>map(0,0,0,0,MW,MH)</code> ya hace ese recorte y este bucle es para que el cart funcione sin sprites.</li>
+        <li><strong>Restaurar <code>camera()</code> antes del HUD:</strong> si no, el marcador, los corazones y el minimapa se mueven con el mundo (y se salen de pantalla).</li>
+        <li><strong>Coordenadas de pantalla vs mundo:</strong> el minimapa se dibuja tras <code>camera()</code> con coordenadas de pantalla; la baliza y el jugador se transforman dividiendo entre el tamaño del mundo. Así se ve de un vistazo dónde está la vista.</li>
+        <li><strong>Screen shake y parallax:</strong> un temblor es sumar <code>rnd(2)-1</code> a <code>camx/camy</code> durante unos frames; un fondo con parallax es dibujarlo con <code>camera(camx*0.5, camy*0.5)</code> y luego la cámara real.</li>
+      </ul>
+    </div>
+    <div class="callout tip">
+      <span class="ct">Atajo del manual</span>
+      <p>La forma idiomática de centrar la cámara en un jugador con el mapa del editor son dos líneas: <code>camera(p.x-64, p.y-64)</code> y <code>map()</code>. Añade el <code>mid()</code> de esta receta en cuanto el mapa sea más grande que la pantalla.</p>
+    </div>
+  </article>
+
+  <!-- ======================= p8-anim ======================= -->
+  <article class="recipe pico" id="p8-anim">
+    <div class="recipe-head">
+      <div class="recipe-title-row"><span class="tag pico">PICO-8</span><span class="tag demo">▶ demo</span><h3>Sprites y animación: <code>spr()</code>, frames y <code>flip_x</code></h3></div>
+      <p class="recipe-lead">Un sprite son 8×8 píxeles de la hoja (256 sprites en total). La animación es elegir el índice correcto a tiempo y voltear con un booleano, no con otro sprite. La hoja está en el cartucho descargable: pruébalo en PICO-8.</p>
+    </div>
+    <div class="recipe-body">
+      <div class="demo" data-demo="p8-anim">
+        <div class="screen">
+          <canvas></canvas>
+          <span class="focus-hint">Haz clic · flechas para caminar</span>
+        </div>
+        <div class="demo-hint"><kbd>←↑↓→</kbd> caminar. Al moverse avanza la animación de 4 frames; al pararse vuelve al frame 0. La dirección horizontal activa <code>flip_x</code>.</div>
+        <div class="pad" aria-hidden="true">
+          <div class="pad-dpad">
+            <button type="button" class="u" data-key="ArrowUp">▲</button>
+            <button type="button" class="l" data-key="ArrowLeft">◀</button>
+            <div class="mid"></div>
+            <button type="button" class="r" data-key="ArrowRight">▶</button>
+            <button type="button" class="d" data-key="ArrowDown">▼</button>
+          </div>
+          <span></span>
+          <div class="pad-ab"></div>
+        </div>
+        <div class="demo-bar">
+          <label>Animación <input type="range" data-param="fps" min="2" max="12" step="1" value="8"> <span class="val">8 fps</span></label>
+        </div>
+      </div>
+      <div class="code-panel" data-lang="lua" data-file="animacion.lua" data-cart="p8-anim">
+<pre><code>-- Sprites 0..3 = los 4 frames del personaje.
+-- El .p8 descargable ya trae la hoja de sprites generada;
+-- si lo haces a mano, dibújalos en el editor (F2).
+x,y=56,48
+face=false         -- true = mirando a la izquierda
+frame=0
+timer=0
+
+function _update()
+  local dx=(btn(1) and 1 or 0)-(btn(0) and 1 or 0)
+  local dy=(btn(3) and 1 or 0)-(btn(2) and 1 or 0)
+  if dx!=0 then face=dx&lt;0 end
+  local moving=(dx!=0 or dy!=0)
+
+  if moving then
+    if dx!=0 and dy!=0 then
+      dx*=0.7071
+      dy*=0.7071
+    end
+    x=mid(2,x+dx*1.3,118)
+    y=mid(26,y+dy*1.3,92)
+    -- 8 fotogramas por segundo a 30 fps: 8/30 por tick
+    timer+=8/30
+    if timer&gt;=1 then
+      timer-=1
+      frame=(frame+1)%4
+    end
+  else
+    timer=0
+    frame=0
+  end
+end
+
+function _draw()
+  cls(1)
+  -- spr(n, x, y, w, h, flip_x, flip_y)
+  spr(frame,x,y,1,1,face)
+  print("frame "..frame,4,4,10)
+end</code></pre>
+      </div>
+    </div>
+    <div class="why">
+      <h4>Por qué se hace así</h4>
+      <ul>
+        <li><strong>La hoja de sprites:</strong> 128×128 px = 16 sprites por fila (0..15 arriba, 16..31 debajo…). Los sprites 0..127 son propios; los 128..255 comparten memoria con la mitad inferior del mapa. El sprite 0 es «vacío» para <code>map()</code>.</li>
+        <li><strong><code>spr(n, x, y, w, h, flip_x, flip_y)</code>:</strong> <code>w</code>/<code>h</code> son cuántos sprites de ancho/alto dibujar (por defecto 1×1). <code>flip_x</code> refleja el bloque entero: un solo sprite sirve para izquierda y derecha.</li>
+        <li><strong>El tiempo por frames:</strong> a 30 fps fijos, 8 fps de animación significa avanzar un frame cada 30/8 ≈ 3,75 ticks. Acumular <code>8/30</code> por tick y comparar con 1 funciona igual a cualquier velocidad que pongas en el slider. La alternativa de una línea es <code>frame=flr(t()*8)%4</code>, pero no se para al quedarse quieto.</li>
+        <li><strong>Idle = frame 0 y timer a 0:</strong> al detenerse siempre se vuelve a la pose neutra; así no se queda a mitad de zancada.</li>
+        <li><strong><code>flip_x</code> se decide con el input horizontal</strong> (<code>dx&lt;0</code>), no con la velocidad: si miras a la izquierda y sueltas, sigues mirando a la izquierda. Solo se actualiza al pulsar.</li>
+        <li><strong>Redondea al dibujar:</strong> <code>spr(frame, flr(x), flr(y))</code> evita píxeles «vibrantes» si la posición tiene decimales (aquí la velocidad es 1,3 px, así que en el cart conviene añadir el <code>flr</code>).</li>
+        <li><strong>El zine propone algo aún más corto: animar por estado.</strong> Cave Diver usa sprite 1 si sube, 2 si cae, 3 si está muerto: la física ya dice qué pose toca. Si tu personaje tiene pocas poses, ahorra el temporizador entero.</li>
+      </ul>
+    </div>
+  </article>
+
+  <!-- ======================= p8-shoot ======================= -->
+  <article class="recipe pico" id="p8-shoot">
+    <div class="recipe-head">
+      <div class="recipe-title-row"><span class="tag pico">PICO-8</span><span class="tag demo">▶ demo</span><h3>Disparos, objetos y partículas con tablas</h3></div>
+      <p class="recipe-lead">Cada bala, moneda o enemigo es una tabla dentro de una lista. Se recorre al revés para borrar sin romper índices, y <code>btnp()</code> evita disparar 30 veces por segundo. El mismo patrón sirve para recoger monedas, abrir puertas o lanzar hechizos.</p>
+    </div>
+    <div class="recipe-body">
+      <div class="demo" data-demo="p8-shoot">
+        <div class="screen">
+          <canvas></canvas>
+          <span class="focus-hint">Haz clic · flechas + Z para disparar</span>
+        </div>
+        <div class="demo-hint"><kbd>←↑↓→</kbd> mover · <kbd>Z</kbd> disparar. Las balas se guardan en una tabla; al impactar se borran del revés y el blanco reaparece en otro sitio. Fíjate en las partículas: son tablas con vida propia.</div>
+        <div class="pad" aria-hidden="true">
+          <div class="pad-dpad">
+            <button type="button" class="u" data-key="ArrowUp">▲</button>
+            <button type="button" class="l" data-key="ArrowLeft">◀</button>
+            <div class="mid"></div>
+            <button type="button" class="r" data-key="ArrowRight">▶</button>
+            <button type="button" class="d" data-key="ArrowDown">▼</button>
+          </div>
+          <span></span>
+          <div class="pad-ab">
+            <button type="button" data-key="KeyZ">Z</button>
+          </div>
+        </div>
+        <div class="demo-bar">
+          <button class="btn" type="button" data-param="reset">Reiniciar</button>
+        </div>
+      </div>
+      <div class="code-panel" data-lang="lua" data-file="disparos.lua" data-cart="p8-shoot">
+<pre><code>p={x=64,y=64,dx=1,dy=0}
+bullets={}
+targets={}
+score=0
+cooldown=0
+
+local function spawn()
+  add(targets,{
+    x=16+rnd(96), y=16+rnd(96),
+    vx=rnd(2)-1, vy=rnd(2)-1
+  })
+end
+
+function _init()
+  for i=1,3 do spawn() end
+end
+
+function _update()
+  -- mover en 8 direcciones y recordar hacia dónde miras
+  local dx=(btn(1) and 1 or 0)-(btn(0) and 1 or 0)
+  local dy=(btn(3) and 1 or 0)-(btn(2) and 1 or 0)
+  if dx!=0 or dy!=0 then
+    local len=sqrt(dx*dx+dy*dy)
+    p.dx=dx/len
+    p.dy=dy/len
+    p.x=mid(5,p.x+p.dx*1.7,123)
+    p.y=mid(5,p.y+p.dy*1.7,123)
+  end
+
+  -- disparar: btnp auto-repite (15/4 frames); el cooldown fija la cadencia
+  if cooldown&gt;0 then cooldown-=1 end
+  if btnp(4) and cooldown==0 then
+    add(bullets,{
+      x=p.x+p.dx*5, y=p.y+p.dy*5,
+      dx=p.dx*4.2, dy=p.dy*4.2, life=40
+    })
+    cooldown=7
+  end
+
+  -- balas: hacia atrás porque vamos a borrar
+  for i=#bullets,1,-1 do
+    local b=bullets[i]
+    b.x+=b.dx b.y+=b.dy b.life-=1
+    local hit=false
+    for j=#targets,1,-1 do
+      local t=targets[j]
+      if abs(b.x-t.x)&lt;6 and abs(b.y-t.y)&lt;6 then
+        deli(targets,j)
+        hit=true
+        score+=1
+        spawn()
+        break
+      end
+    end
+    if hit or b.life&lt;=0 or b.x&lt;0 or b.x&gt;127 or b.y&lt;0 or b.y&gt;127 then
+      deli(bullets,i)
+    end
+  end
+
+  -- los blancos rebotan en el borde
+  for t in all(targets) do
+    t.x+=t.vx t.y+=t.vy
+    if t.x&lt;8 or t.x&gt;120 then t.vx=-t.vx end
+    if t.y&lt;8 or t.y&gt;120 then t.vy=-t.vy end
+  end
+end
+
+function _draw()
+  cls(0)
+  for t in all(targets) do
+    rectfill(t.x-4,t.y-4,t.x+3,t.y+3,8)
+    rectfill(t.x-2,t.y-2,t.x-1,t.y-1,7)
+    rectfill(t.x+1,t.y-2,t.x+2,t.y-1,7)
+  end
+  for b in all(bullets) do
+    rectfill(b.x-1,b.y-1,b.x+1,b.y+1,10)
+  end
+  circfill(p.x,p.y,4,12)
+  circfill(p.x,p.y,3,7)
+  print("puntos "..score,4,4,10)
+end</code></pre>
+      </div>
+    </div>
+    <div class="why">
+      <h4>Por qué se hace así</h4>
+      <ul>
+        <li><strong>Tabla de tablas = entidades:</strong> una lista (<code>bullets</code>, <code>targets</code>, <code>coins</code>) y una tabla por elemento. Funciones genéricas que actúan sobre una entidad y un bucle que las aplica. Es el patrón que el zine usa para enemigos y partículas.</li>
+        <li><strong>Recorrer al revés al borrar:</strong> <code>for i=#bullets,1,-1</code>. Si borras el elemento 2 mientras avanzas hacia delante, el 3 pasa a ser el 2 y <em>te saltas uno</em> (o accedes a <code>nil</code>). De atrás hacia adelante, los índices pendientes no cambian. Alternativa: <code>del(lista, elemento)</code> con <code>foreach</code>, como hace el zine, pero cuidando no borrar dos veces el mismo.</li>
+        <li><strong><code>deli(lista, i)</code> vs <code>del(lista, valor)</code>:</strong> <code>del</code> busca por <em>valor</em>; <code>deli</code> borra por <em>índice</em> (y sin índice borra el último). <code>#lista</code> solo es fiable en arrays 1..n sin huecos.</li>
+        <li><strong>Colisión barata:</strong> <code>abs(b.x-t.x)&lt;6 and abs(b.y-t.y)&lt;6</code> es una caja alineada a los ejes (AABB). Para círculos usa distancia al cuadrado: <code>dx*dx+dy*dy &lt; r*r</code> (sin <code>sqrt</code>).</li>
+        <li><strong>Disparar con <code>btnp</code> + cooldown:</strong> <code>btnp(4)</code> auto-repite a los 15 frames y luego cada 4; con <code>cooldown=7</code>, mantener Z dispara cada ~8 frames. Si quieres un disparo exacto por pulsación, usa un flanco con estado (<code>down and not prev_down</code>); si no, deja que la repetición marque la cadencia.</li>
+        <li><strong>Partículas:</strong> en la demo cada impacto crea 9 tablas con posición, velocidad, vida y color; se actualizan con gravedad y se borran cuando <code>life&lt;=0</code>. Es exactamente el sistema de partículas del zine (p. 52): mismo patrón, otro nombre.</li>
+        <li><strong>Interacciones (monedas, puertas, NPC):</strong> el mismo esquema. Una moneda es <code>{x,y}</code> en una lista; al comprobar <code>abs(p.x-c.x)&lt;6</code> haces <code>deli(coins,i)</code>, sumas puntos y suenas <code>sfx()</code>. Para «pulsa E cerca de la puerta», en vez de solapamiento usas <code>btnp(5)</code> + distancia.</li>
+      </ul>
+    </div>
+  </article>
+
+  <!-- ======================= p8-pal ======================= -->
+  <article class="recipe pico" id="p8-pal">
+    <div class="recipe-head">
+      <div class="recipe-title-row"><span class="tag pico">PICO-8</span><span class="tag demo">▶ demo</span><h3>Luz (1): cambia la hora del día con la paleta de pantalla</h3></div>
+      <p class="recipe-lead">PICO-8 no tiene luces ni canal alfa. Su superpoder es recolorear: la paleta de visualización (<code>pal(tabla, 1)</code>) transforma todos los píxeles del frame, incluidos los ya dibujados. Con dos o tres tablas tienes noche, atardecer y flash de daño a coste mínimo.</p>
+    </div>
+    <div class="recipe-body">
+      <div class="demo" data-demo="p8-pal">
+        <div class="screen">
+          <canvas></canvas>
+        </div>
+        <div class="demo-hint">Mueve <strong>Hora</strong> de Día a Noche. Pulsa <strong>¡Golpe!</strong> para lanzar un flash rojo: es la misma técnica, con otra tabla. La demo interpola entre paletas para que la transición sea continua; en PICO-8 se conmuta entre tablas precalculadas.</div>
+        <div class="demo-bar">
+          <label>Hora <input type="range" data-param="time" min="0" max="100" step="1" value="0"></label>
+          <button class="btn" type="button" data-param="flash">¡Golpe!</button>
+        </div>
+      </div>
+      <div class="code-panel" data-lang="lua" data-file="luz_paleta.lua" data-cart="p8-pal">
+<pre><code>-- Remapeos de pantalla: índice de color -&gt; color que se muestra.
+-- Las tablas tienen 16 destinos; el color 0 se escribe al final.
+local dia  ={1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,0}
+local tarde={1,2,2,4,5,6,15,8,10,9,3,13,2,8,14,0}
+local noche={1,2,1,4,5,5,6,2,10,7,3,1,2,8,13,0}
+local fase=1       -- 1 día · 2 atardecer · 3 noche
+local flash=0      -- frames que queda el destello rojo
+
+function _update()
+  if btnp(4) then fase=fase%3+1 end  -- Z: cambia la hora
+  if btnp(5) then flash=6 end        -- X: flash de daño
+  if flash&gt;0 then flash-=1 end
+end
+
+function _draw()
+  -- 1) dibuja la escena con los colores "reales" (día)
+  cls(12)                       -- cielo
+  circfill(100,26,9,10)         -- sol
+  rectfill(12,20,32,24,7)       -- nubes
+  circfill(16,104,26,13)        -- colinas
+  circfill(66,108,32,13)
+  circfill(118,104,30,13)
+  rectfill(0,100,127,127,11)    -- suelo
+  rectfill(0,100,127,100,3)
+  rectfill(14,86,17,102,4)      -- árbol
+  circfill(15,82,10,11)
+  rectfill(40,72,62,102,15)     -- casa
+  rectfill(36,73,66,73,8)       -- tejado
+  rectfill(51,58,51,73,8)
+  rectfill(46,88,52,102,4)      -- puerta
+  rectfill(56,78,61,84,9)       -- ventana
+  circfill(88,90,5,7)           -- cabeza
+  rectfill(83,96,93,106,14)     -- cuerpo
+
+  -- 2) recolorea TODO el frame (incluso lo ya dibujado)
+  if flash&gt;0 then
+    pal({8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8},1)
+  elseif fase==1 then pal(dia,1)
+  elseif fase==2 then pal(tarde,1)
+  else pal(noche,1) end
+end</code></pre>
+      </div>
+    </div>
+    <div class="why">
+      <h4>Por qué se hace así</h4>
+      <ul>
+        <li><strong>La paleta de pantalla es un post-proceso:</strong> se aplica al mostrar el frame, así que no importa con qué color dibujaste: el cielo azul (12) se ve como azul oscuro (1) de noche, el sol amarillo (10) como blanco (7) y la ventana naranja (9) como amarillo brillante (10).</li>
+        <li><strong>Un solo <code>pal(tabla,1)</code> por frame basta:</strong> no hace falta «deshacer» al final; la siguiente llamada a <code>_draw</code> la sobrescribe. Si dibujas la escena cada frame con los colores de día y remapeas al final, cambiar de fase es cambiar una variable.</li>
+        <li><strong>Qué mapear:</strong> elige colores clave (cielo, sol, hierba, casa, jugador) y llévalos a tonos coherentes. Los valores que no quieras tocar se mapean a sí mismos. Mira la tabla de la paleta para elegir destinos con contraste: si todo cae a 1 y 2, no se distingue nada.</li>
+        <li><strong>La demo interpola para que se vea el continuo:</strong> PICO-8 no interpola colores en una tabla. Lo habitual es conmutar entre 3–4 tablas o precalcular tablas intermedias en <code>_init</code> y avanzar por ellas.</li>
+        <li><strong>Flash de daño:</strong> una tabla con todos los índices a 8 (rojo) tiñe la pantalla entera. Para que parpadee <em>solo</em> un enemigo, usa la paleta de dibujo (0) alrededor del <code>spr()</code>: <code>pal(14,7)</code> … <code>spr(enemigo)</code> … <code>pal()</code>. Forzar el reset al final evita que el tinte se filtre al resto del dibujo.</li>
+        <li><strong>El HUD también se recolorea:</strong> con la paleta de pantalla, un texto blanco (7) se vuelve gris (6) de noche. Si el HUD debe quedar legible, déjalo en un color que no cambie o dibújalo después de restaurar la paleta… no se puede: la paleta de pantalla es global. Elige un mapeo que mantenga el contraste del HUD.</li>
+      </ul>
+    </div>
+  </article>
+
+  <!-- ======================= p8-fillp ======================= -->
+  <article class="recipe pico" id="p8-fillp">
+    <div class="recipe-head">
+      <div class="recipe-title-row"><span class="tag pico">PICO-8</span><span class="tag demo">▶ demo</span><h3>Luz (2): tramas y dithering con <code>fillp</code></h3></div>
+      <p class="recipe-lead">Sin canal alfa, la transparencia se finge con tramas de 4×4: dos colores que se mezclan a la vista. Es el truco para sombras suaves, halos de luz y degradados con la paleta fija. Pinta tu propia trama en el laboratorio y mira cómo se aplica a las formas.</p>
+    </div>
+    <div class="recipe-body">
+      <div class="demo" data-demo="p8-fillp">
+        <div class="screen">
+          <canvas></canvas>
+        </div>
+        <div class="demo-hint">Haz clic o arrastra las celdas de la rejilla 4×4 para activar bits. El número <code>0x…</code> es el valor que pasarías a <code>fillp()</code>. Prueba las tramas predefinidas y activa <strong>2º color transparente</strong> para ver la pseudo-transparencia.</div>
+        <div class="demo-bar">
+          <label>A <select data-param="colA"><option value="7" selected>7 · blanco</option><option value="15">15 · melocotón</option><option value="14">14 · rosa</option><option value="10">10 · amarillo</option><option value="11">11 · verde</option><option value="12">12 · azul</option><option value="13">13 · índigo</option><option value="6">6 · gris claro</option><option value="5">5 · gris oscuro</option><option value="4">4 · marrón</option><option value="8">8 · rojo</option><option value="9">9 · naranja</option><option value="0">0 · negro</option><option value="1">1 · azul oscuro</option><option value="2">2 · púrpura</option><option value="3">3 · verde oscuro</option></select></label>
+          <label>B <select data-param="colB"><option value="8" selected>8 · rojo</option><option value="0">0 · negro</option><option value="1">1 · azul oscuro</option><option value="2">2 · púrpura</option><option value="3">3 · verde oscuro</option><option value="4">4 · marrón</option><option value="5">5 · gris oscuro</option><option value="6">6 · gris claro</option><option value="7">7 · blanco</option><option value="9">9 · naranja</option><option value="10">10 · amarillo</option><option value="11">11 · verde</option><option value="12">12 · azul</option><option value="13">13 · índigo</option><option value="14">14 · rosa</option><option value="15">15 · melocotón</option></select></label>
+          <label><input type="checkbox" data-param="transp"> 2º color transparente</label>
+          <label><input type="checkbox" data-param="grid"> Rejilla 4 px</label>
+          <button class="btn" type="button" data-param="p25">25%</button>
+          <button class="btn" type="button" data-param="p50">Damero</button>
+          <button class="btn" type="button" data-param="lines">Rayas</button>
+          <button class="btn" type="button" data-param="p75">75%</button>
+          <button class="btn" type="button" data-param="solid">Sólido</button>
+        </div>
+      </div>
+      <div class="code-panel" data-lang="lua" data-file="luz_tramas.lua" data-cart="p8-fillp">
+<pre><code>-- Tramas de 4x4: 16 bits en orden de lectura (de arriba-izq a abajo-der).
+local p25=0x8421   -- 4 bits en diagonal (25 %)
+local p50=0x33cc   -- 8 bits en damero (50 %)
+local p75=0x7bde   -- 12 bits (75 %)
+
+function _draw()
+  cls(1)
+
+  -- Halo de luz por capas: de fuera hacia dentro, cada vez más denso.
+  -- Donde la trama es 0 NO se pinta: se ve la capa anterior.
+  fillp(p25+0.5) circfill(64,64,34,10)   -- +0.5 activa el bit de transparencia del 2º color
+  fillp(p50+0.5) circfill(64,64,26,10)
+  fillp(p75+0.5) circfill(64,64,19,10)
+  fillp(0)       circfill(64,64,12,10)   -- núcleo sólido
+
+  -- Pseudo-transparencia con el bit 0b0.100 (no pintar el 2º color):
+  fillp(0b0011001111001100.1)
+  rectfill(4,104,60,122,8)
+  fillp(0)                            -- restaurar siempre
+end</code></pre>
+      </div>
+    </div>
+    <div class="why">
+      <h4>Por qué se hace así</h4>
+      <ul>
+        <li><strong>Una trama 4×4 son 16 bits:</strong> cada bit es una celda, en orden de lectura empezando por el bit más alto (32768, 16384, 8192, 4096 / 2048, … / 8, 4, 2, 1). Bit a 1 = color principal; bit a 0 = segundo color (o transparente). <code>0x33cc</code> = damero; <code>0x8421</code> = 4 puntos en diagonal.</li>
+        <li><strong>La trama está anclada a la pantalla,</strong> no a la forma: dos <code>circfill</code> distintos comparten la misma alineación de 4 px. Por eso los degradados y las sombras se ven coherentes entre sí.</li>
+        <li><strong>Halos por acumulación:</strong> al dibujar de fuera hacia dentro, la capa exterior (25%) deja 3 de cada 4 píxeles sin tocar; la siguiente (50%) pinta la mitad de lo que queda y la de 75% casi todo lo demás. El resultado son 4 bandas de densidad: 25% → ~62% → ~91% → sólido (25 + 50% del resto + 75% del resto ≈ 91%). Por eso el centro se ve como un núcleo brillante.</li>
+        <li><strong>Pseudo-transparencia:</strong> el bit <code>0b0.100</code> hace que el segundo color no se dibuje; solo se pintan los bits a 1. Eso deja ver lo que hay debajo sin <code>palt</code> ni sprites: ideal para sombras, niebla, cristales o agua.</li>
+        <li><strong>Qué funciones lo respetan:</strong> <code>circ</code>, <code>circfill</code>, <code>rect</code>, <code>rectfill</code>, <code>oval</code>, <code>ovalfill</code>, <code>pset</code> y <code>line</code>. Para sprites (<code>spr</code>, <code>map</code>, <code>tline</code>) hay que activar el bit <code>0b0.010</code> y configurar la paleta secundaria (<code>pal(12, 0x87, 2)</code>): la trama se aplica a los píxeles cuyo color mapea a dos colores.</li>
+        <li><strong>El segundo color</strong> puede venir en los bits altos del parámetro de color (<code>fillp(pat); circfill(…, 0x4E)</code> = marrón y rosa) o fijarse con la paleta secundaria. El primer color es el <code>col</code> normal de la función.</li>
+        <li><strong>Cuesta CPU:</strong> cada píxel se decide con la trama. Úsalo en áreas pequeñas o en capas contadas, y mide con <code>stat(1)</code>. Y no olvides <code>fillp(0)</code> al terminar: la trama es estado de dibujo persistente (solo <code>reset()</code> o <code>fillp(0)</code> la quitan).</li>
+      </ul>
+    </div>
+  </article>
+
+  <!-- ======================= p8-audio ======================= -->
+  <article class="recipe pico" id="p8-audio">
+    <div class="recipe-head">
+      <div class="recipe-title-row"><span class="tag pico">PICO-8</span><span class="tag plain">referencia</span><h3>Audio, sistema y depuración</h3></div>
+      <p class="recipe-lead">PICO-8 tiene 4 canales de sonido, 64 efectos de hasta 32 notas y 64 patrones de música. Son un presupuesto escaso y fijo: planifícalo como los tokens. Aquí está lo que pide el manual y lo que usan los juegos de verdad.</p>
+    </div>
+    <div class="recipe-body text">
+      <div class="prose">
+        <h4>Disparar sonido</h4>
+        <p><code>sfx(n, canal, offset, largo)</code>. Con <code>canal = -1</code> (por defecto) PICO-8 elige un canal libre; con <code>-2</code> detiene ese sonido en todos los canales. <code>sfx(-1, canal)</code> para lo que suene en ese canal; <code>sfx(-1)</code> lo para todo. <code>music(n, fade_ms, mascara)</code> reserva canales para música con la máscara de bits (por ejemplo <code>7</code> = canales 0, 1 y 2).</p>
+        <h4>Medir y depurar</h4>
+        <ul>
+          <li><code>stat(1)</code> — CPU usada desde el último frame (1.0 = 100 %). <kbd>Ctrl</kbd>+<kbd>P</kbd> lo muestra en pantalla.</li>
+          <li><code>stat(0)</code> — memoria; <code>stat(7)</code> — fps actuales.</li>
+          <li><code>printh(valor)</code> — escribe en la consola del host; ideal para valores que no caben en 128×128.</li>
+          <li><code>assert(cond, "msg")</code> — para mientras desarrollas si algo no se cumple.</li>
+          <li><code>stat(46..57)</code> — qué SFX suena en cada canal (46..49), nota (50..53), patrón (54), total de patrones (55), ticks (56) y si suena música (<code>stat(57)</code>).</li>
+        </ul>
+      </div>
+      <div class="code-panel" data-lang="lua" data-file="audio_sistema.lua">
+<pre><code>-- 4 canales · 64 SFX · 64 patrones de música.
+function _init()
+  music(0, 0, 7)    -- patrón 0 en canales 0,1,2 (máscara 1|2|4)
+end
+
+-- El zine: sfx(0) al saltar, sfx(1) al chocar,
+-- sfx(1) al ganar, sfx(2) al perder.
+function jump()
+  sfx(0)            -- canal -1: PICO-8 elige uno libre
+end
+
+-- Motor: un SFX de una sola nota, retrigger mientras se empuja.
+-- El zine usa sfx(0) (canal automático; instrumento penúltimo, nota grave,
+-- velocidad 06). Para forzarlo a un canal fijo sería sfx(0, 2).
+function thrust_sound()
+  if btn(2) then sfx(0) end
+end
+
+function stop_everything()
+  sfx(-1)           -- detiene todo lo que suena
+  -- sfx(-2) suelta los bucles; music(-1) para la música
+end
+
+function _draw()
+  cls()
+  print("cpu "..stat(1),2,2,6)     -- 1.0 = 100 % de CPU
+  print("fps "..stat(7),2,10,6)
+  print("mem "..stat(0),2,18,6)
+end</code></pre>
+      </div>
+    </div>
+    <div class="why">
+      <h4>Por qué se hace así</h4>
+      <ul>
+        <li><strong>Los canales son el recurso:</strong> música (3 canales) + efectos (1–2 canales) es lo que cabe. La máscara de <code>music()</code> reserva canales para que un <code>sfx()</code> automático no pise la música; si pides un canal explícito, puedes reproducir un efecto encima aunque esté reservado.</li>
+        <li><strong>Retrigger vs bucle:</strong> el efecto de motor del zine se llama cada frame mientras empujas (<code>if btn(2) then sfx(0) end</code>) porque dura una sola nota: suena como un zumbido. Si lo fijas a un canal (p. ej. <code>sfx(0, 2)</code>) también funciona; un SFX largo llamado cada frame se reiniciaría y sonaría entrecortado, así que para eso usa un estado (<code>if not sonando then sfx(...) end</code>).</li>
+        <li><strong>Feedback inmediato:</strong> el zine pone sonido a cada acción importante (salto, choque, motor, victoria/derrota) porque es la mitad del «game feel» y cuesta muy pocos tokens (3 en <code>sfx(0)</code>).</li>
+        <li><strong>Mide antes de optimizar:</strong> <code>stat(1)</code> y <kbd>Ctrl</kbd>+<kbd>P</kbd> son la única verdad sobre si un cart aguanta en una máquina lenta. PICO-8 cobra ~2 ciclos por instrucción de una CPU virtual de 8 MHz, y los built-ins (dibujar sprites, rellenar) también cuestan.</li>
+        <li><strong>Para depurar en serio:</strong> <code>printh()</code> a la consola del host cuando el problema no se ve en pantalla, y <code>assert()</code> para romper pronto cuando una invariante se viola.</li>
+      </ul>
+    </div>
+  </article>
+
+  <!-- ======================= p8-gotchas ======================= -->
+  <article class="recipe pico" id="p8-gotchas">
+    <div class="recipe-head">
+      <div class="recipe-title-row"><span class="tag pico">PICO-8</span><span class="tag plain">lista negra</span><h3>Gotchas de PICO-8</h3></div>
+      <p class="recipe-lead">Los errores que más tiempo cuestan, sacados del manual (§5 «Quirks», §11) y de las APIs documentadas. Si algo se comporta raro, probablemente esté aquí.</p>
+    </div>
+    <div class="grid-cards">
+      <div class="card">
+        <div class="card-kicker">Tiempo y números</div>
+        <ul style="font-size:13.3px;color:var(--muted);padding-left:1.1em;margin:0">
+          <li><code>_update</code> = 30 fps; <code>_update60</code> = 60 fps con la mitad de CPU por frame.</li>
+          <li>No hay floats: punto fijo 16.16, máx ≈ 32767.99999. Un contador +1/frame desborda en ~18 min.</li>
+          <li><code>sin/cos</code> usan 0..1 como vuelta completa, y <code>sin()</code> está invertido (Y crece hacia abajo). <code>atan2</code> da 0..1.</li>
+          <li><code>flr</code>, <code>ceil</code>, <code>mid</code>, <code>min</code>, <code>max</code>, <code>abs</code>, <code>sqrt</code>: no son las de Lua, son las de PICO-8.</li>
+          <li><code>\</code> es división entera: <code>9\2 == 4</code>. <code>sgn(0)</code> devuelve 1, no 0.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-kicker">Entrada</div>
+        <ul style="font-size:13.3px;color:var(--muted);padding-left:1.1em;margin:0">
+          <li><code>btnp()</code> repite a los 15 frames y luego cada 4 (×2 a 60 fps). Ajuste: <code>poke(0x5f5c, n)</code> (retardo inicial; <code>255</code> = sin repetición) y <code>poke(0x5f5d, n)</code> (retardo entre repeticiones).</li>
+          <li><code>btnp()</code> se reinicia al inicio de <code>_update</code>/<code>_update60</code>: úsalo ahí, no en <code>_draw</code>.</li>
+          <li>Un mando físico no pulsa ← y → a la vez; no diseñes alrededor de eso.</li>
+          <li>Ratón/teclado = modo devkit (<code>poke(0x5f2d, flags)</code> + <code>stat(30..39)</code>), experimental. El manual no documenta <code>mouse()</code> ni <code>_btn</code>.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-kicker">Dibujo y color</div>
+        <ul style="font-size:13.3px;color:var(--muted);padding-left:1.1em;margin:0">
+          <li><code>pal(8,1)</code> NO es la paleta de pantalla: es <code>pal(c0=8, c1=1)</code> de dibujo. La de pantalla es <code>pal(tabla,1)</code>.</li>
+          <li><code>pal(tabla,1)</code> persiste hasta <code>pal(1)</code>, <code>pal()</code> o <code>reset()</code>. <code>pal()</code> también resetea <code>palt()</code>.</li>
+          <li>Tablas de paleta: 16 entradas, el índice 0 al final (<code>{c1,…,c15,c0}</code>).</li>
+          <li><code>cls()</code> limpia pantalla y clip, pero NO cámara, paleta ni <code>fillp</code>. Para todo: <code>reset()</code>.</li>
+          <li>La trama de <code>fillp</code> está anclada a la pantalla; recuerda <code>fillp(0)</code> al terminar.</li>
+          <li><code>print</code> sin x,y añade salto de línea y hace scroll por debajo de la línea 122 (salvo <code>poke(0x5f36,0x40)</code>).</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-kicker">Tablas, mapas y sprites</div>
+        <ul style="font-size:13.3px;color:var(--muted);padding-left:1.1em;margin:0">
+          <li>Arrays 1-based. <code>#</code>, <code>all</code>, <code>foreach</code>, <code>add</code>, <code>del</code> solo valen para arrays sin huecos; para el resto, <code>pairs</code>.</li>
+          <li><code>del(t, valor)</code> borra por VALOR; para borrar por índice es <code>deli(t, i)</code>.</li>
+          <li>La mitad inferior de la hoja de sprites y la del mapa comparten memoria. Usa una u otra al principio.</li>
+          <li><code>map()</code> no dibuja el sprite 0 (el «borrador»): <code>poke(0x5f36, 0x8)</code> lo cambia.</li>
+          <li>El argumento <code>layers</code> de <code>map()</code> es una máscara de banderas de sprite, no un número de capa.</li>
+          <li><code>fget(n,f)</code> lee una bandera; <code>fget(n)</code> devuelve el bitfield entero. <code>mget/pget/sget</code> fuera de límites devuelven 0.</li>
+          <li>Cadenas: se extraen con <code>sub(s,i,j)</code>; no se indexan con <code>s[i]</code>.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-kicker">Límites y publicación</div>
+        <ul style="font-size:13.3px;color:var(--muted);padding-left:1.1em;margin:0">
+          <li>8192 tokens por cart; <code>info()</code> muestra tokens y tamaño comprimido.</li>
+          <li>Para <code>.p8.png</code>/<code>.p8.rom</code> el código comprimido debe ser &lt; 15360 bytes (el total es 32k).</li>
+          <li>El editor solo muestra mayúsculas; el código Lua es insensible a mayúsculas/minúsculas.</li>
+          <li>4 canales, 64 SFX, 32 notas por SFX, 64 patrones de música.</li>
+          <li>Los canales reservados por <code>music()</code> sí pueden reproducir <code>sfx()</code> si pides el canal explícitamente.</li>
+          <li>Las dos primeras líneas <code>--</code> del código son el título y el autor del cart.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="callout info">
+      <span class="ct">Lo que el manual v0.2.7 no documenta</span>
+      <p>No busques en el manual oficial <code>mouse()</code>, la matriz de teclado <code>0x5f00..0x5f3d</code>, <code>_btn</code>, <code>_G</code>, <code>ipairs</code>, multitáctil ni funciones de colisión. Para ratón/teclado lo documentado es el modo devkit (<code>poke(0x5f2d, …)</code> + <code>stat(30..39)</code>); para colisiones, <code>mget</code>/<code>fget</code> y tus propias cajas (recetas de tiles y disparos).</p>
+    </div>
+  </article>
+</section>
+
+    <nav class="pager" aria-label="Página anterior y siguiente"><a class="pager-prev" href="incrementales.html"><span>← Anterior</span>Incrementales</a><a class="pager-next" href="godot.html"><span>Siguiente →</span>Godot 4 · Tutoriales</a></nav>
+    <footer class="footer">
+      <span>Manual de Campo · Guía de Game Dev · <span id="year">2026</span> · Página <strong>PICO-8 · Manual oficial</strong></span>
+      <span>Fuentes: manual PICO-8 v0.2.7 · godot-docs · zine MBoffin Issue 1 · bibliografía en <a href="chuleta.html#fuentes">Fuentes</a></span>
+    </footer>
+  </main>
+</div>
+<script>/* ============================================================
+   Runtime de interfaz: navegación, tema, resaltado de código,
+   copiar/descargar, paleta, checklist de skills.
+   ============================================================ */
+(() => {
+  'use strict';
+
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+
+  /* ---------- utilidades ---------- */
+  const escHtml = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+  const P8_PALETTE = [
+    ['#000000', '0', 'negro'], ['#1D2B53', '1', 'azul oscuro'], ['#7E2553', '2', 'púrpura oscuro'], ['#008751', '3', 'verde oscuro'],
+    ['#AB5236', '4', 'marrón'], ['#5F574F', '5', 'gris oscuro'], ['#C2C3C7', '6', 'gris claro'], ['#FFF1E8', '7', 'blanco'],
+    ['#FF004D', '8', 'rojo'], ['#FFA300', '9', 'naranja'], ['#FFEC27', '10', 'amarillo'], ['#00E436', '11', 'verde'],
+    ['#29ADFF', '12', 'azul'], ['#83769C', '13', 'índigo'], ['#FF77A8', '14', 'rosa'], ['#FFCCAA', '15', 'melocotón'],
+  ];
+
+  /* ---------- toast ---------- */
+  let toastTimer = null;
+  function toast(msg) {
+    let el = $('#toast');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'toast';
+      el.setAttribute('role', 'status');
+      el.setAttribute('aria-live', 'polite');
+      el.style.cssText = 'position:fixed;left:50%;bottom:26px;transform:translate(-50%,14px);z-index:200;' +
+        'background:#e9edfb;color:#101322;padding:9px 16px;border-radius:10px;font-size:13px;font-weight:600;' +
+        'box-shadow:0 10px 30px rgba(0,0,0,.45);opacity:0;transition:opacity .18s,transform .18s;pointer-events:none;max-width:88vw;text-align:center;';
+      document.body.appendChild(el);
+    }
+    el.textContent = msg;
+    requestAnimationFrame(() => { el.style.opacity = '1'; el.style.transform = 'translate(-50%,0)'; });
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { el.style.opacity = '0'; el.style.transform = 'translate(-50%,14px)'; }, 1900);
+  }
+  window.__gdmToast = toast;
+
+  async function copyText(text) {
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+    } catch (_) { /* fallback */ }
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.cssText = 'position:fixed;left:-9999px;top:0;';
+      document.body.appendChild(ta);
+      ta.focus(); ta.select();
+      const ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    } catch (_) { return false; }
+  }
+  window.__gdmCopy = copyText;
+
+  /* ---------- resaltado de sintaxis ---------- */
+  const LUA_KW = new Set(('and break do else elseif end false for function goto if in local nil not or repeat return then true until while').split(' '));
+  const LUA_BI = new Set(('btn btnp cls pset pget sget sset fget fset print cursor color circ circfill oval ovalfill line rect rectfill rrect rrectfill pal palt fillp spr sspr map mget mset tline camera clip cls add del deli count all foreach pairs flr ceil cos sin atan2 sqrt abs rnd srand mid min max t time stat sfx music poke peek memcpy memset sub tostr tonum split stop run reset flip assert'.split(' ')));
+  const GD_KW = new Set(('func var const static extends class_name signal func if elif else for while match return and or not in is as pass break continue await class enum').split(' '));
+  const GD_BI = new Set(('Vector2 Vector2i Vector3 Color Input InputEvent CharacterBody2D Node2D Sprite2D PointLight2D CanvasModulate LightOccluder2D GradientTexture2D Texture2D Camera2D RayCast2D Area2D CollisionShape2D Timer Tween create_tween move_toward clamp lerp lerp_angle abs min max sign exp randf randi randi_range randf_range deg_to_rad rad_to_deg sin cos PI TAU INF'.split(' ')));
+  const GLSL_KW = new Set(('shader_type uniform varying void bool float int vec2 vec3 vec4 mat2 mat3 mat4 return if else in out inout const true false discard struct').split(' '));
+  const GLSL_BI = new Set(('canvas_item source_color hint_range UV TIME COLOR TEXTURE TEXTURE_PIXEL_SIZE SCREEN_UV VERTEX FRAGCOORD LIGHT_VERTEX SHADOW_VERTEX LIGHT_COLOR LIGHT_ENERGY LIGHT_DIRECTION LIGHT mix floor smoothstep clamp step fract sin cos length normalize texture dot').split(' '));
+  const JS_KW = new Set(('const let var function return if else for while of in new class extends this true false null undefined async await try catch switch case break continue typeof throw import export default').split(' '));
+  const JS_BI = new Set(('Math Array Object Set Map Number String Boolean JSON console document window requestAnimationFrame cancelAnimationFrame performance localStorage parseInt parseFloat isFinite isNaN Date Infinity NaN undefined').split(' '));
+  const LANG_LABEL = {
+    lua: 'PICO-8 Lua', gd: 'GDScript 4', glsl: 'Godot Shader', js: 'JavaScript',
+    text: 'Texto', pseudo: 'Pseudocódigo', bash: 'Terminal',
+  };
+  const LANG_FILE = { lua: 'main.lua', gd: 'script.gd', glsl: 'efecto.gdshader', js: 'script.js', text: 'notas.txt', pseudo: 'algoritmo.pseudo', bash: 'comandos.sh' };
+
+  function highlight(code, lang) {
+    if (lang !== 'lua' && lang !== 'gd' && lang !== 'glsl' && lang !== 'js') return escHtml(code);
+    const isLua = lang === 'lua';
+    const isGlsl = lang === 'glsl';
+    const isJs = lang === 'js';
+    const kw = isLua ? LUA_KW : isGlsl ? GLSL_KW : isJs ? JS_KW : GD_KW;
+    const bi = isLua ? LUA_BI : isGlsl ? GLSL_BI : isJs ? JS_BI : GD_BI;
+    const re = isLua
+      ? /(--[^\n]*)|("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|(@?[A-Za-z_]\w*)|\b(0x[0-9a-fA-F]+|\d+(?:\.\d+)?)\b/g
+      : isGlsl || isJs
+        ? /(\/\/[^\n]*)|("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|`(?:\\.|[^`\\])*`)|([A-Za-z_$]\w*)|\b(\d+(?:\.\d+)?)\b/g
+        : /(#[^\n]*)|("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|(@?[A-Za-z_]\w*)|\b(0x[0-9a-fA-F]+|\d+(?:\.\d+)?)\b/g;
+    let out = '';
+    let last = 0;
+    let m;
+    while ((m = re.exec(code)) !== null) {
+      if (m.index > last) out += escHtml(code.slice(last, m.index));
+      last = re.lastIndex;
+      const tok = m[0];
+      if (m[1] !== undefined) {
+        out += `<span class="tok-c">${escHtml(tok)}</span>`;
+      } else if (m[2] !== undefined) {
+        out += `<span class="tok-s">${escHtml(tok)}</span>`;
+      } else if (m[3] !== undefined) {
+        if (tok.startsWith('@')) {
+          out += `<span class="tok-k">${escHtml(tok)}</span>`;
+        } else {
+          const next = code.slice(re.lastIndex).match(/^\s*\(/);
+          if (kw.has(tok)) out += `<span class="tok-k">${escHtml(tok)}</span>`;
+          else if (bi.has(tok) || next) out += `<span class="tok-f">${escHtml(tok)}</span>`;
+          else out += escHtml(tok);
+        }
+      } else if (m[4] !== undefined) {
+        out += `<span class="tok-n">${escHtml(tok)}</span>`;
+      } else {
+        out += escHtml(tok);
+      }
+    }
+    if (last < code.length) out += escHtml(code.slice(last));
+    return out;
+  }
+  window.__gdmHighlight = highlight;
+
+  /* ---------- utilidades de código ---------- */
+  function rawCode(panel) {
+    const codeEl = panel.querySelector('pre code');
+    return codeEl ? codeEl.textContent.replace(/\n+$/, '') : '';
+  }
+
+  function buildCart(code, gfx) {
+    let out = 'pico-8 cartridge // http://www.pico-8.com\nversion 42\n__lua__\n' + code + '\n';
+    if (gfx && gfx.length) {
+      out += '__gfx__\n' + gfx.join('\n') + '\n';
+    }
+    return out;
+  }
+
+  function downloadBlob(name, text, type = 'text/plain') {
+    const blob = new Blob([text], { type });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+  }
+
+  function initCodePanels() {
+    $$('.code-panel').forEach((panel) => {
+      const codeEl = panel.querySelector('pre code');
+      if (!codeEl) return;
+      const raw = codeEl.textContent.replace(/^\n+/, '').replace(/\n+$/, '');
+      const lang = panel.dataset.lang || 'lua';
+      const file = panel.dataset.file || LANG_FILE[lang] || 'main.lua';
+      const cart = panel.dataset.cart || '';
+      codeEl.innerHTML = highlight(raw, lang);
+
+      if (!panel.querySelector('.code-head')) {
+        const head = document.createElement('div');
+        head.className = 'code-head';
+        const langLabel = LANG_LABEL[lang] || lang;
+        head.innerHTML = `<span class="lang">${langLabel}</span>` +
+          `<span class="file">${escHtml(file)}</span><span class="spacer"></span>`;
+        const copyBtn = document.createElement('button');
+        copyBtn.type = 'button'; copyBtn.textContent = 'Copiar';
+        copyBtn.addEventListener('click', async () => {
+          const ok = await copyText(rawCode(panel));
+          copyBtn.textContent = ok ? '¡Copiado!' : 'No se pudo';
+          copyBtn.classList.toggle('ok', ok);
+          setTimeout(() => { copyBtn.textContent = 'Copiar'; copyBtn.classList.remove('ok'); }, 1400);
+        });
+        head.appendChild(copyBtn);
+        if (cart) {
+          const dl = document.createElement('button');
+          dl.type = 'button'; dl.textContent = 'Descargar .p8';
+          dl.title = 'Cartucho PICO-8 listo para abrir con LOAD';
+          dl.addEventListener('click', () => {
+            const gfx = (window.P8_CART_GFX || {})[cart] || null;
+            downloadBlob(cart.replace(/^p8-/, '') + '.p8', buildCart(rawCode(panel), gfx), 'text/plain');
+            toast('Cartucho .p8 descargado · ábrelo con LOAD');
+          });
+          head.appendChild(dl);
+        }
+        panel.insertBefore(head, panel.firstChild);
+      }
+    });
+  }
+
+  /* ---------- navegación ---------- */
+  function initNav() {
+    const body = document.body;
+    const menuBtn = $('#menuBtn');
+    const scrim = $('#scrim');
+    const closeNav = () => body.classList.remove('nav-open');
+    if (menuBtn) menuBtn.addEventListener('click', () => body.classList.toggle('nav-open'));
+    if (scrim) scrim.addEventListener('click', closeNav);
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeNav(); });
+
+    const links = $$('.nav a[href^="#"]');
+    const targets = links
+      .map((a) => ({ a, el: document.getElementById(a.getAttribute('href').slice(1)) }))
+      .filter((x) => x.el);
+
+    links.forEach((a) => a.addEventListener('click', () => { if (window.innerWidth <= 900) closeNav(); }));
+
+    let ticking = false;
+    function updateActive() {
+      ticking = false;
+      const y = window.scrollY + 130;
+      let current = null;
+      for (const t of targets) {
+        const top = t.el.getBoundingClientRect().top + window.scrollY;
+        if (top <= y) current = t;
+        else break;
+      }
+      if (!current && targets.length) current = targets[0];
+      links.forEach((a) => a.classList.remove('active'));
+      if (current) {
+        current.a.classList.add('active');
+        // si es una subsección, marcar también el enlace de capítulo
+        $$('.nav a[data-chapter="' + (current.a.dataset.chapter || '') + '"]').forEach((a) => {
+          if (a !== current.a && current.a.dataset.sub === '1') a.classList.add('active');
+        });
+      }
+    }
+    window.addEventListener('scroll', () => {
+      if (!ticking) { ticking = true; requestAnimationFrame(updateActive); }
+    }, { passive: true });
+    window.addEventListener('resize', updateActive);
+    updateActive();
+  }
+
+  /* ---------- tema ---------- */
+  function initTheme() {
+    const root = document.documentElement;
+    const btn = $('#themeBtn');
+    let saved = null;
+    try { saved = localStorage.getItem('gdm-theme'); } catch (_) {}
+    if (saved === 'light') root.setAttribute('data-theme', 'light');
+    const sync = () => {
+      const light = root.getAttribute('data-theme') === 'light';
+      if (btn) { btn.textContent = light ? '☀' : '☾'; btn.title = light ? 'Tema oscuro' : 'Tema claro'; }
+    };
+    sync();
+    if (btn) btn.addEventListener('click', () => {
+      const light = root.getAttribute('data-theme') === 'light';
+      if (light) root.removeAttribute('data-theme'); else root.setAttribute('data-theme', 'light');
+      try { localStorage.setItem('gdm-theme', light ? 'dark' : 'light'); } catch (_) {}
+      sync();
+    });
+  }
+
+  /* ---------- paleta ---------- */
+  function initPalette() {
+    $$('[data-palette]').forEach((grid) => {
+      if (grid.children.length) return;
+      P8_PALETTE.forEach(([hex, idx, name]) => {
+        const d = document.createElement('div');
+        d.className = 'pal';
+        d.innerHTML = `<button type="button" class="copy-hex" title="Copiar ${hex}" aria-label="Copiar ${hex}">` +
+          `<div class="swatch" style="background:${hex}"></div>` +
+          `<div class="meta"><b>${idx}</b>${name}<br>${hex.toLowerCase()}</div></button>`;
+        d.querySelector('button').addEventListener('click', async () => {
+          await copyText(hex.toLowerCase());
+          toast(`Color ${idx} (${hex.toLowerCase()}) copiado`);
+        });
+        grid.appendChild(d);
+      });
+    });
+  }
+
+  /* ---------- checklist de skills ---------- */
+  function initSkills() {
+    const inputs = $$('.skill input[data-skill]');
+    if (!inputs.length) return;
+    let state = {};
+    try { state = JSON.parse(localStorage.getItem('gdm-skills') || '{}') || {}; } catch (_) {}
+    const fill = $('#skillFill');
+    const text = $('#skillText');
+    const update = () => {
+      const done = inputs.filter((i) => i.checked).length;
+      const pct = Math.round((done / inputs.length) * 100);
+      if (fill) fill.style.width = pct + '%';
+      if (text) text.textContent = `${done} / ${inputs.length} · ${pct}%`;
+    };
+    inputs.forEach((inp) => {
+      const id = inp.dataset.skill;
+      inp.checked = !!state[id];
+      inp.addEventListener('change', () => {
+        state[id] = inp.checked;
+        try { localStorage.setItem('gdm-skills', JSON.stringify(state)); } catch (_) {}
+        update();
+      });
+    });
+    update();
+    const reset = $('#skillReset');
+    if (reset) reset.addEventListener('click', () => {
+      inputs.forEach((i) => { i.checked = false; state[i.dataset.skill] = false; });
+      try { localStorage.setItem('gdm-skills', '{}'); } catch (_) {}
+      update();
+      toast('Progreso reiniciado');
+    });
+  }
+
+  /* ---------- contadores ---------- */
+  function initCounts() {
+    // En multipágina los totales globales los inyecta el build ({{TOTAL_*}}).
+    const recipes = $$('.recipe').length;
+    const demos = $$('[data-demo]').length;
+    const chapters = $$('section.chapter').length;
+    // Solo rellena contadores de esta página si existen y no son estáticos.
+    if (!$$('[data-count]').length) return;
+    $$('[data-count="recipes"]').forEach((el) => { el.textContent = recipes; });
+    $$('[data-count="demos"]').forEach((el) => { el.textContent = demos; });
+    $$('[data-count="chapters"]').forEach((el) => { el.textContent = chapters; });
+  }
+
+  function init() {
+    initTheme();
+    initNav();
+    initCodePanels();
+    initPalette();
+    initSkills();
+    initCounts();
+    // año / footer
+    const y = $('#year'); if (y) y.textContent = String(new Date().getFullYear());
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+
+/* ============================================================
+   Interacciones DOM: pestañas, filtros y constructor MDA.
+   ============================================================ */
+(() => {
+  'use strict';
+
+  const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+
+  /* ---------- pestañas ---------- */
+  function initTabs() {
+    $$('[data-tabs]').forEach((tabs) => {
+      const buttons = $$('.tab-btn', tabs);
+      const panels = $$('.tab-panel', tabs);
+      const activate = (id) => {
+        buttons.forEach((b) => {
+          const on = b.dataset.tab === id;
+          b.classList.toggle('active', on);
+          b.setAttribute('aria-selected', on ? 'true' : 'false');
+        });
+        panels.forEach((p) => p.classList.toggle('active', p.dataset.panel === id));
+      };
+      buttons.forEach((b) => {
+        b.addEventListener('click', () => activate(b.dataset.tab));
+        b.addEventListener('keydown', (e) => {
+          if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+          const i = buttons.indexOf(b);
+          const next = buttons[(i + (e.key === 'ArrowRight' ? 1 : buttons.length - 1)) % buttons.length];
+          next.focus(); activate(next.dataset.tab);
+        });
+      });
+      if (buttons.length) activate(buttons.find((b) => b.classList.contains('active'))?.dataset.tab || buttons[0].dataset.tab);
+    });
+  }
+
+  /* ---------- filtros ---------- */
+  function initFilters() {
+    $$('[data-filter-group]').forEach((group) => {
+      const buttons = $$('.filter-btn', group);
+      const scope = group.closest('[data-filter-scope]') || group.parentElement;
+      const items = $$('[data-filter-item]', scope);
+      const apply = (filter) => {
+        buttons.forEach((b) => b.classList.toggle('active', b.dataset.filter === filter));
+        items.forEach((item) => {
+          const tags = (item.dataset.tags || '').split(/\s+/);
+          item.classList.toggle('is-hidden', filter !== 'all' && !tags.includes(filter));
+        });
+      };
+      buttons.forEach((b) => b.addEventListener('click', () => apply(b.dataset.filter)));
+      apply(buttons.find((b) => b.classList.contains('active'))?.dataset.filter || 'all');
+    });
+  }
+
+  /* ---------- constructor MDA ---------- */
+  const MDA_MAP = {
+    coyote: {
+      dynamics: ['perdona errores de timing', 'el jugador arriesga saltos al borde', 'menos frustración en huecos'],
+      aesthetics: ['Competencia', 'Sensación de control', 'Desafío justo'],
+    },
+    risk: {
+      dynamics: ['el jugador decide cuándo arriesgar', 'tensión creciente', 'codicia vs seguridad'],
+      aesthetics: ['Tensión', 'Suspense', 'Emoción'],
+    },
+    economy: {
+      dynamics: ['trade-offs entre gastar y ahorrar', 'crecimiento compuesto', 'decisiones cada vez más espaciadas'],
+      aesthetics: ['Estrategia', 'Progresión', 'Expresión'],
+    },
+    rng: {
+      dynamics: ['rachas buenas y malas', 'necesidad de gestionar varianza', 'momentos memorables'],
+      aesthetics: ['Sorpresa', 'Drama', 'Azar'],
+    },
+    skill: {
+      dynamics: ['el dominio mejora los resultados', 'curva de aprendizaje', 'maestría visible'],
+      aesthetics: ['Maestría', 'Competencia', 'Logro'],
+    },
+    progression: {
+      dynamics: ['objetivos a corto y largo plazo', 'poda y reinicio', 'optimización del build'],
+      aesthetics: ['Logro', 'Fantasía', 'Progresión'],
+    },
+    combo: {
+      dynamics: ['ritmo y encadenamiento', 'feedback inmediato', 'castigo por pausa'],
+      aesthetics: ['Flow', 'Expresión', 'Sensación rítmica'],
+    },
+    social: {
+      dynamics: ['coordinación', 'comparación', 'ayuda mutua'],
+      aesthetics: ['Compañerismo', 'Estatus', 'Comunidad'],
+    },
+    hidden: {
+      dynamics: ['especulación', 'deducción', 'información asimétrica'],
+      aesthetics: ['Misterio', 'Descubrimiento', 'Bloqueo'],
+    },
+    procedural: {
+      dynamics: ['cada partida es distinta', 'improvisación', 'no se puede memorizar'],
+      aesthetics: ['Descubrimiento', 'Variedad', 'Sorpresa'],
+    },
+  };
+
+  function initMDA() {
+    $$('[data-mda]').forEach((widget) => {
+      const checks = $$('input[type="checkbox"][data-mda-mech]', widget);
+      const out = widget.querySelector('[data-mda-out]');
+      if (!checks.length || !out) return;
+      const render = () => {
+        const picked = checks.filter((c) => c.checked).map((c) => c.dataset.mdaMech);
+        if (!picked.length) {
+          out.innerHTML = '<p class="mda-empty">Marca una o varias mecánicas para ver qué dinámicas generan y qué estéticas producen.</p>';
+          return;
+        }
+        const dyn = [];
+        const aes = new Set();
+        picked.forEach((k) => {
+          const m = MDA_MAP[k];
+          if (!m) return;
+          m.dynamics.forEach((d) => dyn.push(d));
+          m.aesthetics.forEach((a) => aes.add(a));
+        });
+        out.innerHTML =
+          `<h4>Mecánicas elegidas</h4><div>${picked.map((k) => {
+            const lbl = checks.find((c) => c.dataset.mdaMech === k);
+            return `<span class="mda-tag">${lbl ? lbl.closest('label').querySelector('b').textContent : k}</span>`;
+          }).join('')}</div>` +
+          `<h4>Dinámicas emergentes (el comportamiento real)</h4><ul>${dyn.map((d) => `<li>${d}</li>`).join('')}</ul>` +
+          `<h4>Estéticas que el jugador siente</h4><div>${[...aes].map((a) => `<span class="mda-tag">${a}</span>`).join('')}</div>`;
+      };
+      checks.forEach((c) => c.addEventListener('change', render));
+      render();
+    });
+  }
+
+  function init() {
+    initTabs();
+    initFilters();
+    initMDA();
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+
+/* ============================================================
+   Motor de demos en canvas + utilidades PICO-8 (paleta, fuente
+   3x5, sprites, patrones de trama FILLP, cartuchos .p8).
+   ============================================================ */
+(() => {
+  'use strict';
+
+  /* Paleta oficial de PICO-8 (16 colores) */
+  const P8 = [
+    '#000000', '#1d2b53', '#7e2553', '#008751',
+    '#ab5236', '#5f574f', '#c2c3c7', '#fff1e8',
+    '#ff004d', '#ffa300', '#ffec27', '#00e436',
+    '#29adff', '#83769c', '#ff77a8', '#ffccaa',
+  ];
+  window.P8 = P8;
+  window.P8_CART_GFX = window.P8_CART_GFX || {};
+
+  /* ---------- fuente 3x5 ---------- */
+  const FONT = {
+    ' ': ['000', '000', '000', '000', '000'],
+    'A': ['010', '101', '111', '101', '101'],
+    'B': ['110', '101', '110', '101', '110'],
+    'C': ['011', '100', '100', '100', '011'],
+    'D': ['110', '101', '101', '101', '110'],
+    'E': ['111', '100', '110', '100', '111'],
+    'F': ['111', '100', '110', '100', '100'],
+    'G': ['011', '100', '101', '101', '011'],
+    'H': ['101', '101', '111', '101', '101'],
+    'I': ['111', '010', '010', '010', '111'],
+    'J': ['001', '001', '001', '101', '010'],
+    'K': ['101', '101', '110', '101', '101'],
+    'L': ['100', '100', '100', '100', '111'],
+    'M': ['101', '111', '111', '101', '101'],
+    'N': ['110', '101', '101', '101', '101'],
+    'O': ['010', '101', '101', '101', '010'],
+    'P': ['110', '101', '110', '100', '100'],
+    'Q': ['010', '101', '101', '110', '011'],
+    'R': ['110', '101', '110', '101', '101'],
+    'S': ['011', '100', '010', '001', '110'],
+    'T': ['111', '010', '010', '010', '010'],
+    'U': ['101', '101', '101', '101', '111'],
+    'V': ['101', '101', '101', '101', '010'],
+    'W': ['101', '101', '111', '111', '101'],
+    'X': ['101', '101', '010', '101', '101'],
+    'Y': ['101', '101', '010', '010', '010'],
+    'Z': ['111', '001', '010', '100', '111'],
+    '0': ['111', '101', '101', '101', '111'],
+    '1': ['010', '110', '010', '010', '111'],
+    '2': ['110', '001', '010', '100', '111'],
+    '3': ['110', '001', '010', '001', '110'],
+    '4': ['101', '101', '111', '001', '001'],
+    '5': ['111', '100', '110', '001', '110'],
+    '6': ['011', '100', '111', '101', '111'],
+    '7': ['111', '001', '010', '010', '010'],
+    '8': ['111', '101', '111', '101', '111'],
+    '9': ['111', '101', '111', '001', '110'],
+    '.': ['000', '000', '000', '000', '010'],
+    ',': ['000', '000', '000', '010', '100'],
+    ':': ['000', '010', '000', '010', '000'],
+    '!': ['010', '010', '010', '000', '010'],
+    '?': ['110', '001', '010', '000', '010'],
+    '-': ['000', '000', '111', '000', '000'],
+    '+': ['000', '010', '111', '010', '000'],
+    '/': ['001', '001', '010', '100', '100'],
+    '%': ['101', '001', '010', '100', '101'],
+    '=': ['000', '111', '000', '111', '000'],
+    '(': ['010', '100', '100', '100', '010'],
+    ')': ['010', '001', '001', '001', '010'],
+    '[': ['110', '100', '100', '100', '110'],
+    ']': ['011', '001', '001', '001', '011'],
+    '#': ['101', '111', '101', '111', '101'],
+    '_': ['000', '000', '000', '000', '111'],
+    "'": ['010', '010', '000', '000', '000'],
+    '*': ['000', '101', '010', '101', '000'],
+    '>': ['100', '010', '001', '010', '100'],
+    '<': ['001', '010', '100', '010', '001'],
+  };
+  const FONT_MISSING = ['111', '101', '101', '101', '111'];
+
+  function drawText(ctx, str, x, y, color, scale = 1) {
+    str = String(str).toUpperCase();
+    ctx.fillStyle = typeof color === 'number' ? P8[color] : color;
+    let cx = Math.round(x);
+    const cy = Math.round(y);
+    for (const ch of str) {
+      const g = FONT[ch] || FONT_MISSING;
+      for (let row = 0; row < 5; row++) {
+        const line = g[row];
+        for (let col = 0; col < 3; col++) {
+          if (line[col] === '1') ctx.fillRect(cx + col * scale, cy + row * scale, scale, scale);
+        }
+      }
+      cx += 4 * scale;
+    }
+  }
+  const textWidth = (str, scale = 1) => String(str).length * 4 * scale - scale;
+
+  /* ---------- sprites ---------- */
+  function makeSprite(rows) {
+    const h = rows.length, w = rows[0].length;
+    const c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    const x = c.getContext('2d');
+    for (let y = 0; y < h; y++) {
+      for (let i = 0; i < w; i++) {
+        const ch = rows[y][i];
+        if (ch === '.' || ch === ' ') continue;
+        x.fillStyle = P8[parseInt(ch, 16)] || '#f0f';
+        x.fillRect(i, y, 1, 1);
+      }
+    }
+    return c;
+  }
+  function drawSprite(ctx, spr, x, y, flipX = false, flipY = false) {
+    const w = spr.width, h = spr.height;
+    ctx.save();
+    ctx.translate(Math.round(x) + (flipX ? w : 0), Math.round(y) + (flipY ? h : 0));
+    ctx.scale(flipX ? -1 : 1, flipY ? -1 : 1);
+    ctx.drawImage(spr, 0, 0);
+    ctx.restore();
+  }
+
+  /* ---------- tramas 4x4 (FILLP) ---------- */
+  function bitsFromInt(n) {
+    const bits = [];
+    for (let i = 0; i < 16; i++) bits.push(Boolean(n & (1 << (15 - i))));
+    return bits;
+  }
+  function intFromBits(bits) {
+    let n = 0;
+    for (let i = 0; i < 16; i++) if (bits[i]) n |= (1 << (15 - i));
+    return n;
+  }
+  /* Crea un patrón repetible 4x4 (anclado al origen del canvas). */
+  function makePattern(ctx, bits, colorA, colorB, transparentB = false) {
+    const tile = document.createElement('canvas');
+    tile.width = 4; tile.height = 4;
+    const t = tile.getContext('2d');
+    for (let i = 0; i < 16; i++) {
+      const x = i % 4, y = (i / 4) | 0;
+      if (bits[i]) { t.fillStyle = colorA; t.fillRect(x, y, 1, 1); }
+      else if (!transparentB && colorB) { t.fillStyle = colorB; t.fillRect(x, y, 1, 1); }
+    }
+    return ctx.createPattern(tile, 'repeat');
+  }
+
+  /* Genera las 8 primeras filas de __gfx__ (4 sprites de 8x8: 0..3). */
+  function makeGfx4(frames) {
+    const rows = [];
+    for (let y = 0; y < 8; y++) {
+      let row = '';
+      for (let s = 0; s < 4; s++) {
+        const line = (frames[s] && frames[s][y] ? frames[s][y] : '........');
+        row += line.replace(/\./g, '0').slice(0, 8).padEnd(8, '0');
+      }
+      rows.push(row.padEnd(128, '0'));
+    }
+    return rows;
+  }
+  window.P8H = { drawText, textWidth, makeSprite, drawSprite, makePattern, bitsFromInt, intFromBits, makeGfx4 };
+
+  /* ---------- registro de demos ---------- */
+  const defs = {};
+  function defineDemo(id, def) { defs[id] = def; }
+  window.__gdmDefineDemo = defineDemo;
+
+  const KEY_CODES = new Set([
+    'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space', 'Enter', 'Tab',
+    'ShiftLeft', 'ShiftRight',
+    'KeyA', 'KeyB', 'KeyC', 'KeyD', 'KeyE', 'KeyF', 'KeyG', 'KeyH', 'KeyI', 'KeyJ', 'KeyK', 'KeyL', 'KeyM',
+    'KeyN', 'KeyO', 'KeyP', 'KeyQ', 'KeyR', 'KeyS', 'KeyT', 'KeyU', 'KeyV', 'KeyW', 'KeyX', 'KeyY', 'KeyZ',
+    'Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5',
+  ]);
+  const BTN_CODES = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'KeyZ', 'KeyX'];
+
+  function bootDemos() {
+    window.__gdmDemos = window.__gdmDemos || {};
+    const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    document.querySelectorAll('[data-demo]').forEach((root) => {
+      const id = root.dataset.demo;
+      const def = defs[id];
+      const canvas = root.querySelector('canvas');
+      if (!canvas) return;
+      if (!def) { console.warn('[gdm] demo sin definición:', id); return; }
+
+      const ctx = canvas.getContext('2d');
+      const [W, H] = def.size || [128, 128];
+      canvas.width = W; canvas.height = H;
+      canvas.classList.toggle('pixel', def.pixel !== false);
+      ctx.imageSmoothingEnabled = def.pixel === false;
+
+      const interactive = !!def.keys;
+      if (interactive) {
+        canvas.tabIndex = 0;
+        canvas.setAttribute('role', 'application');
+        canvas.setAttribute('aria-label', def.label || 'Demo interactiva');
+      }
+
+      const keys = new Set();
+      const vkeys = new Set();
+      let prev = new Set();
+      const pointer = { x: W / 2, y: H / 2, down: false, inside: false };
+      const clickHandlers = [];
+      const paramHandlers = [];
+
+      const q = (name) => root.querySelector('[data-param="' + name + '"]');
+      const env = {
+        root, canvas, ctx, W, H, P8, pointer, q,
+        down: (code) => keys.has(code) || vkeys.has(code),
+        just: (code) => (keys.has(code) || vkeys.has(code)) && !prev.has(code),
+        btn: (i) => keys.has(BTN_CODES[i]) || vkeys.has(BTN_CODES[i]),
+        btnp: (i) => (keys.has(BTN_CODES[i]) || vkeys.has(BTN_CODES[i])) && !prev.has(BTN_CODES[i]),
+        val: (name, d) => {
+          const el = q(name);
+          if (!el) return d;
+          if (el.type === 'checkbox') return el.checked;
+          if (el.type === 'range' || el.type === 'number') return parseFloat(el.value);
+          return el.value;
+        },
+        flag: (name, d = true) => {
+          const el = q(name);
+          return el ? (el.type === 'checkbox' ? el.checked : true) : d;
+        },
+        onParam: (name, ev, fn) => {
+          const el = q(name);
+          if (!el) return;
+          el.addEventListener(ev, fn);
+          paramHandlers.push([el, ev, fn]);
+        },
+        onPointerDown: (fn) => clickHandlers.push(fn),
+        // helpers de dibujo PICO-8
+        text: (s, x, y, c, sc = 1) => drawText(ctx, s, x, y, c, sc),
+        sprite: (art, x, y, fx = false, fy = false) => drawSprite(ctx, art, x, y, fx, fy),
+        // color con paleta remapeada
+        pal: (idx, map) => P8[map ? map[idx] : idx],
+      };
+
+      function logical(e) {
+        const r = canvas.getBoundingClientRect();
+        return {
+          x: (e.clientX - r.left) / r.width * W,
+          y: (e.clientY - r.top) / r.height * H,
+        };
+      }
+
+      /* teclado */
+      if (interactive) {
+        canvas.addEventListener('keydown', (e) => {
+          if (!KEY_CODES.has(e.code)) return;
+          e.preventDefault();
+          keys.add(e.code);
+        });
+        canvas.addEventListener('keyup', (e) => {
+          if (KEY_CODES.has(e.code)) { e.preventDefault(); keys.delete(e.code); }
+        });
+        canvas.addEventListener('blur', () => keys.clear());
+        canvas.addEventListener('focus', () => root.classList.add('focus'));
+        canvas.addEventListener('blur', () => root.classList.remove('focus'));
+      }
+
+      /* ratón / táctil */
+      canvas.addEventListener('pointermove', (e) => {
+        const p = logical(e);
+        pointer.x = p.x; pointer.y = p.y; pointer.inside = true;
+      });
+      canvas.addEventListener('pointerleave', () => { pointer.inside = false; });
+      canvas.addEventListener('pointerdown', (e) => {
+        const p = logical(e);
+        pointer.x = p.x; pointer.y = p.y; pointer.down = true; pointer.inside = true;
+        if (interactive) canvas.focus({ preventScroll: true });
+        clickHandlers.forEach((fn) => fn(p.x, p.y, e));
+        if (def.preventDefault !== false) e.preventDefault();
+      });
+      window.addEventListener('pointerup', () => { pointer.down = false; });
+      canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+
+      /* mando táctil */
+      const padBtns = root.querySelectorAll('.pad button[data-key]');
+      padBtns.forEach((b) => {
+        const code = b.dataset.key;
+        const press = (e) => { e.preventDefault(); vkeys.add(code); b.classList.add('down'); if (interactive) canvas.focus({ preventScroll: true }); };
+        const release = (e) => { if (e) e.preventDefault(); vkeys.delete(code); b.classList.remove('down'); };
+        b.addEventListener('pointerdown', press);
+        b.addEventListener('pointerup', release);
+        b.addEventListener('pointercancel', release);
+        b.addEventListener('pointerleave', release);
+      });
+
+      /* ciclo de vida */
+      let api;
+      try {
+        api = def.create(env) || {};
+      } catch (err) {
+        console.error('[gdm] error creando demo', id, err);
+        root.insertAdjacentHTML('beforeend', '<p class="demo-hint" style="color:#ff7b7b">Error al iniciar la demo (ver consola).</p>');
+        return;
+      }
+      if (typeof api.draw !== 'function') api.draw = () => {};
+
+      const fps = def.fps || 30;
+      const stepMs = 1000 / fps;
+      let running = false, visible = false, raf = 0, last = 0, acc = 0, ticks = 0;
+      const record = { root, canvas, env, api, ticks: () => ticks, running: () => running };
+      // Gancho de depuración/pruebas: un tick síncrono idéntico al del bucle real.
+      record.step = (dt) => {
+        api.update(env, typeof dt === 'number' ? dt : stepMs / 1000);
+        prev = snapshotKeys();
+        ticks++;
+        api.draw(env);
+      };
+      window.__gdmDemos[id] = record;
+
+      function snapshotKeys() {
+        const s = new Set(keys);
+        vkeys.forEach((k) => s.add(k));
+        return s;
+      }
+      function frame(ts) {
+        if (!running) return;
+        raf = requestAnimationFrame(frame);
+        if (!last) last = ts;
+        let dt = ts - last;
+        last = ts;
+        if (dt > 250) dt = stepMs;
+        acc += dt;
+        let guard = 0;
+        while (acc >= stepMs && guard++ < 4) {
+          const t0 = performance.now();
+          try { api.update(env, stepMs / 1000); } catch (err) {
+            console.error('[gdm] error en update', id, err);
+            stop(); return;
+          }
+          prev = snapshotKeys();
+          ticks++;
+          acc -= stepMs;
+          if (performance.now() - t0 > 60) { acc = 0; break; } // no acumular retraso
+        }
+        if (acc > stepMs * 4) acc = 0;
+        try { api.draw(env); } catch (err) {
+          console.error('[gdm] error en draw', id, err);
+          stop();
+        }
+      }
+      function start() {
+        if (running) return;
+        running = true; last = 0; acc = 0;
+        raf = requestAnimationFrame(frame);
+      }
+      function stop() {
+        running = false;
+        cancelAnimationFrame(raf);
+      }
+
+      if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver((entries) => {
+          visible = entries[0].isIntersecting;
+          if (visible) start(); else stop();
+        }, { rootMargin: '140px 0px' });
+        io.observe(root);
+      } else {
+        start();
+      }
+
+      // primer dibujo inmediato para que no esté en blanco mientras carga
+      try { api.draw(env); } catch (err) { console.error('[gdm] error en draw inicial', id, err); }
+
+      record.restart = () => { acc = 0; last = 0; if (visible) start(); };
+      void reduceMotion;
+    });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootDemos);
+  else bootDemos();
+})();
+
+/* ============================================================
+   Demos PICO-8: movimiento, salto, tiles, cámara, animación,
+   disparos, paleta/luz y dithering. Todos a 128x128 y 30 fps.
+   ============================================================ */
+(() => {
+  'use strict';
+  const P8 = window.P8;
+  const H = window.P8H;
+  const define = window.__gdmDefineDemo;
+  const { drawText, textWidth, makeSprite, drawSprite, makePattern, bitsFromInt, intFromBits } = H;
+
+  const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+  const circ = (ctx, x, y, r, col) => {
+    ctx.fillStyle = typeof col === 'number' ? P8[col] : col;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+  };
+  const pad2 = (n) => (n < 10 ? '0' + n : '' + n);
+
+  /* ============================================================
+     1 · Movimiento en 8 direcciones (aceleración / fricción)
+     ============================================================ */
+  define('p8-move', {
+    fps: 30, size: [128, 128], keys: true,
+    create(env) {
+      const st = { x: 64, y: 64, vx: 0, vy: 0, face: 1, trail: [] };
+      const reset = () => { st.x = 64; st.y = 64; st.vx = 0; st.vy = 0; st.trail.length = 0; };
+      env.onParam('reset', 'click', reset);
+      return {
+        state: st,
+        update() {
+          const accel = env.flag('accel', true) ? 0.25 : 1;
+          let dx = (env.btn(1) ? 1 : 0) - (env.btn(0) ? 1 : 0);
+          let dy = (env.btn(3) ? 1 : 0) - (env.btn(2) ? 1 : 0);
+          if (dx !== 0) st.face = dx < 0 ? -1 : 1;
+          // normalizar la diagonal: (1,1) no puede ser 1.41 veces más rápido
+          if (dx !== 0 && dy !== 0) { dx *= 0.7071; dy *= 0.7071; }
+          const SPD = 2.0;
+          // la velocidad persigue a la deseada: 0.25 = inercia, 1 = directo
+          st.vx += (dx * SPD - st.vx) * accel;
+          st.vy += (dy * SPD - st.vy) * accel;
+          if (Math.abs(st.vx) < 0.01) st.vx = 0;
+          if (Math.abs(st.vy) < 0.01) st.vy = 0;
+          // recortar a los límites de pantalla (si topa, mata esa velocidad)
+          const nx = clamp(st.x + st.vx, 6, 121);
+          const ny = clamp(st.y + st.vy, 20, 121);
+          if (nx !== st.x + st.vx) st.vx = 0;
+          if (ny !== st.y + st.vy) st.vy = 0;
+          st.x = nx; st.y = ny;
+          st.trail.unshift({ x: st.x, y: st.y });
+          if (st.trail.length > 7) st.trail.pop();
+        },
+        draw() {
+          const ctx = env.ctx;
+          ctx.fillStyle = P8[1]; ctx.fillRect(0, 0, 128, 128);
+          ctx.fillStyle = P8[2];
+          for (let gy = 20; gy < 128; gy += 16) for (let gx = 4; gx < 128; gx += 16) ctx.fillRect(gx, gy, 1, 1);
+          // estela
+          for (let i = st.trail.length - 1; i >= 1; i--) {
+            const t = st.trail[i];
+            circ(ctx, t.x, t.y, Math.max(0.5, 4 - i * 0.55), i % 2 ? 2 : 13);
+          }
+          // vector velocidad
+          ctx.strokeStyle = P8[11]; ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(st.x, st.y); ctx.lineTo(st.x + st.vx * 7, st.y + st.vy * 7); ctx.stroke();
+          // jugador
+          circ(ctx, st.x, st.y, 6, 14);
+          circ(ctx, st.x, st.y, 5, 7);
+          ctx.fillStyle = P8[8];
+          ctx.fillRect(Math.round(st.x) + st.face * 2 - 1, Math.round(st.y) - 2, 2, 2);
+          // HUD
+          drawText(ctx, '8 DIRECCIONES', 4, 3, 6);
+          drawText(ctx, 'VEL ' + Math.hypot(st.vx, st.vy).toFixed(2), 4, 112, 10);
+          drawText(ctx, env.flag('accel', true) ? 'ACEL+FRIC' : 'DIRECTO', 66, 112, 11);
+          drawText(ctx, 'X' + Math.round(st.x) + ' Y' + Math.round(st.y), 4, 120, 6);
+        },
+      };
+    },
+  });
+
+  /* ============================================================
+     2 · Entrada: btn() vs btnp() (mando virtual + auto-repetición)
+     ============================================================ */
+  define('p8-input', {
+    fps: 30, size: [128, 128], keys: true,
+    create(env) {
+      const st = { held: new Array(6).fill(false), just: new Array(6).fill(false), counter: new Array(6).fill(0), pulses: 0, flash: 0 };
+      const rects = [
+        [8, 54, 20, 20, 'IZQ'],   // 0
+        [48, 54, 20, 20, 'DER'],  // 1
+        [28, 34, 20, 20, 'ARR'],  // 2
+        [28, 74, 20, 20, 'ABA'],  // 3
+      ];
+      const circles = [
+        [96, 48, 13, 'O'],        // 4
+        [96, 82, 13, 'X'],        // 5
+      ];
+      function hit(x, y) {
+        for (const [bx, by, bw, bh, , i] of rects.map((r, i) => [...r, i])) {
+          if (x >= bx && x <= bx + bw && y >= by && y <= by + bh) return i;
+        }
+        for (let i = 0; i < circles.length; i++) {
+          const [cx, cy, r] = circles[i];
+          if (Math.hypot(x - cx, y - cy) <= r) return 4 + i;
+        }
+        return -1;
+      }
+      return {
+        state: st,
+        update() {
+          const pointerBtn = env.pointer.down ? hit(env.pointer.x, env.pointer.y) : -1;
+          const prevHeld = st.held.slice();
+          for (let i = 0; i < 6; i++) {
+            const held = env.btn(i) || pointerBtn === i;
+            st.held[i] = held;
+            st.just[i] = false;
+            if (held && !prevHeld[i]) {
+              // pulsación inicial: btnp() devuelve true este frame
+              st.just[i] = true;
+              st.counter[i] = 15; // 15 frames antes de la primera repetición
+              st.pulses++;
+            } else if (held && prevHeld[i]) {
+              // mantenido: btnp() repite a los 15 frames y luego cada 4
+              st.counter[i]--;
+              if (st.counter[i] <= 0) { st.just[i] = true; st.counter[i] = 4; st.pulses++; }
+            } else {
+              st.counter[i] = 0;
+            }
+          }
+          if (st.just.some(Boolean)) st.flash = 3;
+          if (st.flash > 0) st.flash--;
+        },
+        draw() {
+          const ctx = env.ctx;
+          ctx.fillStyle = P8[1]; ctx.fillRect(0, 0, 128, 128);
+          // bitfield: bit i = botón i
+          let bits = 0;
+          for (let i = 0; i < 6; i++) if (st.held[i]) bits |= (1 << i);
+          drawText(ctx, 'BTN() 0B' + bits.toString(2).padStart(6, '0'), 4, 4, 10);
+          drawText(ctx, 'BTNP() PULSOS ' + pad2(st.pulses), 4, 12, st.flash > 0 ? 11 : 6);
+          // D-pad
+          for (const [bx, by, bw, bh, label] of rects) {
+            const i = rects.findIndex((r) => r[0] === bx && r[1] === by);
+            ctx.fillStyle = st.held[i] ? P8[14] : P8[2];
+            ctx.fillRect(bx, by, bw, bh);
+            ctx.strokeStyle = st.just[i] ? P8[7] : P8[13]; ctx.lineWidth = 1;
+            ctx.strokeRect(bx + 0.5, by + 0.5, bw - 1, bh - 1);
+            drawText(ctx, label, bx + 5, by + 8, st.held[i] ? 0 : 6);
+          }
+          // botones redondos
+          for (let i = 0; i < circles.length; i++) {
+            const [cx, cy, r, label] = circles[i];
+            const on = st.held[4 + i];
+            circ(ctx, cx, cy, r, on ? P8[14] : P8[2]);
+            ctx.strokeStyle = st.just[4 + i] ? P8[7] : P8[13];
+            ctx.lineWidth = 1;
+            ctx.beginPath(); ctx.arc(cx, cy, r - 0.5, 0, Math.PI * 2); ctx.stroke();
+            drawText(ctx, label, cx - 1, cy - 2, on ? 0 : 6, 1);
+          }
+          drawText(ctx, 'FLECHAS + Z/X', 4, 105, 6);
+          drawText(ctx, 'MANTEN = BTN', 4, 113, 13);
+          drawText(ctx, 'TOCA = BTNP', 76, 113, 13);
+        },
+      };
+    },
+  });
+
+  /* ============================================================
+     3 · Salto, gravedad, coyote time y buffer de salto
+     ============================================================ */
+  define('p8-jump', {
+    fps: 30, size: [128, 128], keys: true,
+    create(env) {
+      const plats = [
+        { x: 0, y: 112, w: 128 },
+        { x: 20, y: 88, w: 34 },
+        { x: 74, y: 72, w: 30 },
+        { x: 106, y: 92, w: 22 },
+      ];
+      const st = { x: 8, y: 104, vx: 0, vy: 0, ground: true, coyote: 0, buf: 0, cut: false, landFlash: 0, jumpMsg: null, jumps: 0, lastType: '' };
+      const reset = () => Object.assign(st, { x: 8, y: 104, vx: 0, vy: 0, ground: true, coyote: 0, buf: 0, cut: false, landFlash: 0, jumpMsg: null, jumps: 0, lastType: '' });
+      env.onParam('reset', 'click', reset);
+      return {
+        state: st,
+        update() {
+          const G = 0.32, JUMP = -4.6, MAXFALL = 6, MOVE = 1.6;
+          const COYOTE = env.val('coyote', 6);
+          const BUFFER = env.val('buffer', 6);
+          const jumpDown = env.down('KeyZ');
+          const jumpPressed = env.just('KeyZ');
+
+          // — horizontal: directo y con límites
+          st.vx = ((env.btn(1) ? 1 : 0) - (env.btn(0) ? 1 : 0)) * MOVE;
+          st.x = clamp(st.x + st.vx, 0, 120);
+
+          // — buffer: recuerda la pulsación unos frames
+          if (jumpPressed) st.buf = BUFFER;
+
+          // — ¿saltar? suelo/coyote + pulsación/buffer
+          const canJump = (st.ground && jumpPressed) || (st.coyote > 0 && st.buf > 0);
+          if (canJump) {
+            let tipo = 'SALTO';
+            if (!st.ground) tipo = jumpPressed ? 'COYOTE' : 'BUFFER';
+            st.lastType = tipo;
+            st.jumpMsg = { text: tipo, ttl: 20 };
+            st.vy = JUMP; st.ground = false; st.cut = false;
+            st.coyote = 0; st.buf = 0; st.jumps++;
+          }
+          if (st.buf > 0) st.buf--;
+
+          // — salto variable: soltar antes corta el impulso
+          if (!jumpDown && st.vy < -1.6 && !st.cut) { st.vy = -1.6; st.cut = true; }
+
+          // — gravedad e integración
+          st.vy = Math.min(st.vy + G, MAXFALL);
+          const prevFeet = st.y + 8;
+          st.y += st.vy;
+
+          // — aterrizar: solo la cara de arriba de cada plataforma
+          let landed = false;
+          if (st.vy >= 0) {
+            for (const pl of plats) {
+              if (st.x + 8 > pl.x && st.x < pl.x + pl.w) {
+                const feet = st.y + 8;
+                if (prevFeet <= pl.y + 0.001 && feet >= pl.y) {
+                  st.y = pl.y - 8; st.vy = 0; landed = true; break;
+                }
+              }
+            }
+          }
+          const wasGround = st.ground;
+          st.ground = landed;
+          if (landed) {
+            if (!wasGround) st.landFlash = 4;
+            st.coyote = COYOTE;
+          } else if (st.coyote > 0) {
+            st.coyote--;
+          }
+          if (st.landFlash > 0) st.landFlash--;
+          if (st.jumpMsg && --st.jumpMsg.ttl <= 0) st.jumpMsg = null;
+        },
+        draw() {
+          const ctx = env.ctx;
+          ctx.fillStyle = P8[1]; ctx.fillRect(0, 0, 128, 128);
+          // estrellas fijas
+          ctx.fillStyle = P8[13];
+          [[10, 10], [40, 18], [68, 6], [98, 22], [118, 10], [26, 34], [86, 38], [56, 26], [14, 46], [112, 42]].forEach(([x, y]) => ctx.fillRect(x, y, 1, 1));
+          // luna
+          circ(ctx, 108, 22, 7, 10);
+          circ(ctx, 104, 19, 6, 1);
+          // plataformas
+          for (const pl of plats) {
+            ctx.fillStyle = P8[5]; ctx.fillRect(pl.x, pl.y, pl.w, 128 - pl.y);
+            ctx.fillStyle = P8[6]; ctx.fillRect(pl.x, pl.y, pl.w, 1);
+            ctx.fillStyle = P8[13];
+            for (let d = pl.x + 3; d < pl.x + pl.w - 1; d += 7) ctx.fillRect(d, pl.y + 5, 2, 1);
+            ctx.fillStyle = P8[3];
+            for (let d = pl.x + 6; d < pl.x + pl.w - 2; d += 9) ctx.fillRect(d, pl.y + 11, 1, 1);
+          }
+          // jugador (aplastado un poco al aterrizar)
+          const squash = st.landFlash > 0 ? 1 : 0;
+          const px = Math.round(st.x), py = Math.round(st.y);
+          ctx.fillStyle = P8[0]; ctx.fillRect(px - 1 + squash, py + 7, 10 - squash * 2, 1);
+          ctx.fillStyle = P8[14]; ctx.fillRect(px, py + squash, 8, 8 - squash);
+          ctx.fillStyle = P8[15]; ctx.fillRect(px + 1, py + squash, 6, 1);
+          ctx.fillStyle = P8[0];
+          ctx.fillRect(px + (st.vx < 0 ? 1 : 4), py + 2 + squash, 2, 2);
+          ctx.fillRect(px + (st.vx < 0 ? 4 : 1), py + 2 + squash, 1, 2);
+          ctx.fillStyle = P8[8];
+          ctx.fillRect(px, py + 7, 3, 1); ctx.fillRect(px + 5, py + 7, 3, 1);
+          // indicadores
+          const coyOn = !st.ground && st.coyote > 0;
+          drawText(ctx, 'COYOTE ' + Math.max(0, st.coyote), 4, 4, coyOn ? 11 : 6);
+          drawText(ctx, 'BUFFER ' + Math.max(0, st.buf), 4, 12, st.buf > 0 ? 10 : 6);
+          if (st.jumpMsg) {
+            const w = textWidth(st.jumpMsg.text);
+            const mx = clamp(px + 4 - w / 2, 2, 126 - w);
+            drawText(ctx, st.jumpMsg.text, mx, Math.max(24, py - 10), st.jumpMsg.text === 'SALTO' ? 7 : 11);
+          }
+          drawText(ctx, 'Z SALTAR', 88, 120, 13);
+        },
+      };
+    },
+  });
+
+  /* ============================================================
+     4 · Colisión con mapa de tiles (resolución por eje)
+     ============================================================ */
+  const TILEMAP = [
+    '################',
+    '#..............#',
+    '#..###..###....#',
+    '#....#....#....#',
+    '#....#....#....#',
+    '#.####....####.#',
+    '#..............#',
+    '#..####..####..#',
+    '#..#........#..#',
+    '#..#..####..#..#',
+    '#.....#..#.....#',
+    '#######..#######',
+    '#..............#',
+    '#..###..###....#',
+    '#..............#',
+    '################',
+  ];
+  const GOAL_TX = 14, GOAL_TY = 14;
+
+  define('p8-tiles', {
+    fps: 30, size: [128, 128], keys: true,
+    create(env) {
+      const hit = (x, y) => {
+        const pts = [[x, y], [x + 5, y], [x, y + 5], [x + 5, y + 5]];
+        for (const [px, py] of pts) {
+          const tx = Math.floor(px / 8), ty = Math.floor(py / 8);
+          if (tx < 0 || ty < 0 || tx >= 16 || ty >= 16) return true;
+          if (TILEMAP[ty][tx] === '#') return true;
+        }
+        return false;
+      };
+      const st = { x: 12, y: 12, vx: 0, vy: 0, win: false, bump: 0, t: 0, hits: 0 };
+      const reset = () => Object.assign(st, { x: 12, y: 12, vx: 0, vy: 0, win: false, bump: 0, hits: 0 });
+      env.onParam('reset', 'click', reset);
+      return {
+        state: st,
+        update() {
+          st.t++;
+          if (env.just('KeyZ')) reset();
+          if (st.bump > 0) st.bump--;
+          let dx = (env.btn(1) ? 1 : 0) - (env.btn(0) ? 1 : 0);
+          let dy = (env.btn(3) ? 1 : 0) - (env.btn(2) ? 1 : 0);
+          if (dx !== 0 && dy !== 0) { dx *= 0.7071; dy *= 0.7071; }
+          const SPD = 1.7, ACC = 0.35;
+          st.vx += (dx * SPD - st.vx) * ACC;
+          st.vy += (dy * SPD - st.vy) * ACC;
+          if (Math.abs(st.vx) < 0.02) st.vx = 0;
+          if (Math.abs(st.vy) < 0.02) st.vy = 0;
+
+          // eje X
+          st.x += st.vx;
+          if (hit(st.x, st.y)) {
+            let guard = 0;
+            while (hit(st.x, st.y) && guard++ < 20) st.x -= Math.sign(st.vx) * 0.5;
+            if (Math.abs(st.vx) > 0.4) { st.bump = 4; st.hits++; }
+            st.vx = 0;
+          }
+          // eje Y (separado: así se desliza a lo largo de las paredes)
+          st.y += st.vy;
+          if (hit(st.x, st.y)) {
+            let guard = 0;
+            while (hit(st.x, st.y) && guard++ < 20) st.y -= Math.sign(st.vy) * 0.5;
+            if (Math.abs(st.vy) > 0.4) { st.bump = 4; st.hits++; }
+            st.vy = 0;
+          }
+          // meta: tile (14,14)
+          const ctx0 = Math.floor((st.x + 3) / 8), cty = Math.floor((st.y + 3) / 8);
+          if (ctx0 === GOAL_TX && cty === GOAL_TY) st.win = true;
+        },
+        draw() {
+          const ctx = env.ctx;
+          ctx.fillStyle = P8[0]; ctx.fillRect(0, 0, 128, 128);
+          for (let ty = 0; ty < 16; ty++) {
+            for (let tx = 0; tx < 16; tx++) {
+              const ch = TILEMAP[ty][tx];
+              const x = tx * 8, y = ty * 8;
+              if (ch === '#') {
+                ctx.fillStyle = P8[5]; ctx.fillRect(x, y, 8, 8);
+                ctx.fillStyle = P8[6]; ctx.fillRect(x, y, 8, 1);
+                ctx.fillStyle = P8[13];
+                ctx.fillRect(x, y + 7, 8, 1);
+                ctx.fillRect(x + 3, y + 3, 2, 1);
+              } else {
+                ctx.fillStyle = ((tx + ty) & 1) ? P8[1] : P8[0];
+                ctx.fillRect(x, y, 8, 8);
+                if ((tx + ty) & 1) ctx.fillStyle = P8[2];
+                if ((tx + ty) & 1) ctx.fillRect(x + 3, y + 3, 1, 1);
+              }
+            }
+          }
+          // meta
+          const gx = GOAL_TX * 8 + 4, gy = GOAL_TY * 8 + 4;
+          const pulse = Math.floor(st.t / 8) % 2;
+          ctx.fillStyle = P8[pulse ? 10 : 11];
+          ctx.fillRect(gx - 1, gy - 4, 2, 8); ctx.fillRect(gx - 4, gy - 1, 8, 2);
+          ctx.fillStyle = P8[7]; ctx.fillRect(gx - 1, gy - 1, 2, 2);
+          // jugador
+          const px = Math.round(st.x), py = Math.round(st.y);
+          if (st.bump > 0) {
+            ctx.strokeStyle = P8[8]; ctx.lineWidth = 1;
+            ctx.strokeRect(px - 1.5, py - 1.5, 9, 9);
+          }
+          ctx.fillStyle = P8[14]; ctx.fillRect(px, py, 6, 6);
+          ctx.fillStyle = P8[7]; ctx.fillRect(px + 1, py + 1, 4, 2);
+          ctx.fillStyle = P8[0]; ctx.fillRect(px + 1, py + 3, 1, 1); ctx.fillRect(px + 4, py + 3, 1, 1);
+          // caja de colisión (opcional)
+          if (env.flag('hitbox', false)) {
+            ctx.strokeStyle = P8[12]; ctx.lineWidth = 1;
+            ctx.strokeRect(px + 0.5, py + 0.5, 5, 5);
+            ctx.fillStyle = P8[11];
+            [[px, py], [px + 5, py], [px, py + 5], [px + 5, py + 5]].forEach(([hx, hy]) => ctx.fillRect(hx, hy, 1, 1));
+          }
+          // HUD
+          drawText(ctx, 'TILES', 4, 3, 6);
+          drawText(ctx, 'Z REINICIAR', 68, 120, 13);
+          if (st.win) {
+            ctx.fillStyle = P8[1]; ctx.fillRect(18, 50, 92, 28);
+            ctx.strokeStyle = P8[11]; ctx.lineWidth = 1; ctx.strokeRect(18.5, 50.5, 91, 27);
+            drawText(ctx, 'LLEGASTE!', 38, 56, 11, 2);
+            drawText(ctx, 'Z: OTRA VEZ', 46, 69, 6);
+          }
+        },
+      };
+    },
+  });
+
+  /* ============================================================
+     5 · Cámara que sigue al jugador y se recorta al mapa
+     ============================================================ */
+  define('p8-camera', {
+    fps: 30, size: [128, 128], keys: true,
+    create(env) {
+      const MW = 40, MH = 24; // 320 x 192 px
+      const tileAt = (tx, ty) => {
+        if (tx < 0 || ty < 0 || tx >= MW || ty >= MH) return 1;
+        if (tx === 0 || ty === 0 || tx === MW - 1 || ty === MH - 1) return 1;
+        return 0;
+      };
+      const st = { x: 150, y: 96, camX: 0, camY: 0, t: 0 };
+      const reset = () => { st.x = 150; st.y = 96; };
+      env.onParam('reset', 'click', reset);
+      return {
+        state: st,
+        update() {
+          st.t++;
+          let dx = (env.btn(1) ? 1 : 0) - (env.btn(0) ? 1 : 0);
+          let dy = (env.btn(3) ? 1 : 0) - (env.btn(2) ? 1 : 0);
+          if (dx !== 0 && dy !== 0) { dx *= 0.7071; dy *= 0.7071; }
+          st.x = clamp(st.x + dx * 1.9, 8, MW * 8 - 16);
+          st.y = clamp(st.y + dy * 1.9, 8, MH * 8 - 16);
+          // cámara centrada en el jugador, sin salirse del mapa
+          st.camX = clamp(st.x + 4 - 64, 0, MW * 8 - 128);
+          st.camY = clamp(st.y + 4 - 64, 0, MH * 8 - 128);
+        },
+        draw() {
+          const ctx = env.ctx;
+          ctx.fillStyle = P8[0]; ctx.fillRect(0, 0, 128, 128);
+          const cx = Math.floor(st.camX), cy = Math.floor(st.camY);
+          const x0 = Math.floor(cx / 8), x1 = Math.floor((cx + 127) / 8);
+          const y0 = Math.floor(cy / 8), y1 = Math.floor((cy + 127) / 8);
+          for (let ty = y0; ty <= y1; ty++) {
+            for (let tx = x0; tx <= x1; tx++) {
+              const sx = tx * 8 - cx, sy = ty * 8 - cy;
+              if (tileAt(tx, ty) === 1) {
+                ctx.fillStyle = P8[5]; ctx.fillRect(sx, sy, 8, 8);
+                ctx.fillStyle = P8[6]; ctx.fillRect(sx, sy, 8, 1);
+                ctx.fillStyle = P8[13]; ctx.fillRect(sx, sy + 7, 8, 1);
+              } else {
+                ctx.fillStyle = ((tx + ty) & 1) ? P8[1] : P8[0];
+                ctx.fillRect(sx, sy, 8, 8);
+                ctx.fillStyle = ((tx + ty) & 1) ? P8[2] : P8[1];
+                ctx.fillRect(sx + 3, sy + 3, 1, 1);
+              }
+            }
+          }
+          // balizas en coordenadas de mundo (para notar el desplazamiento)
+          [[56, 44, 10], [236, 56, 11], [182, 152, 9], [286, 128, 14]].forEach(([wx, wy, c], k) => {
+            const sx = wx - cx, sy = wy - cy;
+            if (sx < -12 || sx > 140 || sy < -12 || sy > 140) return;
+            const r = 5 + Math.round(Math.sin(st.t * 0.12 + k) * 1);
+            circ(ctx, sx, sy, r + 2, 0);
+            circ(ctx, sx, sy, r, P8[c]);
+            ctx.fillStyle = P8[0]; ctx.fillRect(sx - 1, sy - r, 2, r * 2 + 1); ctx.fillRect(sx - r, sy - 1, r * 2 + 1, 2);
+          });
+          // jugador
+          const px = Math.round(st.x - cx), py = Math.round(st.y - cy);
+          ctx.fillStyle = P8[0]; ctx.fillRect(px, py + 8, 8, 1);
+          ctx.fillStyle = P8[14]; ctx.fillRect(px, py, 8, 8);
+          ctx.fillStyle = P8[7]; ctx.fillRect(px + 1, py + 1, 6, 2);
+          ctx.fillStyle = P8[0]; ctx.fillRect(px + 1, py + 3, 1, 2); ctx.fillRect(px + 6, py + 3, 1, 2);
+          // HUD
+          drawText(ctx, 'CAM ' + Math.round(st.camX) + ' ' + Math.round(st.camY), 4, 4, 6);
+          // minimapa (espacio de pantalla, sin cámara)
+          const mx = 99, my = 4, mw = 25, mh = 15;
+          ctx.fillStyle = P8[0]; ctx.fillRect(mx, my, mw, mh);
+          ctx.strokeStyle = P8[6]; ctx.lineWidth = 1; ctx.strokeRect(mx + 0.5, my + 0.5, mw - 1, mh - 1);
+          ctx.strokeStyle = P8[7];
+          ctx.strokeRect(mx + st.camX / 320 * mw, my + st.camY / 192 * mh, 128 / 320 * mw, 128 / 192 * mh);
+          ctx.fillStyle = P8[14];
+          ctx.fillRect(mx + st.x / 320 * mw - 1, my + st.y / 192 * mh - 1, 2, 2);
+          drawText(ctx, 'MAPA 40X24', 4, 116, 13);
+        },
+      };
+    },
+  });
+
+  /* ============================================================
+     6 · Sprite y animación por frames + flip_x
+     ============================================================ */
+  const ANIM_FRAMES = [
+    [
+      '..eeee..',
+      '.e7777e.',
+      '.e7007e.',
+      '.e7777e.',
+      '..eeee..',
+      '..e..e..',
+      '..e..e..',
+      '..0..0..',
+    ],
+    [
+      '........',
+      '..eeee..',
+      '.e7777e.',
+      '.e7007e.',
+      '.e7777e.',
+      '..eeee..',
+      '.e....e.',
+      '.0....0.',
+    ],
+    [
+      '..eeee..',
+      '.e7777e.',
+      '.e7007e.',
+      '.e7777e.',
+      '..eeee..',
+      '..e..e..',
+      '..e..e..',
+      '..0..0..',
+    ],
+    [
+      '........',
+      '..eeee..',
+      '.e7777e.',
+      '.e7007e.',
+      '.e7777e.',
+      '..eeee..',
+      '..e..e..',
+      '.0....0.',
+    ],
+  ];
+  window.P8_CART_GFX['p8-anim'] = H.makeGfx4(ANIM_FRAMES);
+
+  define('p8-anim', {
+    fps: 30, size: [128, 128], keys: true,
+    create(env) {
+      const sprites = ANIM_FRAMES.map((rows) => makeSprite(rows));
+      const st = { x: 56, y: 48, faceLeft: false, frame: 0, timer: 0, moving: false };
+      return {
+        state: st,
+        update() {
+          const fps = env.val('fps', 8);
+          let dx = (env.btn(1) ? 1 : 0) - (env.btn(0) ? 1 : 0);
+          let dy = (env.btn(3) ? 1 : 0) - (env.btn(2) ? 1 : 0);
+          if (dx !== 0 && dy !== 0) { dx *= 0.7071; dy *= 0.7071; }
+          st.moving = dx !== 0 || dy !== 0;
+          if (dx !== 0) st.faceLeft = dx < 0;
+          st.x = clamp(st.x + dx * 1.3, 2, 118);
+          st.y = clamp(st.y + dy * 1.3, 26, 92);
+          if (st.moving) {
+            st.timer += fps / 30; // fps fotogramas por segundo a 30 fps
+            if (st.timer >= 1) { st.timer -= 1; st.frame = (st.frame + 1) % 4; }
+          } else {
+            st.timer = 0; st.frame = 0;
+          }
+        },
+        draw() {
+          const ctx = env.ctx;
+          ctx.fillStyle = P8[1]; ctx.fillRect(0, 0, 128, 128);
+          // suelo de tablero
+          for (let y = 0; y < 128; y += 8) for (let x = 0; x < 128; x += 8) {
+            ctx.fillStyle = ((x + y) / 8) & 1 ? P8[1] : P8[2];
+            ctx.fillRect(x, y, 8, 8);
+          }
+          // flores decorativas
+          ctx.fillStyle = P8[3];
+          [[12, 28], [104, 40], [30, 70], [112, 84]].forEach(([x, y]) => { ctx.fillRect(x, y, 1, 1); ctx.fillRect(x - 1, y + 1, 3, 1); ctx.fillRect(x, y + 2, 1, 1); });
+          // sombra
+          ctx.fillStyle = P8[0]; ctx.beginPath(); ctx.ellipse(Math.round(st.x) + 4, Math.round(st.y) + 8, 4, 1.5, 0, 0, Math.PI * 2); ctx.fill();
+          // sprite
+          drawSprite(ctx, sprites[st.frame], Math.round(st.x), Math.round(st.y), st.faceLeft);
+          // HUD
+          drawText(ctx, 'FRAME ' + st.frame, 4, 4, 10);
+          drawText(ctx, st.faceLeft ? 'FLIP_X SI' : 'FLIP_X NO', 4, 12, 6);
+          // tira de fotogramas
+          drawText(ctx, 'SPRITES 0..3', 60, 96, 13);
+          for (let s = 0; s < 4; s++) {
+            const sx = 24 + s * 20;
+            ctx.fillStyle = P8[0]; ctx.fillRect(sx - 2, 104, 12, 12);
+            drawSprite(ctx, sprites[s], sx, 106, st.faceLeft);
+            if (s === st.frame) {
+              ctx.strokeStyle = P8[10]; ctx.lineWidth = 1;
+              ctx.strokeRect(sx - 2.5, 103.5, 13, 13);
+            }
+          }
+        },
+      };
+    },
+  });
+
+  /* ============================================================
+     7 · Disparos con btnp, tablas y partículas
+     ============================================================ */
+  define('p8-shoot', {
+    fps: 30, size: [128, 128], keys: true,
+    create(env) {
+      const st = { x: 64, y: 64, dx: 1, dy: 0, bullets: [], targets: [], parts: [], score: 0, cooldown: 0, flash: 0, t: 0 };
+      function spawn() {
+        // aparece lejos del jugador
+        let x, y, tries = 0;
+        do {
+          x = 16 + Math.random() * 96; y = 16 + Math.random() * 96; tries++;
+        } while (Math.hypot(x - st.x, y - st.y) < 36 && tries < 20);
+        st.targets.push({ x, y, vx: (Math.random() * 2 - 1) * 0.7, vy: (Math.random() * 2 - 1) * 0.7 });
+      }
+      const reset = () => {
+        Object.assign(st, { x: 64, y: 64, dx: 1, dy: 0, score: 0, cooldown: 0, flash: 0 });
+        st.bullets.length = 0; st.targets.length = 0; st.parts.length = 0;
+        for (let i = 0; i < 3; i++) spawn();
+      };
+      reset();
+      env.onParam('reset', 'click', reset);
+      return {
+        state: st,
+        update() {
+          st.t++;
+          // mover
+          let dx = (env.btn(1) ? 1 : 0) - (env.btn(0) ? 1 : 0);
+          let dy = (env.btn(3) ? 1 : 0) - (env.btn(2) ? 1 : 0);
+          if (dx !== 0 || dy !== 0) {
+            const len = Math.hypot(dx, dy);
+            st.dx = dx / len; st.dy = dy / len;
+            st.x = clamp(st.x + st.dx * 1.7, 5, 123);
+            st.y = clamp(st.y + st.dy * 1.7, 5, 123);
+          }
+          // disparar: btnp = una vez por pulsación
+          if (st.cooldown > 0) st.cooldown--;
+          if (env.btnp(4) && st.cooldown === 0) {
+            st.bullets.push({ x: st.x + st.dx * 5, y: st.y + st.dy * 5, vx: st.dx * 4.2, vy: st.dy * 4.2, life: 40 });
+            st.cooldown = 7;
+            st.flash = 3;
+          }
+          if (st.flash > 0) st.flash--;
+          // balas (recorrer al revés para borrar sin romper el índice)
+          for (let i = st.bullets.length - 1; i >= 0; i--) {
+            const b = st.bullets[i];
+            b.x += b.vx; b.y += b.vy; b.life--;
+            let hit = false;
+            for (let j = st.targets.length - 1; j >= 0; j--) {
+              const t = st.targets[j];
+              if (Math.abs(b.x - t.x) < 6 && Math.abs(b.y - t.y) < 6) {
+                st.targets.splice(j, 1);
+                st.score++;
+                hit = true;
+                for (let k = 0; k < 9; k++) {
+                  const a = Math.random() * Math.PI * 2, sp = 0.6 + Math.random() * 1.6;
+                  st.parts.push({ x: t.x, y: t.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 10 + Math.floor(Math.random() * 10), c: [8, 9, 10][k % 3] });
+                }
+                spawn();
+                break;
+              }
+            }
+            if (hit || b.life <= 0 || b.x < 0 || b.x > 127 || b.y < 0 || b.y > 127) st.bullets.splice(i, 1);
+          }
+          // blancos: rebotan en el borde
+          for (const t of st.targets) {
+            t.x += t.vx; t.y += t.vy;
+            if (t.x < 8 || t.x > 120) { t.vx *= -1; t.x = clamp(t.x, 8, 120); }
+            if (t.y < 8 || t.y > 120) { t.vy *= -1; t.y = clamp(t.y, 8, 120); }
+          }
+          // partículas
+          for (let i = st.parts.length - 1; i >= 0; i--) {
+            const p = st.parts[i];
+            p.x += p.vx; p.y += p.vy; p.vy += 0.06; p.life--;
+            if (p.life <= 0) st.parts.splice(i, 1);
+          }
+        },
+        draw() {
+          const ctx = env.ctx;
+          ctx.fillStyle = P8[0]; ctx.fillRect(0, 0, 128, 128);
+          ctx.fillStyle = P8[1];
+          for (let g = 0; g < 128; g += 16) { ctx.fillRect(g, 0, 1, 128); ctx.fillRect(0, g, 128, 1); }
+          // blancos
+          for (const t of st.targets) {
+            const x = Math.round(t.x), y = Math.round(t.y);
+            ctx.fillStyle = P8[8]; ctx.fillRect(x - 4, y - 4, 8, 8);
+            ctx.fillStyle = P8[14]; ctx.fillRect(x - 4, y - 4, 8, 2);
+            ctx.fillStyle = P8[7]; ctx.fillRect(x - 2, y - 1, 1, 2); ctx.fillRect(x + 1, y - 1, 1, 2);
+            ctx.fillStyle = P8[0]; ctx.fillRect(x - 1, y + 2, 2, 1);
+          }
+          // partículas
+          for (const p of st.parts) { ctx.fillStyle = P8[p.c]; ctx.fillRect(Math.round(p.x), Math.round(p.y), 1, 1); }
+          // balas
+          for (const b of st.bullets) {
+            ctx.fillStyle = P8[9]; ctx.fillRect(Math.round(b.x) - 1, Math.round(b.y) - 1, 4, 4);
+            ctx.fillStyle = P8[10]; ctx.fillRect(Math.round(b.x), Math.round(b.y), 2, 2);
+          }
+          // jugador
+          const x = Math.round(st.x), y = Math.round(st.y);
+          ctx.strokeStyle = P8[14]; ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(x + st.dx * 5, y + st.dy * 5); ctx.lineTo(x + st.dx * 10, y + st.dy * 10); ctx.stroke();
+          circ(ctx, x, y, 4.5, 12);
+          circ(ctx, x, y, 3.4, 7);
+          ctx.fillStyle = P8[0]; ctx.fillRect(x + Math.round(st.dx * 1.5), y + Math.round(st.dy * 1.5) - 1, 2, 2);
+          if (st.flash > 0) { circ(ctx, x + st.dx * 6, y + st.dy * 6, 2.5, 10); }
+          // HUD
+          drawText(ctx, 'PUNTOS ' + pad2(st.score), 4, 4, 10);
+          drawText(ctx, 'Z DISPARA', 84, 120, 13);
+          drawText(ctx, 'TABLAS + BTNP', 4, 120, 13);
+        },
+      };
+    },
+  });
+
+  /* ============================================================
+     8 · Luz por paleta: remapeo de pantalla (PAL tbl, 1)
+     ============================================================ */
+  const PAL_DAY = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15];
+  const PAL_DUSK = [0, 1, 2, 2, 4, 5, 6, 15, 8, 10, 9, 3, 13, 2, 8, 14];
+  const PAL_NIGHT = [0, 1, 2, 1, 4, 5, 5, 6, 2, 10, 7, 3, 1, 2, 8, 13];
+
+  const hex2rgb = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+  const rgb2hex = (r, g, b) => '#' + [r, g, b].map((v) => Math.round(v).toString(16).padStart(2, '0')).join('');
+  function mixPal(a, b, t) {
+    const out = [];
+    for (let i = 0; i < 16; i++) {
+      const ca = hex2rgb(P8[a[i]]), cb = hex2rgb(P8[b[i]]);
+      out.push(rgb2hex(ca[0] + (cb[0] - ca[0]) * t, ca[1] + (cb[1] - ca[1]) * t, ca[2] + (cb[2] - ca[2]) * t));
+    }
+    return out;
+  }
+  function paletteFor(t) {
+    if (t <= 0.5) return mixPal(PAL_DAY, PAL_DUSK, t * 2);
+    return mixPal(PAL_DUSK, PAL_NIGHT, (t - 0.5) * 2);
+  }
+  function paintScene(ctx, c, night) {
+    // cielo
+    ctx.fillStyle = c[12]; ctx.fillRect(0, 0, 128, 128);
+    // estrellas (solo cuando anochece)
+    if (night > 0.55) {
+      ctx.fillStyle = c[6];
+      [[10, 12], [28, 6], [48, 16], [66, 8], [84, 14], [112, 8], [120, 24], [36, 26], [74, 28], [18, 32]].forEach(([x, y], i) => {
+        if (i % 3 !== 0 || night > 0.8) ctx.fillRect(x, y, 1, 1);
+      });
+    }
+    // sol / luna
+    circ(ctx, 100, 26, 9, c[10]);
+    // nubes
+    ctx.fillStyle = c[7];
+    ctx.fillRect(12, 20, 20, 4); ctx.fillRect(16, 17, 12, 4);
+    ctx.fillRect(56, 12, 16, 3); ctx.fillRect(60, 10, 8, 3);
+    // colinas
+    circ(ctx, 16, 104, 26, c[13]);
+    circ(ctx, 66, 108, 32, c[13]);
+    circ(ctx, 118, 104, 30, c[13]);
+    // suelo
+    ctx.fillStyle = c[11]; ctx.fillRect(0, 100, 128, 28);
+    ctx.fillStyle = c[3]; ctx.fillRect(0, 100, 128, 1); ctx.fillRect(0, 120, 128, 8);
+    ctx.fillStyle = c[3];
+    [[8, 108], [64, 114], [112, 106], [38, 118], [88, 124]].forEach(([x, y]) => ctx.fillRect(x, y, 5, 1));
+    // árbol
+    ctx.fillStyle = c[4]; ctx.fillRect(14, 86, 3, 16);
+    circ(ctx, 15, 82, 10, c[11]);
+    circ(ctx, 11, 78, 6, c[3]);
+    // casa
+    ctx.fillStyle = c[15]; ctx.fillRect(40, 72, 22, 30);
+    ctx.fillStyle = c[8];
+    ctx.beginPath(); ctx.moveTo(36, 73); ctx.lineTo(51, 58); ctx.lineTo(66, 73); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = c[4]; ctx.fillRect(46, 88, 6, 14);
+    ctx.fillStyle = c[9]; ctx.fillRect(56, 78, 5, 6);
+    ctx.fillStyle = c[15]; ctx.fillRect(58, 78, 1, 6);
+    // jugador
+    ctx.fillStyle = c[4]; ctx.fillRect(84, 108, 2, 6); ctx.fillRect(90, 108, 2, 6);
+    ctx.fillStyle = c[14]; ctx.fillRect(83, 96, 10, 10);
+    ctx.fillStyle = c[7]; circ(ctx, 88, 90, 5, c[7]);
+    ctx.fillStyle = c[0]; ctx.fillRect(87, 89, 1, 1); ctx.fillRect(91, 89, 1, 1);
+  }
+
+  define('p8-pal', {
+    fps: 30, size: [128, 128],
+    create(env) {
+      const st = { time: 0, flash: 0 };
+      env.onParam('flash', 'click', () => { st.flash = 6; });
+      return {
+        state: st,
+        update() {
+          st.time = env.val('time', 0) / 100;
+          if (st.flash > 0) st.flash--;
+        },
+        draw() {
+          const ctx = env.ctx;
+          let pal;
+          const night = clamp((st.time - 0.5) * 2, 0, 1);
+          if (st.flash > 0) pal = new Array(16).fill(P8[8]);
+          else pal = paletteFor(st.time);
+          paintScene(ctx, pal, night);
+          // etiqueta de fase (usando la propia paleta remapeada)
+          let label = 'DIA';
+          if (st.time > 0.66) label = 'NOCHE';
+          else if (st.time > 0.33) label = 'ATARDECER';
+          if (st.flash > 0) label = 'GOLPE';
+          ctx.fillStyle = 'rgba(0,0,0,0.35)';
+          ctx.fillRect(2, 2, textWidth(label) + 6, 10);
+          drawText(ctx, label, 5, 4, pal[7]);
+        },
+      };
+    },
+  });
+
+  /* ============================================================
+     9 · FILLP: laboratorio de tramas 4x4 y dithering
+     ============================================================ */
+  const PRESETS = {
+    p25: 0x8421, // 4/16 en diagonal
+    p50: 0x33cc, // damero
+    lines: 0xaaaa, // rayas verticales
+    p75: 0x7bde, // 12/16
+    solid: 0xffff,
+  };
+  define('p8-fillp', {
+    fps: 30, size: [128, 128],
+    create(env) {
+      const st = { bits: bitsFromInt(0x33cc), painted: null, t: 0 };
+      const OXC = 4, OYC = 16, CELL = 14;
+      const cellAt = (x, y) => {
+        const cx = Math.floor((x - OXC) / CELL), cy = Math.floor((y - OYC) / CELL);
+        if (cx < 0 || cy < 0 || cx > 3 || cy > 3) return -1;
+        return cy * 4 + cx;
+      };
+      const toggle = (i) => { st.bits[i] = !st.bits[i]; };
+      env.onPointerDown((x, y) => {
+        const i = cellAt(x, y);
+        if (i >= 0) { toggle(i); st.painted = i; }
+      });
+      Object.entries(PRESETS).forEach(([name, value]) => {
+        env.onParam(name, 'click', () => { st.bits = bitsFromInt(value); });
+      });
+      return {
+        state: st,
+        update() {
+          st.t++;
+          if (env.pointer.down) {
+            const i = cellAt(env.pointer.x, env.pointer.y);
+            if (i >= 0 && i !== st.painted) { toggle(i); st.painted = i; }
+          } else {
+            st.painted = null;
+          }
+        },
+        draw() {
+          const ctx = env.ctx;
+          ctx.fillStyle = P8[1]; ctx.fillRect(0, 0, 128, 128);
+          const colA = P8[parseInt(env.val('colA', 7), 10) || 0];
+          const colB = P8[parseInt(env.val('colB', 8), 10) || 0];
+          const transp = env.flag('transp', false);
+          const value = intFromBits(st.bits);
+          const hex = value.toString(16).toUpperCase().padStart(4, '0');
+          drawText(ctx, 'FILLP 0X' + hex, 4, 4, 10);
+          drawText(ctx, st.bits.filter(Boolean).length + '/16', 100, 4, 6);
+
+          // ---- editor 4x4 ----
+          for (let i = 0; i < 16; i++) {
+            const cx = i % 4, cy = (i / 4) | 0;
+            const x = OXC + cx * CELL, y = OYC + cy * CELL;
+            ctx.fillStyle = st.bits[i] ? colA : (transp ? P8[2] : colB);
+            ctx.fillRect(x, y, CELL - 1, CELL - 1);
+            if (transp && !st.bits[i]) {
+              ctx.fillStyle = P8[1]; ctx.fillRect(x + 4, y + 4, 5, 5);
+            }
+            ctx.strokeStyle = P8[13]; ctx.lineWidth = 1; ctx.strokeRect(x - 0.5, y - 0.5, CELL, CELL);
+          }
+          // celda bajo el puntero
+          const hov = env.pointer.inside && !env.pointer.down ? cellAt(env.pointer.x, env.pointer.y) : -1;
+          if (hov >= 0) {
+            const hx = OXC + (hov % 4) * CELL, hy = OYC + ((hov / 4) | 0) * CELL;
+            ctx.strokeStyle = P8[7]; ctx.lineWidth = 1; ctx.strokeRect(hx + 0.5, hy + 0.5, CELL - 3, CELL - 3);
+          }
+          drawText(ctx, 'PINTA', 4, 78, 6);
+
+          // ---- muestras con la trama editada ----
+          const pat = makePattern(ctx, st.bits, colA, colB, transp);
+          ctx.fillStyle = pat;
+          ctx.beginPath(); ctx.arc(95, 32, 16, 0, Math.PI * 2); ctx.fill();
+          ctx.fillRect(73, 54, 42, 22);
+          ctx.fillRect(73, 88, 42, 6);
+          ctx.strokeStyle = P8[13]; ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.arc(95, 32, 16.5, 0, Math.PI * 2); ctx.stroke();
+          ctx.strokeRect(72.5, 53.5, 43, 23);
+          ctx.strokeRect(72.5, 87.5, 43, 7);
+
+          // rejilla de 4 px para ver el anclaje de la trama a pantalla
+          if (env.flag('grid', false)) {
+            ctx.strokeStyle = 'rgba(200,210,255,0.22)'; ctx.lineWidth = 1;
+            ctx.beginPath();
+            for (let gx = 64; gx <= 126; gx += 4) { ctx.moveTo(gx + 0.5, 10); ctx.lineTo(gx + 0.5, 98); }
+            for (let gy = 12; gy <= 98; gy += 4) { ctx.moveTo(64, gy + 0.5); ctx.lineTo(127, gy + 0.5); }
+            ctx.stroke();
+          }
+
+          // ---- banda de sombreado ordenado (tramas fijas) ----
+          drawText(ctx, 'SOMBRA', 4, 90, 6);
+          const bands = [0x8421, 0x33cc, 0x7bde, 0xffff];
+          for (let k = 0; k < 4; k++) {
+            const p = makePattern(ctx, bitsFromInt(bands[k]), P8[0], P8[1], false);
+            ctx.fillStyle = P8[1]; ctx.fillRect(4 + k * 31, 102, 28, 20);
+            ctx.fillStyle = p; ctx.fillRect(4 + k * 31, 102, 28, 20);
+            ctx.strokeStyle = P8[13]; ctx.strokeRect(4.5 + k * 31, 102.5, 27, 19);
+          }
+        },
+      };
+    },
+  });
+
+  /* ============================================================
+     10 · Lunar Lander (zine MBoffin, p. 34-46)
+     ============================================================ */
+  define('p8-lander', {
+    fps: 30, size: [128, 128], keys: true,
+    create(env) {
+      // estrellas fijas: se generan una vez con semilla fija (como srand(1))
+      const stars = [];
+      {
+        let s = 1234567;
+        const rnd = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+        for (let i = 0; i < 55; i++) stars.push([Math.floor(rnd() * 128), Math.floor(rnd() * 100), 5 + Math.floor(rnd() * 3)]);
+      }
+      const rndb = (lo, hi) => lo + Math.floor(Math.random() * (hi - lo + 1));
+      const st = { p: null, gnd: [], pad: { x: 0, y: 0, width: 15 }, g: 0.025, over: false, win: false, t: 0 };
+
+      function makeGround() {
+        const top = 96, btm = 120;
+        st.pad.width = 15;
+        st.pad.x = rndb(0, 126 - st.pad.width);
+        st.pad.y = rndb(top, btm);
+        st.gnd = new Array(128).fill(btm);
+        for (let i = st.pad.x; i <= st.pad.x + st.pad.width; i++) st.gnd[i] = st.pad.y;
+        for (let i = st.pad.x + st.pad.width + 1; i <= 127; i++) {
+          st.gnd[i] = Math.min(btm, Math.max(top, st.gnd[i - 1] + rndb(-3, 3)));
+        }
+        for (let i = st.pad.x - 1; i >= 0; i--) {
+          st.gnd[i] = Math.min(btm, Math.max(top, st.gnd[i + 1] + rndb(-3, 3)));
+        }
+      }
+      function reset() {
+        st.p = { x: 60, y: 8, dx: 0, dy: 0, thrust: 0.075 };
+        makeGround();
+        st.over = false; st.win = false;
+      }
+      reset();
+      env.onParam('reset', 'click', reset);
+      const endGame = (won) => { st.over = true; st.win = won; };
+      return {
+        state: st,
+        update() {
+          st.t++;
+          if (st.over) {
+            if (env.btnp(5) || env.just('KeyZ')) reset();
+            return;
+          }
+          const p = st.p;
+          p.dy += st.g;                       // gravedad acumulativa (30 fps)
+          const left = env.btn(0), right = env.btn(1), up = env.btn(2);
+          // el empuje suma VELOCIDAD, no posición: la nave "resbala"
+          if (left) p.dx -= p.thrust;
+          if (right) p.dx += p.thrust;
+          if (up) p.dy -= p.thrust;
+          p.x += p.dx; p.y += p.dy;
+          // límites: el sprite mide 8 px → 127 - 8 = 119
+          if (p.x < 0) { p.x = 0; p.dx = 0; }
+          if (p.x > 119) { p.x = 119; p.dx = 0; }
+          if (p.y < 0) { p.y = 0; p.dy = 0; }
+          if (p.y > 127) { p.y = 127; p.dy = 0; }
+          // aterrizaje (zine p. 42-43)
+          const l_x = Math.floor(p.x), r_x = Math.floor(p.x + 7), b_y = Math.floor(p.y + 7);
+          const over_pad = l_x >= st.pad.x && r_x <= st.pad.x + st.pad.width;
+          const on_pad = b_y >= st.pad.y - 1;
+          const slow = p.dy < 1;
+          if (over_pad && on_pad && slow) endGame(true);
+          else if (over_pad && on_pad) endGame(false);
+          else {
+            for (let i = l_x; i <= r_x; i++) {
+              if (st.gnd[i] <= b_y) { endGame(false); break; }
+            }
+          }
+        },
+        draw() {
+          const ctx = env.ctx;
+          ctx.fillStyle = P8[0]; ctx.fillRect(0, 0, 128, 128);
+          for (const [x, y, c] of stars) { ctx.fillStyle = P8[c]; ctx.fillRect(x, y, 1, 1); }
+          // terreno: una columna por píxel (como gnd[i] del zine)
+          ctx.fillStyle = P8[5];
+          for (let i = 0; i < 128; i++) ctx.fillRect(i, st.gnd[i], 1, 128 - st.gnd[i]);
+          ctx.fillStyle = P8[3];
+          for (let i = 0; i < 128; i += 3) ctx.fillRect(i, st.gnd[i], 1, 1);
+          // plataforma
+          ctx.fillStyle = P8[11]; ctx.fillRect(st.pad.x, st.pad.y - 1, st.pad.width + 1, 2);
+          ctx.fillStyle = P8[7]; ctx.fillRect(st.pad.x + 1, st.pad.y - 1, 1, 2); ctx.fillRect(st.pad.x + st.pad.width - 1, st.pad.y - 1, 1, 2);
+          const p = st.p;
+          const x = Math.round(p.x), y = Math.round(p.y);
+          if (!st.over) {
+            if (env.btn(2)) {
+              ctx.fillStyle = P8[9]; ctx.fillRect(x + 3, y + 8, 2, 3 + (st.t % 2));
+              ctx.fillStyle = P8[10]; ctx.fillRect(x + 3, y + 8, 2, 1);
+            }
+            // nave 8x8: triángulo + base + ventana
+            ctx.fillStyle = P8[7];
+            ctx.beginPath(); ctx.moveTo(x + 4, y); ctx.lineTo(x + 7.5, y + 6); ctx.lineTo(x + 0.5, y + 6); ctx.closePath(); ctx.fill();
+            ctx.fillStyle = P8[6]; ctx.fillRect(x + 1, y + 6, 6, 2);
+            ctx.fillStyle = P8[8]; ctx.fillRect(x + 3, y + 2, 2, 2);
+            ctx.fillStyle = P8[7]; ctx.fillRect(x, y + 6, 1, 2); ctx.fillRect(x + 7, y + 6, 1, 2);
+          } else if (!st.win) {
+            ctx.fillStyle = P8[8]; ctx.fillRect(x, y + 1, 8, 6);
+            ctx.fillStyle = P8[9]; ctx.fillRect(x + 2, y, 4, 8);
+            ctx.fillStyle = P8[10]; ctx.fillRect(x + 3, y + 3, 2, 2);
+          } else {
+            ctx.fillStyle = P8[7]; ctx.fillRect(x + 3, y - 5, 1, 5);
+            ctx.fillStyle = P8[11]; ctx.fillRect(x + 4, y - 5, 5, 3);
+          }
+          if (st.over) {
+            ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(14, 46, 100, 36);
+            ctx.strokeStyle = P8[st.win ? 11 : 8]; ctx.lineWidth = 1; ctx.strokeRect(14.5, 46.5, 99, 35);
+            const title = st.win ? 'YOU WIN!' : 'TOO BAD!';
+            drawText(ctx, title, 64 - Math.floor(textWidth(title, 2) / 2), 52, st.win ? 11 : 8, 2);
+            const sub = 'Z / X: PLAY AGAIN';
+            drawText(ctx, sub, 64 - Math.floor(textWidth(sub) / 2), 69, 6);
+          } else {
+            drawText(ctx, 'G ' + st.g.toFixed(3), 4, 4, 6);
+            drawText(ctx, 'DY ' + p.dy.toFixed(2), 4, 12, p.dy < 1 ? 11 : 9);
+            drawText(ctx, 'THRUST 0.075', 52, 120, 13);
+          }
+        },
+      };
+    },
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,3127 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Recetas GDScript 4 de los tutoriales oficiales: CharacterBody2D top-down y plataformas, InputMap, física, luz 2D, shaders, Tween y buenas prácticas.">
+<meta name="color-scheme" content="dark light">
+<title>Godot 4 · Tutoriales oficiales · Guía de Game Dev</title>
+<style>/* ============================================================
+   Manual de Campo · Game Dev con PICO-8 y Godot
+   Estilos base (tema oscuro por defecto, tema claro opcional)
+   ============================================================ */
+
+:root {
+  --bg: #090b14;
+  --bg-2: #0d1020;
+  --panel: #131829;
+  --panel-2: #1a2038;
+  --panel-3: #222a48;
+  --border: #2a3356;
+  --border-soft: #1d2440;
+  --fg: #e9edfb;
+  --muted: #9aa5c6;
+  --dim: #6c7699;
+  --pico: #ff77a8;
+  --pico-2: #ff004d;
+  --godot: #4aa8e0;
+  --zine: #ffd94a;
+  --green: #38d980;
+  --yellow: #ffec27;
+  --red: #ff5c5c;
+  --blue: #29adff;
+  --accent: #ff77a8;
+  --code-bg: #0a0d19;
+  --code-fg: #e6eaf8;
+  --code-border: #232b4a;
+  --radius: 14px;
+  --radius-sm: 9px;
+  --sidebar-w: 278px;
+  --maxw: 1180px;
+  --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "SFMono-Regular", "Cascadia Code", "JetBrains Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+
+html[data-theme="light"] {
+  --bg: #f3f1ea;
+  --bg-2: #ece9e0;
+  --panel: #ffffff;
+  --panel-2: #f2f0e9;
+  --panel-3: #e8e5db;
+  --border: #d6d2c4;
+  --border-soft: #e4e0d4;
+  --fg: #1d2133;
+  --muted: #5a6178;
+  --dim: #858ba0;
+  --code-bg: #0a0d19;
+  --code-fg: #e6eaf8;
+  --code-border: #232b4a;
+  --shadow: 0 10px 30px rgba(30, 30, 50, 0.12);
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; scroll-padding-top: 70px; -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font);
+  font-size: 15.5px;
+  line-height: 1.62;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection { background: rgba(255, 119, 168, 0.35); }
+
+a { color: var(--blue); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+h1, h2, h3, h4 { line-height: 1.2; margin: 0; letter-spacing: -0.01em; }
+p { margin: 0 0 0.8em; }
+ul, ol { margin: 0.3em 0 0.9em; padding-left: 1.3em; }
+li { margin: 0.25em 0; }
+strong { color: var(--fg); }
+code, kbd, samp { font-family: var(--mono); }
+
+.skip {
+  position: absolute; left: -999px; top: 0; z-index: 100;
+  background: var(--accent); color: #101020; padding: 8px 14px; border-radius: 0 0 8px 0;
+}
+.skip:focus { left: 0; }
+
+/* ---------- Barra superior (móvil) ---------- */
+.topbar {
+  display: none;
+  position: sticky; top: 0; z-index: 40;
+  height: 52px; align-items: center; gap: 10px;
+  padding: 0 12px;
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border-soft);
+}
+.topbar-title { font-weight: 700; font-size: 14px; letter-spacing: 0.02em; flex: 1; }
+.topbar-title span { color: var(--accent); }
+.menu-btn, .icon-btn {
+  background: var(--panel); color: var(--fg); border: 1px solid var(--border);
+  border-radius: 9px; width: 36px; height: 36px; font-size: 17px; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.menu-btn:hover, .icon-btn:hover { background: var(--panel-2); }
+
+/* ---------- Layout ---------- */
+.layout { display: flex; min-height: 100vh; }
+
+.sidebar {
+  position: sticky; top: 0; height: 100vh; width: var(--sidebar-w); flex: 0 0 var(--sidebar-w);
+  overflow-y: auto; overscroll-behavior: contain;
+  background: linear-gradient(180deg, var(--bg-2), var(--bg) 70%);
+  border-right: 1px solid var(--border-soft);
+  padding: 22px 16px 40px;
+  z-index: 45;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+.brand { padding: 0 8px 16px; border-bottom: 1px solid var(--border-soft); margin-bottom: 14px; }
+.brand-kicker {
+  font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.18em; color: var(--dim);
+  text-transform: uppercase; margin-bottom: 6px;
+}
+.brand-title { font-size: 19px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; }
+.brand-title em { font-style: normal; color: var(--accent); }
+.brand-sub { font-size: 12px; color: var(--muted); margin-top: 6px; }
+
+.nav { display: flex; flex-direction: column; gap: 2px; }
+.nav-group { margin-top: 16px; }
+.nav-label {
+  display: flex; align-items: center; gap: 7px;
+  font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.14em;
+  text-transform: uppercase; color: var(--dim);
+  padding: 0 10px 6px;
+}
+.nav-label .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); flex: none; }
+.dot.pico { background: var(--pico); }
+.dot.godot { background: var(--godot); }
+.dot.zine { background: var(--zine); }
+.dot.ref { background: var(--green); }
+.dot.home { background: var(--accent); }
+
+.nav a {
+  display: flex; align-items: center; gap: 7px;
+  padding: 5.5px 10px; border-radius: 8px;
+  color: var(--muted); font-size: 13.4px; line-height: 1.3;
+  border-left: 2px solid transparent;
+  transition: background 0.12s, color 0.12s;
+}
+.nav a:hover { background: var(--panel); color: var(--fg); text-decoration: none; }
+.nav a.active { background: var(--panel-2); color: var(--fg); border-left-color: var(--accent); }
+.nav a .play {
+  font-size: 8px; color: var(--accent); flex: none; width: 10px; text-align: center;
+  opacity: 0.9;
+}
+.nav a .num {
+  font-family: var(--mono); font-size: 10px; color: var(--dim); width: 16px; flex: none; text-align: right;
+}
+
+.sidebar-foot {
+  margin-top: 22px; padding: 12px 10px 0; border-top: 1px solid var(--border-soft);
+  font-size: 11.5px; color: var(--dim); line-height: 1.5;
+}
+.sidebar-foot code { color: var(--muted); font-size: 11px; }
+
+.scrim { display: none; }
+
+/* ---------- Main ---------- */
+main {
+  flex: 1; min-width: 0;
+  padding: 34px clamp(18px, 4vw, 56px) 90px;
+  max-width: calc(var(--maxw) + 2 * clamp(18px, 4vw, 56px));
+  margin: 0 auto;
+  width: 100%;
+}
+
+section.chapter { margin-bottom: 54px; scroll-margin-top: 24px; }
+
+.chapter-head { padding: 8px 0 18px; border-bottom: 1px solid var(--border-soft); margin-bottom: 22px; }
+.chapter-kicker {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-family: var(--mono); font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase;
+  margin-bottom: 10px;
+}
+.chapter-kicker.pico { color: var(--pico); }
+.chapter-kicker.godot { color: var(--godot); }
+.chapter-kicker.zine { color: var(--zine); }
+.chapter-kicker.ref { color: var(--green); }
+.chapter-kicker.home { color: var(--accent); }
+.chapter-kicker::before { content: ""; width: 18px; height: 2px; background: currentColor; border-radius: 2px; }
+
+.chapter-head h2 { font-size: clamp(26px, 3.6vw, 36px); letter-spacing: -0.025em; margin-bottom: 10px; }
+.chapter-lead { color: var(--muted); max-width: 76ch; font-size: 15.5px; margin: 0; }
+
+/* ---------- Hero ---------- */
+.hero {
+  position: relative; overflow: hidden;
+  border: 1px solid var(--border); border-radius: 20px;
+  padding: clamp(22px, 4vw, 44px);
+  background:
+    radial-gradient(900px 400px at 85% -10%, rgba(255, 119, 168, 0.16), transparent 60%),
+    radial-gradient(700px 380px at -5% 110%, rgba(41, 173, 255, 0.14), transparent 60%),
+    linear-gradient(180deg, var(--panel), var(--bg-2));
+  margin-bottom: 34px;
+}
+.hero::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0.35;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.09) 1px, transparent 1px);
+  background-size: 14px 14px;
+  mask-image: linear-gradient(180deg, rgba(0,0,0,0.9), transparent 75%);
+}
+.hero > * { position: relative; z-index: 1; }
+.hero-eyebrow {
+  display: inline-flex; flex-wrap: wrap; gap: 8px; align-items: center;
+  font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent);
+  margin-bottom: 14px;
+}
+.hero h1 {
+  font-size: clamp(30px, 5vw, 52px); letter-spacing: -0.035em; line-height: 1.04;
+  margin-bottom: 14px; font-weight: 800;
+  max-width: 20ch;
+}
+.hero h1 .grad {
+  background: linear-gradient(90deg, var(--pico), var(--zine) 45%, var(--godot));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.hero-sub { color: var(--muted); font-size: clamp(15px, 1.6vw, 17.5px); max-width: 70ch; margin-bottom: 20px; }
+
+.hero-stats {
+  display: flex; flex-wrap: wrap; gap: 10px; margin: 20px 0 22px;
+}
+.stat-chip {
+  display: flex; align-items: baseline; gap: 8px;
+  background: color-mix(in srgb, var(--panel-2) 80%, transparent);
+  border: 1px solid var(--border); border-radius: 11px; padding: 8px 13px;
+  font-size: 12.5px; color: var(--muted);
+}
+.stat-chip b { font-size: 18px; color: var(--fg); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+
+.hero-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.btn {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 9px 16px; border-radius: 10px; font-size: 13.5px; font-weight: 600;
+  border: 1px solid var(--border); background: var(--panel-2); color: var(--fg); cursor: pointer;
+  transition: transform 0.1s, background 0.12s, border-color 0.12s;
+  font-family: var(--font);
+}
+.btn:hover { background: var(--panel-3); text-decoration: none; }
+.btn:active { transform: translateY(1px); }
+.btn.primary { background: var(--accent); color: #1a1020; border-color: transparent; }
+.btn.primary:hover { background: #ff90b8; }
+.btn.small { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
+.btn[disabled] { opacity: 0.5; cursor: default; }
+
+/* ---------- Cards / rutas ---------- */
+.grid-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; margin: 18px 0 6px; }
+.card {
+  background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 16px 17px; min-width: 0;
+}
+.grid-cards > * { min-width: 0; }
+.card h3 { font-size: 15.5px; margin-bottom: 6px; }
+.card p { font-size: 13.5px; color: var(--muted); margin: 0; }
+.card .card-kicker { font-family: var(--mono); font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--dim); margin-bottom: 6px; }
+.card.link { display: block; transition: border-color 0.12s, transform 0.12s; }
+.card.link:hover { text-decoration: none; border-color: var(--accent); transform: translateY(-2px); }
+
+/* ---------- Recetas ---------- */
+.recipe {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: clamp(16px, 2.4vw, 24px);
+  margin-bottom: 22px;
+  scroll-margin-top: 24px;
+  min-width: 0;
+}
+.recipe-head { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+.recipe-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.recipe-title-row h3 { font-size: clamp(18px, 2.1vw, 22px); letter-spacing: -0.02em; }
+.recipe-lead { color: var(--muted); font-size: 14px; margin: 0; max-width: 80ch; }
+
+.tag {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-family: var(--mono); font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase;
+  padding: 3px 8px; border-radius: 999px; border: 1px solid; white-space: nowrap; font-weight: 600;
+}
+.tag.pico { color: var(--pico); border-color: rgba(255, 119, 168, 0.45); background: rgba(255, 119, 168, 0.09); }
+.tag.godot { color: var(--godot); border-color: rgba(74, 168, 224, 0.45); background: rgba(74, 168, 224, 0.09); }
+.tag.zine { color: var(--zine); border-color: rgba(255, 217, 74, 0.45); background: rgba(255, 217, 74, 0.09); }
+.tag.demo { color: var(--green); border-color: rgba(56, 217, 128, 0.4); background: rgba(56, 217, 128, 0.08); }
+.tag.plain { color: var(--muted); border-color: var(--border); background: var(--panel-2); }
+
+.recipe-body {
+  display: grid; grid-template-columns: minmax(280px, 390px) minmax(0, 1fr);
+  gap: 18px; align-items: start;
+}
+.recipe-body.reverse { grid-template-columns: minmax(0, 1fr) minmax(280px, 390px); }
+.recipe-body.single { grid-template-columns: minmax(0, 1fr); }
+.recipe-body.text { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); }
+.recipe-body.text .prose { min-width: 0; }
+.prose h4 { font-size: 13px; margin: 14px 0 6px; color: var(--fg); letter-spacing: 0.01em; }
+.prose h4:first-child { margin-top: 0; }
+.prose p, .prose li { font-size: 14px; color: var(--muted); }
+.prose ul { padding-left: 1.15em; }
+.prose > :last-child { margin-bottom: 0; }
+.recipe > .code-panel.full { margin-top: 14px; }
+.recipe-extra { margin-top: 14px; display: grid; gap: 12px; }
+.subhead {
+  display: flex; align-items: center; gap: 8px;
+  font-family: var(--mono); font-size: 11px; letter-spacing: 0.13em; text-transform: uppercase;
+  color: var(--dim); margin: 22px 0 8px;
+}
+.subhead::after { content: ""; flex: 1; height: 1px; background: var(--border-soft); }
+.recipe.wide .recipe-body { grid-template-columns: minmax(0, 1fr); }
+
+/* ---------- Demo ---------- */
+.demo {
+  background: var(--bg-2);
+  border: 1px solid var(--border-soft);
+  border-radius: 12px;
+  padding: 10px;
+  display: flex; flex-direction: column; gap: 8px;
+  min-width: 0;
+}
+.demo .screen {
+  position: relative; border-radius: 8px; overflow: hidden;
+  border: 1px solid #000;
+  background: #000;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+  outline: 2px solid transparent; outline-offset: 2px;
+  transition: outline-color 0.15s;
+  cursor: pointer;
+}
+.demo.focus .screen, .demo:focus-within .screen { outline-color: var(--accent); }
+.demo canvas { display: block; width: 100%; height: auto; touch-action: none; }
+.demo canvas.pixel { image-rendering: pixelated; image-rendering: crisp-edges; }
+.demo canvas:focus { outline: none; }
+.demo .crt::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: repeating-linear-gradient(180deg, rgba(0, 0, 0, 0.12) 0 1px, transparent 1px 3px);
+  mix-blend-mode: multiply; opacity: 0.5;
+}
+.focus-hint {
+  position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%);
+  background: rgba(8, 10, 20, 0.86); color: #fff; font-size: 11.5px; font-family: var(--mono);
+  padding: 4px 9px; border-radius: 6px; border: 1px solid rgba(255, 255, 255, 0.16);
+  pointer-events: none; white-space: nowrap; opacity: 0.95; transition: opacity 0.2s;
+}
+.demo:focus-within .focus-hint { opacity: 0; }
+.demo.playing .focus-hint { opacity: 0; }
+
+.demo-hint { font-size: 12px; color: var(--dim); line-height: 1.45; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.demo-hint kbd, kbd {
+  font-size: 10.5px; font-family: var(--mono); background: var(--panel-2); color: var(--fg);
+  border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 5px; padding: 1px 5px;
+  white-space: nowrap;
+}
+.demo-bar { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; font-size: 12px; color: var(--muted); }
+.demo-bar label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; user-select: none; }
+.demo-bar input[type="range"] { width: 92px; accent-color: var(--accent); height: 18px; }
+.demo-bar input[type="checkbox"] { accent-color: var(--accent); width: 15px; height: 15px; cursor: pointer; }
+.demo-bar select {
+  background: var(--panel-2); color: var(--fg); border: 1px solid var(--border);
+  border-radius: 6px; font-size: 12px; padding: 3px 6px; font-family: var(--font);
+}
+.demo-bar .btn { padding: 4px 9px; font-size: 11.5px; border-radius: 7px; }
+.demo-bar .val { font-family: var(--mono); font-size: 11px; color: var(--fg); min-width: 28px; text-align: right; }
+
+.demo-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+/* mando táctil */
+.pad {
+  display: none; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px;
+  padding: 2px 2px 0; user-select: none; -webkit-user-select: none; touch-action: none;
+}
+.pad-dpad { display: grid; grid-template-columns: repeat(3, 38px); grid-template-rows: repeat(3, 34px); gap: 3px; }
+.pad button {
+  background: var(--panel-2); color: var(--fg); border: 1px solid var(--border);
+  border-radius: 8px; font-size: 14px; font-family: var(--mono); cursor: pointer;
+  display: flex; align-items: center; justify-content: center; padding: 0;
+}
+.pad button:active, .pad button.down { background: var(--accent); color: #160f1e; border-color: transparent; }
+.pad .pad-ab { display: flex; gap: 8px; }
+.pad .pad-ab button { width: 44px; height: 44px; border-radius: 50%; font-weight: 700; }
+.pad .u { grid-column: 2; grid-row: 1; }
+.pad .l { grid-column: 1; grid-row: 2; }
+.pad .r { grid-column: 3; grid-row: 2; }
+.pad .d { grid-column: 2; grid-row: 3; }
+.pad .mid { grid-column: 2; grid-row: 2; border: 0; background: transparent; pointer-events: none; }
+
+@media (hover: none), (pointer: coarse) {
+  .pad { display: grid; }
+}
+
+/* ---------- Código ---------- */
+.code-panel {
+  min-width: 0; border: 1px solid var(--code-border); border-radius: 12px;
+  background: var(--code-bg); overflow: hidden; color: var(--code-fg);
+}
+.code-head {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  padding: 7px 10px; background: #0f1322; border-bottom: 1px solid var(--code-border);
+  font-family: var(--mono); font-size: 11px; color: #8d97b8;
+}
+.code-head .file { color: #c9d2ee; }
+.code-head .lang {
+  font-size: 9.5px; letter-spacing: 0.08em; text-transform: uppercase;
+  padding: 1px 6px; border-radius: 4px; background: #1c2340; color: #9fb0dd;
+}
+.code-head .spacer { flex: 1; }
+.code-head button {
+  background: #1a2140; color: #c7d0ec; border: 1px solid #2c3560; border-radius: 6px;
+  font-family: var(--font); font-size: 11px; padding: 3px 8px; cursor: pointer;
+}
+.code-head button:hover { background: #232c52; color: #fff; }
+.code-head button.ok { background: #143a2a; border-color: #1f6b4a; color: #7ff0b3; }
+.code-panel pre {
+  margin: 0; padding: 13px 14px; overflow-x: hidden; max-height: 500px; overflow-y: auto;
+  font-family: var(--mono); font-size: 12.4px; line-height: 1.58; tab-size: 2;
+  scrollbar-width: thin; scrollbar-color: #2c3560 transparent;
+}
+.code-panel pre code { font-family: inherit; white-space: pre-wrap; overflow-wrap: anywhere; }
+.tok-k { color: #ff8fb8; }         /* keyword */
+.tok-s { color: #b7e57a; }         /* string */
+.tok-c { color: #6d7898; font-style: italic; } /* comment */
+.tok-n { color: #7cc8ff; }         /* number */
+.tok-f { color: #ffd479; }         /* builtin / function */
+
+/* ---------- Por qué ---------- */
+.why {
+  margin-top: 16px; border-radius: 12px;
+  background: color-mix(in srgb, var(--accent) 6%, var(--panel-2));
+  border: 1px solid var(--border-soft);
+  border-left: 3px solid var(--accent);
+  padding: 12px 16px 10px;
+}
+.why h4 {
+  font-size: 11.5px; font-family: var(--mono); letter-spacing: 0.13em; text-transform: uppercase;
+  color: var(--accent); margin-bottom: 6px;
+}
+.why p, .why li { font-size: 13.6px; color: var(--muted); }
+.why li::marker { color: var(--accent); }
+.why strong { color: var(--fg); }
+.why code { font-size: 12px; background: var(--panel); border: 1px solid var(--border-soft); padding: 0 4px; border-radius: 4px; color: var(--fg); overflow-wrap: anywhere; }
+.recipe.pico .why { border-left-color: var(--pico); background: color-mix(in srgb, var(--pico) 5%, var(--panel-2)); }
+.recipe.pico .why h4 { color: var(--pico); }
+.recipe.pico .why li::marker { color: var(--pico); }
+.recipe.godot .why { border-left-color: var(--godot); background: color-mix(in srgb, var(--godot) 6%, var(--panel-2)); }
+.recipe.godot .why h4 { color: var(--godot); }
+.recipe.godot .why li::marker { color: var(--godot); }
+.recipe.zine .why { border-left-color: var(--zine); background: color-mix(in srgb, var(--zine) 6%, var(--panel-2)); }
+.recipe.zine .why h4 { color: #e0b92a; }
+.recipe.zine .why li::marker { color: #e0b92a; }
+
+/* ---------- Callouts ---------- */
+.callout {
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  padding: 11px 14px;
+  margin: 14px 0;
+  font-size: 13.6px;
+  background: var(--panel);
+  color: var(--muted);
+}
+.callout > :last-child { margin-bottom: 0; }
+.callout .ct {
+  display: block; font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.12em;
+  text-transform: uppercase; margin-bottom: 4px; font-weight: 700;
+}
+.callout strong { color: var(--fg); }
+.callout code { font-size: 12px; background: var(--panel-2); padding: 1px 4px; border-radius: 4px; color: var(--fg); }
+.callout.tip { border-color: rgba(56, 217, 128, 0.35); background: rgba(56, 217, 128, 0.06); }
+.callout.tip .ct { color: var(--green); }
+.callout.warn { border-color: rgba(255, 236, 39, 0.35); background: rgba(255, 236, 39, 0.06); }
+.callout.warn .ct { color: #e8cf2c; }
+.callout.info { border-color: rgba(41, 173, 255, 0.35); background: rgba(41, 173, 255, 0.06); }
+.callout.info .ct { color: var(--blue); }
+
+/* ---------- Tablas ---------- */
+.table-wrap { overflow-x: auto; max-width: 100%; margin: 14px 0; border: 1px solid var(--border); border-radius: 11px; }
+table { border-collapse: collapse; width: 100%; font-size: 13.3px; }
+th, td { text-align: left; padding: 8px 11px; border-bottom: 1px solid var(--border-soft); vertical-align: top; }
+th { background: var(--panel-2); color: var(--fg); font-weight: 600; font-size: 12px; letter-spacing: 0.02em; white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+td { color: var(--muted); }
+td strong { color: var(--fg); }
+td code, th code { font-size: 12px; background: var(--panel-2); border: 1px solid var(--border-soft); padding: 0 4px; border-radius: 4px; color: var(--fg); white-space: nowrap; }
+p code, li code, .card code { font-size: 12.5px; background: var(--panel-2); border: 1px solid var(--border-soft); padding: 1px 5px; border-radius: 5px; color: var(--fg); overflow-wrap: anywhere; }
+
+/* ---------- Paleta ---------- */
+.palette-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; margin: 14px 0; }
+.pal { border-radius: 8px; overflow: hidden; border: 1px solid var(--border); font-family: var(--mono); font-size: 10px; background: var(--panel); }
+.pal .swatch { height: 34px; }
+.pal .meta { padding: 3px 5px 4px; line-height: 1.3; color: var(--muted); }
+.pal .meta b { display: block; color: var(--fg); font-size: 11px; }
+.pal button.copy-hex { all: unset; cursor: pointer; display: block; }
+.pal button.copy-hex:hover { color: var(--fg); }
+
+/* ---------- Checklist de skills ---------- */
+.skill-progress { display: flex; align-items: center; gap: 12px; margin: 14px 0 16px; }
+.progress-track { flex: 1; height: 8px; background: var(--panel-2); border: 1px solid var(--border); border-radius: 999px; overflow: hidden; }
+.progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), var(--yellow)); transition: width 0.25s; }
+.progress-text { font-family: var(--mono); font-size: 11.5px; color: var(--muted); min-width: 92px; text-align: right; }
+.skill-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.skill {
+  display: flex; gap: 10px; align-items: flex-start;
+  background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+  padding: 9px 12px; cursor: pointer; font-size: 13.5px; color: var(--muted);
+  transition: border-color 0.12s;
+}
+.skill:hover { border-color: var(--panel-3); }
+.skill input { margin-top: 3px; accent-color: var(--green); width: 16px; height: 16px; flex: none; cursor: pointer; }
+.skill .sk-body { min-width: 0; }
+.skill .sk-title { color: var(--fg); font-weight: 600; display: block; }
+.skill .sk-src { font-family: var(--mono); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dim); margin-top: 2px; display: block; }
+.skill:has(input:checked) { border-color: rgba(56, 217, 128, 0.45); background: rgba(56, 217, 128, 0.05); }
+.skill:has(input:checked) .sk-title { text-decoration: line-through; text-decoration-color: rgba(56, 217, 128, 0.6); color: var(--muted); }
+
+/* ---------- Mapas de nodos / pasos ---------- */
+.steps-pill { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; font-size: 12px; }
+.steps-pill span { background: var(--panel-2); border: 1px solid var(--border); padding: 3px 9px; border-radius: 999px; color: var(--muted); }
+.steps-pill span b { color: var(--fg); }
+.tree { font-family: var(--mono); font-size: 12.5px; background: var(--code-bg); color: #c9d2ee; border: 1px solid var(--code-border); border-radius: 10px; padding: 12px 14px; overflow-x: auto; line-height: 1.65; margin: 12px 0; }
+.tree .c { color: #6d7898; }
+.tree .g { color: #7cc8ff; }
+.tree .p { color: #ff8fb8; }
+
+/* ---------- Footer ---------- */
+.footer {
+  margin-top: 50px; padding-top: 18px; border-top: 1px solid var(--border-soft);
+  color: var(--dim); font-size: 12.5px;
+  display: flex; flex-wrap: wrap; gap: 8px 20px; justify-content: space-between;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1060px) {
+  .recipe-body, .recipe-body.reverse, .recipe-body.text { grid-template-columns: minmax(0, 1fr); }
+  .recipe-body .demo { order: -1; }
+  .recipe-body.reverse .demo { order: -1; }
+  .recipe-body .demo .screen { max-width: 520px; width: 100%; }
+  .demo { max-width: 560px; }
+  .demo canvas { width: 100%; height: auto; }
+}
+
+@media (max-width: 900px) {
+  .topbar { display: flex; }
+  .sidebar {
+    position: fixed; left: 0; top: 0; bottom: 0; height: 100vh;
+    transform: translateX(-102%); transition: transform 0.22s ease;
+    box-shadow: var(--shadow);
+  }
+  body.nav-open .sidebar { transform: translateX(0); }
+  body.nav-open .scrim {
+    display: block; position: fixed; inset: 0; z-index: 44;
+    background: rgba(0, 0, 0, 0.55); backdrop-filter: blur(2px);
+  }
+  main { padding-top: 22px; }
+  html { scroll-padding-top: 62px; }
+}
+
+@media (max-width: 620px) {
+  body { font-size: 15px; }
+  .palette-grid { grid-template-columns: repeat(4, 1fr); }
+  .code-panel pre { font-size: 11.6px; max-height: 380px; }
+  .hero { border-radius: 16px; }
+  .demo-bar input[type="range"] { width: 80px; }
+  .skill-list { grid-template-columns: 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+/* ============================================================
+   Ampliación multipágina: fundamentos, juegos, widgets
+   ============================================================ */
+:root {
+  --luz: #ffcf5c;
+  --fisica: #5fd6c8;
+  --mov: #ff9a62;
+  --loop: #c39bff;
+  --mec: #9bd86a;
+  --inc: #ff7d9c;
+  --guia: #ffb454;
+  --fnd: #7fd6ff;
+  --val: #58e0a0;
+}
+
+/* enlaces de cabecera / marca */
+.topbar-title { color: var(--fg); text-decoration: none; }
+.topbar-title:hover { text-decoration: none; }
+.brand-link { display: block; color: inherit; }
+.brand-link:hover { text-decoration: none; }
+.brand-link:hover .brand-title em { color: #ff9cc2; }
+
+.dot.fnd { background: var(--fnd); }
+.dot.luz { background: var(--luz); }
+.dot.fisica { background: var(--fisica); }
+.dot.mov { background: var(--mov); }
+.dot.loop { background: var(--loop); }
+.dot.mec { background: var(--mec); }
+.dot.inc { background: var(--inc); }
+.dot.val { background: var(--val); }
+
+/* subnavegación de la página activa */
+.nav a.sub {
+  padding: 4px 10px 4px 24px; font-size: 12px; color: var(--dim);
+  border-left-color: transparent; border-radius: 7px;
+}
+.nav a.sub:hover { color: var(--fg); }
+.nav a.sub.active { color: var(--fg); background: var(--panel); border-left-color: var(--accent); }
+.nav a.sub .play { font-size: 7px; width: 8px; }
+.nav a[data-has-demo="1"] .play { opacity: 0.55; }
+
+/* acentos por materia */
+.chapter-kicker.luz { color: var(--luz); }
+.chapter-kicker.fisica { color: var(--fisica); }
+.chapter-kicker.mov { color: var(--mov); }
+.chapter-kicker.loop { color: var(--loop); }
+.chapter-kicker.mec { color: var(--mec); }
+.chapter-kicker.inc { color: var(--inc); }
+.chapter-kicker.guia { color: var(--guia); }
+.chapter-kicker.val { color: var(--val); }
+
+.tag.luz { color: var(--luz); border-color: rgba(255, 207, 92, 0.45); background: rgba(255, 207, 92, 0.08); }
+.tag.fisica { color: var(--fisica); border-color: rgba(95, 214, 200, 0.45); background: rgba(95, 214, 200, 0.08); }
+.tag.mov { color: var(--mov); border-color: rgba(255, 154, 98, 0.45); background: rgba(255, 154, 98, 0.08); }
+.tag.loop { color: var(--loop); border-color: rgba(195, 155, 255, 0.45); background: rgba(195, 155, 255, 0.08); }
+.tag.mec { color: var(--mec); border-color: rgba(155, 216, 106, 0.45); background: rgba(155, 216, 106, 0.08); }
+.tag.inc { color: var(--inc); border-color: rgba(255, 125, 156, 0.45); background: rgba(255, 125, 156, 0.08); }
+
+.recipe.luz .why { border-left-color: var(--luz); background: color-mix(in srgb, var(--luz) 6%, var(--panel-2)); }
+.recipe.luz .why h4 { color: var(--luz); }
+.recipe.luz .why li::marker { color: var(--luz); }
+.recipe.fisica .why { border-left-color: var(--fisica); background: color-mix(in srgb, var(--fisica) 6%, var(--panel-2)); }
+.recipe.fisica .why h4 { color: var(--fisica); }
+.recipe.fisica .why li::marker { color: var(--fisica); }
+.recipe.mov .why { border-left-color: var(--mov); background: color-mix(in srgb, var(--mov) 6%, var(--panel-2)); }
+.recipe.mov .why h4 { color: var(--mov); }
+.recipe.mov .why li::marker { color: var(--mov); }
+.recipe.loop .why { border-left-color: var(--loop); background: color-mix(in srgb, var(--loop) 6%, var(--panel-2)); }
+.recipe.loop .why h4 { color: var(--loop); }
+.recipe.loop .why li::marker { color: var(--loop); }
+.recipe.mec .why { border-left-color: var(--mec); background: color-mix(in srgb, var(--mec) 6%, var(--panel-2)); }
+.recipe.mec .why h4 { color: var(--mec); }
+.recipe.mec .why li::marker { color: var(--mec); }
+.recipe.inc .why { border-left-color: var(--inc); background: color-mix(in srgb, var(--inc) 6%, var(--panel-2)); }
+.recipe.inc .why h4 { color: var(--inc); }
+.recipe.inc .why li::marker { color: var(--inc); }
+
+/* portada de página */
+.page-hero {
+  position: relative; overflow: hidden;
+  border: 1px solid var(--border); border-radius: 18px;
+  padding: clamp(20px, 3.4vw, 38px);
+  margin-bottom: 26px;
+  background:
+    radial-gradient(700px 320px at 92% -20%, color-mix(in srgb, var(--page-accent, var(--accent)) 18%, transparent), transparent 65%),
+    linear-gradient(180deg, var(--panel), var(--bg-2));
+}
+.page-hero .crumb {
+  font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--dim); margin-bottom: 10px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+}
+.page-hero .crumb a { color: var(--muted); }
+.page-hero h1 { font-size: clamp(27px, 4vw, 42px); letter-spacing: -0.03em; line-height: 1.08; margin-bottom: 10px; }
+.page-hero .lead { color: var(--muted); font-size: clamp(14.5px, 1.5vw, 16.5px); max-width: 78ch; margin-bottom: 14px; }
+.page-hero .steps-pill { margin-top: 6px; }
+
+/* pager */
+.pager { display: flex; justify-content: space-between; gap: 12px; margin: 34px 0 0; flex-wrap: wrap; }
+.pager a {
+  display: flex; flex-direction: column; gap: 2px;
+  background: var(--panel); border: 1px solid var(--border); border-radius: 11px;
+  padding: 10px 14px; font-size: 14px; font-weight: 600; color: var(--fg);
+  min-width: 160px; transition: border-color 0.12s, transform 0.12s;
+}
+.pager a:hover { text-decoration: none; border-color: var(--accent); transform: translateY(-1px); }
+.pager a span { font-family: var(--mono); font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--dim); font-weight: 500; }
+.pager .pager-next { text-align: right; margin-left: auto; }
+
+/* tabs */
+.tabs { margin: 14px 0 6px; }
+.tab-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.tab-btn {
+  background: var(--panel-2); color: var(--muted); border: 1px solid var(--border);
+  border-radius: 999px; padding: 6px 12px; font-family: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer;
+}
+.tab-btn:hover { color: var(--fg); border-color: var(--panel-3); }
+.tab-btn.active { background: var(--accent); color: #170f1e; border-color: transparent; }
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+.tab-panel > :first-child { margin-top: 0; }
+
+/* filtros */
+.filter-bar { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 14px; }
+.filter-btn {
+  background: var(--panel-2); color: var(--muted); border: 1px solid var(--border);
+  border-radius: 999px; padding: 5px 11px; font-family: inherit; font-size: 12px; font-weight: 600; cursor: pointer;
+}
+.filter-btn:hover { color: var(--fg); }
+.filter-btn.active { background: var(--accent); color: #170f1e; border-color: transparent; }
+.is-hidden { display: none !important; }
+
+/* diagramas */
+.loop-flow { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin: 12px 0; }
+.loop-flow .step {
+  background: var(--panel-2); border: 1px solid var(--border); border-radius: 9px;
+  padding: 6px 10px; font-size: 12.5px; color: var(--fg);
+}
+.loop-flow .step b { display: block; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--dim); font-family: var(--mono); font-weight: 500; }
+.loop-flow .arr { color: var(--dim); font-family: var(--mono); }
+.loop-flow .step.hot { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 20%, transparent); }
+.diagram { background: var(--bg-2); border: 1px solid var(--border-soft); border-radius: 12px; padding: 12px; margin: 14px 0; overflow-x: auto; }
+.diagram svg { display: block; max-width: 100%; height: auto; margin: 0 auto; }
+.diagram text { font-family: var(--font); }
+
+/* MDA interactivo */
+.mda-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+.mda-checks { display: grid; gap: 6px; }
+.mda-check {
+  display: flex; gap: 8px; align-items: flex-start;
+  background: var(--panel-2); border: 1px solid var(--border-soft); border-radius: 9px;
+  padding: 7px 10px; font-size: 12.8px; color: var(--muted); cursor: pointer;
+}
+.mda-check:hover { border-color: var(--border); }
+.mda-check input { accent-color: var(--accent); margin-top: 2px; width: 15px; height: 15px; flex: none; }
+.mda-check b { color: var(--fg); display: block; font-size: 12.8px; }
+.mda-check small { display: block; color: var(--dim); font-size: 11.5px; margin-top: 1px; }
+.mda-out { background: var(--panel-2); border: 1px solid var(--border-soft); border-radius: 11px; padding: 12px 14px; font-size: 13px; color: var(--muted); }
+.mda-out h4 { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--dim); margin: 10px 0 4px; }
+.mda-out h4:first-child { margin-top: 0; }
+.mda-out ul { margin: 0; padding-left: 1.1em; }
+.mda-tag { display: inline-block; background: var(--panel); border: 1px solid var(--border); border-radius: 999px; padding: 2px 8px; font-size: 11.5px; color: var(--fg); margin: 2px 4px 2px 0; }
+.mda-empty { color: var(--dim); font-style: italic; }
+
+/* rankings, timelines, cifras */
+.rank-list { display: grid; gap: 12px; margin: 14px 0; }
+.rank-card {
+  display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 12px;
+  background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px 15px;
+}
+.rank-num {
+  font-family: var(--mono); font-weight: 700; font-size: 22px; color: var(--inc);
+  line-height: 1; padding-top: 3px; letter-spacing: -0.04em;
+}
+.rank-card h3 { font-size: 17px; margin-bottom: 2px; }
+.rank-meta { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.05em; color: var(--dim); margin-bottom: 7px; display: flex; flex-wrap: wrap; gap: 4px 10px; }
+.rank-card p { font-size: 13.2px; color: var(--muted); margin: 0 0 7px; }
+.rank-card p:last-child { margin-bottom: 0; }
+.rank-card .loop-line { font-size: 12.8px; color: var(--fg); background: var(--panel-2); border: 1px solid var(--border-soft); border-radius: 9px; padding: 8px 10px; margin: 6px 0; }
+.rank-card .loop-line b { color: var(--inc); font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase; display: block; margin-bottom: 3px; }
+
+.timeline { list-style: none; padding: 0; margin: 14px 0; border-left: 2px solid var(--border); }
+.timeline li { position: relative; padding: 0 0 12px 16px; font-size: 13.3px; color: var(--muted); }
+.timeline li::before { content: ""; position: absolute; left: -6px; top: 5px; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); border: 2px solid var(--bg); }
+.timeline li b { color: var(--fg); font-family: var(--mono); font-size: 11.5px; margin-right: 6px; }
+
+.kv-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin: 12px 0; }
+.kv { background: var(--panel-2); border: 1px solid var(--border-soft); border-radius: 10px; padding: 9px 11px; font-size: 12px; color: var(--muted); min-width: 0; }
+.kv b { display: block; font-size: 17px; color: var(--fg); letter-spacing: -0.02em; margin-bottom: 2px; font-variant-numeric: tabular-nums; }
+.kv code { font-size: 11px; }
+
+.badge { display: inline-flex; align-items: center; gap: 5px; font-family: var(--mono); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; padding: 3px 8px; border-radius: 999px; border: 1px solid; font-weight: 600; }
+.badge.ok { color: var(--green); border-color: rgba(56, 217, 128, 0.45); background: rgba(56, 217, 128, 0.08); }
+.badge.warn { color: var(--yellow); border-color: rgba(255, 236, 39, 0.4); background: rgba(255, 236, 39, 0.07); }
+.badge.fix { color: var(--red); border-color: rgba(255, 92, 92, 0.45); background: rgba(255, 92, 92, 0.07); }
+.badge.info { color: var(--blue); border-color: rgba(41, 173, 255, 0.45); background: rgba(41, 173, 255, 0.07); }
+
+/* fichas de juego / mecánica */
+.game-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin: 14px 0; }
+.game-card {
+  background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px 15px;
+  display: flex; flex-direction: column; gap: 6px; min-width: 0;
+}
+.game-card h3 { font-size: 16px; }
+.game-card .meta { font-family: var(--mono); font-size: 10.5px; color: var(--dim); letter-spacing: 0.05em; }
+.game-card p { font-size: 13px; color: var(--muted); margin: 0; }
+.game-card .links { margin-top: auto; padding-top: 6px; display: flex; flex-wrap: wrap; gap: 6px; }
+.game-card .links a { font-size: 12px; font-weight: 600; }
+
+/* demo wide / utilidades */
+.demo.wide canvas { max-height: 420px; object-fit: contain; }
+.demo-bar .sep { width: 1px; height: 16px; background: var(--border); }
+.recipe-body .demo .demo-bar { font-size: 11.5px; }
+.recipe-body .demo .demo-hint { font-size: 11.5px; }
+.mono { font-family: var(--mono); }
+.dim { color: var(--dim); }
+.small { font-size: 12px; }
+.nowrap { white-space: nowrap; }
+.center { text-align: center; }
+.mt-0 { margin-top: 0; }
+.mb-0 { margin-bottom: 0; }
+.mini-table { font-size: 12.5px; }
+.mini-table th, .mini-table td { padding: 6px 8px; }
+
+/* validación */
+.check-item { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 8px; margin: 8px 0; font-size: 13.5px; color: var(--muted); }
+.check-item .ck { color: var(--green); font-weight: 700; }
+.check-item .ck.x { color: var(--red); }
+.check-item strong { color: var(--fg); }
+
+@media (max-width: 760px) {
+  .mda-grid { grid-template-columns: minmax(0, 1fr); }
+  .rank-card { grid-template-columns: 40px minmax(0, 1fr); padding: 12px; }
+  .rank-num { font-size: 18px; }
+  .pager a { min-width: 0; flex: 1; }
+}
+</style>
+</head>
+<body data-page="godot">
+<a class="skip" href="#main">Saltar al contenido</a>
+<header class="topbar">
+  <button id="menuBtn" class="menu-btn" type="button" aria-label="Abrir o cerrar el menú">☰</button>
+  <a class="topbar-title" href="index.html">Manual de Campo <span>GAME DEV</span></a>
+  <button id="themeBtn" class="icon-btn" type="button" aria-label="Cambiar tema claro u oscuro">☾</button>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar" aria-label="Navegación de la guía">
+    <div class="brand">
+      <a class="brand-link" href="index.html">
+        <div class="brand-kicker">Guía de game dev · ed. 2</div>
+        <div class="brand-title">Game Dev <em>sin fricción</em></div>
+      </a>
+      <div class="brand-sub">Fundamentos + manuales + juegos<br>resumen, demos jugables y código</div>
+    </div>
+    <nav class="nav" aria-label="Secciones de la guía">
+  <div class="nav-group">
+    <div class="nav-label"><span class="dot home"></span>Empieza aquí</div>
+    <a href="index.html">Portada</a>
+    <a href="index.html#mapa">Mapa de la guía</a>
+    <a href="index.html#ruta">Ruta de skills</a>
+    <a href="juegos.html">Catálogo de juegos</a>
+  </div>
+  <div class="nav-group">
+    <div class="nav-label"><span class="dot fnd"></span>Fundamentos · técnicas</div>
+    <a href="luz.html" data-has-demo="1">Iluminación <span class="play">▶</span></a>
+    <a href="fisica.html" data-has-demo="1">Física <span class="play">▶</span></a>
+    <a href="movimiento.html" data-has-demo="1">Movimiento <span class="play">▶</span></a>
+    <a href="loops.html" data-has-demo="1">Gameplay loops <span class="play">▶</span></a>
+    <a href="mecanicas.html" data-has-demo="1">Mecánicas <span class="play">▶</span></a>
+    <a href="incrementales.html" data-has-demo="1">Incrementales · Top 10 <span class="play">▶</span></a>
+  </div>
+  <div class="nav-group">
+    <div class="nav-label"><span class="dot pico"></span>Manuales y zine</div>
+    <a href="pico8.html" data-has-demo="1">PICO-8 · manual <span class="play">▶</span></a>
+    <a href="godot.html" class="active" aria-current="page">Godot 4 · tutoriales <span class="play">▶</span></a>
+    <a class="sub" href="#godot">El modelo mental</a>
+    <a class="sub" href="#gd-basics">Escena y ciclo de vida</a>
+    <a class="sub" href="#gd-topdown"><span class="play">▶</span>Top-down con move_and_slide</a>
+    <a class="sub" href="#gd-platform"><span class="play">▶</span>Plataformas y salto</a>
+    <a class="sub" href="#gd-input">Input: acciones, no teclas</a>
+    <a class="sub" href="#gd-physics">Física y colisiones</a>
+    <a class="sub" href="#gd-lighting"><span class="play">▶</span>Luz 2D y sombras</a>
+    <a class="sub" href="#gd-shaders"><span class="play">▶</span>Shaders: flash y contorno</a>
+    <a class="sub" href="#gd-tween"><span class="play">▶</span>Tween, easing y cámara</a>
+    <a class="sub" href="#gd-gotchas">Buenas prácticas y gotchas</a>
+    <a href="zine.html" data-has-demo="1">Zine · MBoffin <span class="play">▶</span></a>
+  </div>
+  <div class="nav-group">
+    <div class="nav-label"><span class="dot ref"></span>Referencia</div>
+    <a href="chuleta.html">Chuleta PICO-8 ↔ Godot</a>
+    <a href="chuleta.html#fuentes">Fuentes y créditos</a>
+    <a href="validacion.html">Validación por agente</a>
+  </div>
+</nav>
+    <div class="sidebar-foot">
+      <strong style="color:var(--muted)">13 páginas · 100% offline.</strong> Cada página es autocontenida, sin dependencias externas.
+      Los cartuchos <code>.p8</code> se descargan desde PICO-8/Zine y se abren con <code>LOAD</code>. Las demos de técnicas y de Godot son simulaciones en canvas del comportamiento descrito.
+    </div>
+  </aside>
+  <div class="scrim" id="scrim"></div>
+  <main id="main">
+<section class="chapter" id="godot">
+  <div class="chapter-head">
+    <div class="chapter-kicker godot">Godot 4 · Tutoriales oficiales (godot-docs, rama master)</div>
+    <h2>Godot 4: el motor que ya trae las luces</h2>
+    <p class="chapter-lead">Si PICO-8 es un cuaderno de una hoja, Godot es un estudio completo. La buena noticia: el 90% de los juegos 2D se hace con <strong>cinco nodos y dos callbacks</strong>. Estos son los patrones de los tutoriales oficiales, traducidos a recetas con el porqué de cada línea y el código GDScript 4 tal cual lo pegarías en el editor.</p>
+    <div class="steps-pill" style="margin-top:12px">
+      <span><b>CharacterBody2D</b> movimiento</span><span><b>InputMap</b> acciones</span><span><b>Area2D</b> / <b>RayCast2D</b></span><span><b>CanvasModulate</b> + <b>PointLight2D</b></span><span><b>ShaderMaterial</b></span><span><b>Tween</b></span>
+    </div>
+  </div>
+
+  <div class="callout info">
+    <span class="ct">Cómo leer esta sección</span>
+    <p>Las demos con botón <span class="tag demo">▶ demo</span> son <strong>simulaciones en canvas (JavaScript)</strong> de lo que hace el motor, para que veas el efecto y toques los parámetros sin abrir Godot. El código GDScript 4, los shaders y las escenas que aparecen al lado son los reales y usan solo APIs documentadas en <code>godot-docs</code> (rama <code>master</code>). La correspondencia con las fuentes está en el <a href="chuleta.html#fuentes">pie de fuentes</a>.</p>
+  </div>
+
+  <!-- ======================= gd-basics ======================= -->
+  <article class="recipe godot" id="gd-basics">
+    <div class="recipe-head">
+      <div class="recipe-title-row"><span class="tag godot">Godot 4</span><h3>Escena, <code>_ready</code>, <code>_process</code> y <code>_physics_process</code></h3></div>
+      <p class="recipe-lead">Godot es un árbol de nodos con scripts. Dos callbacks de tiempo lo gobiernan todo: <code>_process(delta)</code> (cada frame visible, para animación/UI) y <code>_physics_process(delta)</code> (paso fijo, para física y movimiento). <code>delta</code> es el tiempo transcurrido en segundos: multiplica por él todo lo que sea «por segundo».</p>
+    </div>
+    <div class="recipe-body text">
+      <div class="prose">
+        <h4>Escena = árbol de nodos</h4>
+        <p>Una escena es un <code>PackedScene</code> (<code>.tscn</code>) con un nodo raíz y sus hijos. Al ejecutar, el nodo raíz entra en el <code>SceneTree</code>. Los scripts se cuelgan de un nodo y acceden a sus hijos con <code>$Hijo</code> o <code>@onready</code>.</p>
+        <h4>Los callbacks que importan</h4>
+        <ul>
+          <li><code>_ready()</code> — una vez, cuando el nodo y sus hijos ya están en el árbol. Se llama de <strong>hijos a padres</strong>.</li>
+          <li><code>_process(delta)</code> — cada frame renderizado; <code>delta</code> variable. Animaciones visuales, UI, cámara suave.</li>
+          <li><code>_physics_process(delta)</code> — antes de cada paso de física; paso fijo (60 Hz por defecto). <strong>Todo lo que mueve cuerpos o consulta colisiones va aquí.</strong></li>
+          <li><code>_unhandled_input(event)</code> — eventos de gameplay que la GUI no consumió (disparar, pausa, interactuar).</li>
+        </ul>
+        <p>Las <strong>señales</strong> conectan nodos sin acoplarlos (<code>body_entered.connect(...)</code>), y los <strong>grupos</strong> (<code>add_to_group("player")</code>, <code>is_in_group("player")</code>) sirven para preguntar «¿es el jugador?» sin rutas frágiles.</p>
+      </div>
+      <div class="code-panel" data-lang="gd" data-file="ciclo_de_vida.gd">
+<pre><code>extends Node2D
+## Ciclo de vida mínimo en Godot 4.
+
+@onready var player: CharacterBody2D = $Player
+
+func _ready() -&gt; void:
+    # Una vez, cuando el nodo y todos sus hijos ya están en el árbol.
+    print("listo: ", player.name)
+    # Aquí conectas señales o inicializas estado.
+
+func _process(delta: float) -&gt; void:
+    # Cada frame visible; delta variable. Animación, UI, cámara suave.
+    $Icono.rotation += 1.0 * delta          # radianes por segundo
+
+func _physics_process(_delta: float) -&gt; void:
+    # Paso fijo (60 Hz por defecto); aquí va move_and_slide(), gravedad...
+    pass</code></pre>
+      </div>
+    </div>
+    <div class="why">
+      <h4>Por qué se hace así</h4>
+      <ul>
+        <li><strong>Dos relojes, dos responsabilidades.</strong> La física avanza a paso fijo (60 pasos/s por defecto: <code>physics/common/physics_ticks_per_second</code>); si la simulación dependiera del framerate, dos máquinas jugarían partidas distintas. La lógica de movimiento, gravedad y colisiones va en <code>_physics_process</code>; lo visual puede ir en <code>_process</code>.</li>
+        <li><strong><code>delta</code> es el gran igualador.</strong> Si algo se mueve a 120 px/s, avanzas <code>speed * delta</code>. En <code>_physics_process</code> <code>delta</code> es prácticamente constante (≈1/60); en <code>_process</code> varía con la máquina y los FPS.</li>
+        <li><strong><code>_ready()</code> va de hijos a padres</strong> (<em>post-order</em>): un hijo puede usar sus propios nodos, pero no datos que el padre inicialice en su <code>_ready()</code>. Si lo necesitas, usa <code>call_deferred()</code> o espera un frame.</li>
+        <li><strong>No busques nodos en bucles:</strong> guarda la referencia una vez con <code>@onready</code> o <code>$Ruta</code> al cargar. <code>get_node()</code> por frame es una de las causas clásicas de bajones.</li>
+        <li><strong><code>@export</code> es tu panel de tuning:</strong> <code>@export var speed := 150.0</code> aparece en el Inspector y lo puedes cambiar sin tocar código; es el equivalente a las constantes que en PICO-8 retocas a mano.</li>
+      </ul>
+    </div>
+  </article>
+
+  <!-- ======================= gd-topdown ======================= -->
+  <article class="recipe godot" id="gd-topdown">
+    <div class="recipe-head">
+      <div class="recipe-title-row"><span class="tag godot">Godot 4</span><span class="tag demo">▶ demo</span><h3>Movimiento top-down: <code>Input.get_vector()</code> + <code>move_and_slide()</code></h3></div>
+      <p class="recipe-lead">Para un juego cenital, «caminar» es fijar una velocidad objetivo en px/s y dejar que <code>move_and_slide()</code> resuelva las paredes deslizando. <code>Input.get_vector()</code> ya normaliza la diagonal: el 80% del movimiento está en tres líneas.</p>
+    </div>
+    <div class="recipe-body">
+      <div class="demo" data-demo="gd-topdown">
+        <div class="screen">
+          <canvas></canvas>
+          <span class="focus-hint">Haz clic · WASD / flechas</span>
+        </div>
+        <div class="demo-hint"><kbd>WASD</kbd> o flechas. Desactiva la aceleración para comparar «velocidad = dirección × speed» (arcade seco) con <code>move_toward</code> (inercia). Prueba a caminar en diagonal contra una pared: se desliza.</div>
+        <div class="pad" aria-hidden="true">
+          <div class="pad-dpad">
+            <button type="button" class="u" data-key="ArrowUp">▲</button>
+            <button type="button" class="l" data-key="ArrowLeft">◀</button>
+            <div class="mid"></div>
+            <button type="button" class="r" data-key="ArrowRight">▶</button>
+            <button type="button" class="d" data-key="ArrowDown">▼</button>
+          </div>
+          <span></span>
+          <div class="pad-ab"></div>
+        </div>
+        <div class="demo-bar">
+          <label><input type="checkbox" data-param="accel" checked> Aceleración + fricción</label>
+          <label>Velocidad <input type="range" data-param="speed" min="60" max="220" step="10" value="140"> <span class="val">140</span></label>
+          <button class="btn" type="button" data-param="reset">Reiniciar</button>
+        </div>
+      </div>
+      <div class="code-panel" data-lang="gd" data-file="player_topdown.gd">
+<pre><code>extends CharacterBody2D
+## Top-down con aceleración y fricción.
+## Escena: CharacterBody2D + CollisionShape2D (forma ajustada al sprite) + Sprite2D.
+## Input Map: acciones "left", "right", "up", "down".
+
+@export var max_speed: float = 140.0       # px/s
+@export var acceleration: float = 900.0    # px/s²
+@export var friction: float = 1200.0       # px/s²
+
+func _ready() -&gt; void:
+    # En top-down no hay "suelo": todas las colisiones son paredes.
+    motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
+
+func _physics_process(delta: float) -&gt; void:
+    # get_vector() normaliza la diagonal y aplica deadzone.
+    var input_dir := Input.get_vector("left", "right", "up", "down")
+    var target_velocity := input_dir * max_speed
+
+    if input_dir != Vector2.ZERO:
+        velocity = velocity.move_toward(target_velocity, acceleration * delta)
+    else:
+        velocity = velocity.move_toward(Vector2.ZERO, friction * delta)
+
+    # velocity está en px/s; move_and_slide() ya aplica el delta interno.
+    move_and_slide()</code></pre>
+      </div>
+    </div>
+    <div class="why">
+      <h4>Por qué se hace así</h4>
+      <ul>
+        <li><strong><code>Input.get_vector()</code> hace tres cosas:</strong> lee las cuatro acciones, aplica una zona muerta en círculo y limita la longitud a 1. Por eso la diagonal no es un 41% más rápida y <strong>no</strong> hay que normalizar a mano (normalizar dos veces no rompe, pero es ruido).</li>
+        <li><strong><code>velocity</code> está en píxeles por segundo.</strong> <code>move_and_slide()</code> no recibe argumentos y ya usa <code>velocity</code> y el delta del paso de física. Si le pasas <code>velocity * delta</code> o dividieras tú, el personaje iría lentísimo.</li>
+        <li><strong>No asignes <code>position</code> directamente.</strong> <code>position += ...</code> ignora colisiones y atraviesa paredes; <code>move_and_slide()</code> mueve el cuerpo, resuelve contactos y <strong>desliza</strong> a lo largo de las paredes, además de modificar <code>velocity</code> tras el choque.</li>
+        <li><strong><code>move_toward</code> = aceleración y frenado lineales.</strong> Aceleras a 900 px/s² hasta la velocidad máxima y frenas a 1200 px/s² al soltar. Son fáciles de razonar y de tunear. Alternativa: <code>velocity = velocity.lerp(target_velocity, 1.0 - exp(-k * delta))</code>, que es independiente del framerate incluso en <code>_process</code>.</li>
+        <li><strong><code>motion_mode = FLOATING</code>:</strong> en top-down no existe «suelo»; con el modo por defecto (<code>GROUNDED</code>), <code>move_and_slide()</code> intenta distinguir suelo, paredes y techos con <code>up_direction</code>. En cenital todo es pared.</li>
+        <li><strong>Trail y vector en la demo:</strong> igual que en PICO-8, dibujar la velocidad hace visible si la inercia hace lo que esperas.</li>
+        <li><strong>Escena mínima:</strong> <code>CharacterBody2D</code> con un <code>CollisionShape2D</code> hijo (con su forma asignada) y un <code>Sprite2D</code>. Sin forma de colisión, <code>move_and_slide()</code> no choca con nada.</li>
+      </ul>
+    </div>
+  </article>
+
+  <!-- ======================= gd-platform ======================= -->
+  <article class="recipe godot" id="gd-platform">
+    <div class="recipe-head">
+      <div class="recipe-title-row"><span class="tag godot">Godot 4</span><span class="tag demo">▶ demo</span><h3>Plataformas: gravedad, salto, coyote time y jump buffer</h3></div>
+      <p class="recipe-lead">El tutorial oficial de <code>CharacterBody2D</code> da la base: gravedad del proyecto, salto si <code>is_on_floor()</code> y <code>move_and_slide()</code>. Encima añadimos las dos ventanas de perdón que hacen que un salto se sienta justo, esta vez en segundos (<code>0.10 s</code>) en vez de en frames.</p>
+    </div>
+    <div class="recipe-body">
+      <div class="demo" data-demo="gd-platform">
+        <div class="screen">
+          <canvas></canvas>
+          <span class="focus-hint">Haz clic · A/D o ←→ + Espacio</span>
+        </div>
+        <div class="demo-hint"><kbd>A</kbd><kbd>D</kbd> o <kbd>←</kbd><kbd>→</kbd> mover · <kbd>Espacio</kbd> o <kbd>Z</kbd> saltar (mantén para saltar más alto). Desactiva la asistencia y prueba a saltar tarde tras salir de la plataforma: ya no perdona.</div>
+        <div class="pad" aria-hidden="true">
+          <div class="pad-dpad">
+            <button type="button" class="u" data-key="ArrowUp">▲</button>
+            <button type="button" class="l" data-key="ArrowLeft">◀</button>
+            <div class="mid"></div>
+            <button type="button" class="r" data-key="ArrowRight">▶</button>
+            <button type="button" class="d" data-key="ArrowDown">▼</button>
+          </div>
+          <span></span>
+          <div class="pad-ab">
+            <button type="button" data-key="Space">⤒</button>
+          </div>
+        </div>
+        <div class="demo-bar">
+          <label><input type="checkbox" data-param="assist" checked> Coyote + buffer (0,10 s)</label>
+          <button class="btn" type="button" data-param="reset">Reiniciar</button>
+        </div>
+      </div>
+      <div class="code-panel" data-lang="gd" data-file="player_plataformas.gd">
+<pre><code>extends CharacterBody2D
+## Plataformas: gravedad, salto, coyote time y jump buffer.
+## Escena: CharacterBody2D + CollisionShape2D + Sprite2D.
+## Suelo/plataformas: StaticBody2D + CollisionShape2D (o TileMapLayer con colisión).
+## Acciones: left, right, jump.  motion_mode = GROUNDED (por defecto), up_direction = (0, -1).
+
+@export var speed: float = 150.0
+@export var jump_speed: float = -360.0     # hacia arriba es negativo (Y crece hacia abajo)
+@export var coyote_time: float = 0.10
+@export var jump_buffer_time: float = 0.10
+
+var _coyote_left: float = 0.0
+var _jump_buffer_left: float = 0.0
+
+func _physics_process(delta: float) -&gt; void:
+    # 1. Gravedad del proyecto (980 px/s² por defecto; get_gravity() respeta Areas).
+    velocity += get_gravity() * delta
+
+    # 2. Coyote time: margen para saltar justo después de salir de una plataforma.
+    if is_on_floor():
+        _coyote_left = coyote_time
+    else:
+        _coyote_left = maxf(_coyote_left - delta, 0.0)
+
+    # 3. Jump buffer: recuerda una pulsación reciente.
+    if Input.is_action_just_pressed("jump"):
+        _jump_buffer_left = jump_buffer_time
+    else:
+        _jump_buffer_left = maxf(_jump_buffer_left - delta, 0.0)
+
+    # 4. Saltar si hay coyote y buffer disponibles.
+    if _jump_buffer_left &gt; 0.0 and _coyote_left &gt; 0.0:
+        velocity.y = jump_speed
+        _jump_buffer_left = 0.0
+        _coyote_left = 0.0
+
+    # 5. Salto variable: soltar antes corta el ascenso.
+    if Input.is_action_just_released("jump") and velocity.y &lt; 0.0:
+        velocity.y *= 0.5
+
+    # 6. Horizontal directa y resolución de colisiones.
+    velocity.x = Input.get_axis("left", "right") * speed
+    move_and_slide()</code></pre>
+      </div>
+    </div>
+    <div class="why">
+      <h4>Por qué se hace así</h4>
+      <ul>
+        <li><strong>La gravedad se suma a <code>velocity</code> cada paso físico:</strong> <code>get_gravity()</code> devuelve un <code>Vector2</code> (por defecto <code>(0, 980)</code>) e incluye los overrides de <code>Area2D</code>. Multiplicar por <code>delta</code> la convierte en aceleración por paso. <code>velocity.y</code> crece → cae; saltar es ponerla negativa.</li>
+        <li><strong><code>is_on_floor()</code> necesita tres cosas:</strong> una forma de colisión, <code>motion_mode = GROUNDED</code> (por defecto) y <code>up_direction = (0, -1)</code> (por defecto). Solo es verdadero si el cuerpo está apoyado tras <code>move_and_slide()</code>; <code>floor_snap_length</code> (1 px) evita despegarse al bajar pendientes.</li>
+        <li><strong>Coyote y buffer en segundos:</strong> a diferencia de PICO-8 (frames), aquí los contadores son flotantes y se descuentan con <code>delta</code>; 0.10 s funcionan igual a 60 que a 144 fps. Se recargan solos: el coyote mientras tocas suelo, el buffer mientras no pulsas.</li>
+        <li><strong>Salto variable con <code>is_action_just_released</code>:</strong> si sueltas mientras subes, la velocidad ascendente se corta a la mitad una sola vez. Mantener = salto alto; toque rápido = salto corto.</li>
+        <li><strong>Horizontal directa:</strong> <code>velocity.x = Input.get_axis("left","right") * speed</code> da un control preciso; si quieres inercia, usa <code>move_toward</code> como en top-down. No uses <code>Tween</code> para física: pelearía con <code>move_and_slide()</code>.</li>
+        <li><strong>Plataformas atravesables:</strong> en Godot se consigue con <code>one_way_collision = true</code> en el <code>CollisionShape2D</code> de la plataforma (o en la física layer del <code>TileSet</code>). No hace falta el truco de «solo la cara superior» de PICO-8.</li>
+        <li><strong>Sin <code>delta</code> en <code>move_and_slide()</code>:</strong> <code>velocity</code> ya es px/s y el motor aplica el paso físico. Si multiplicas tú, el salto se queda cortísimo.</li>
+      </ul>
+    </div>
+  </article>
+
+  <!-- ======================= gd-input ======================= -->
+  <article class="recipe godot" id="gd-input">
+    <div class="recipe-head">
+      <div class="recipe-title-row"><span class="tag godot">Godot 4</span><h3>Input: acciones, no teclas</h3></div>
+      <p class="recipe-lead">Nunca escribas <code>Input.is_key_pressed(KEY_A)</code> en la lógica del juego. Define acciones (<code>left</code>, <code>jump</code>, <code>interact</code>) una vez y el juego habla de intenciones. Cambiar teclas, añadir mando o rebindear será un cambio de configuración, no una caza de <code>KEY_*</code>.</p>
+    </div>
+    <div class="recipe-body text">
+      <div class="prose">
+        <h4>Dos formas de preguntar</h4>
+        <p><strong>Polling</strong> (<code>Input.is_action_*</code>) se consulta desde <code>_physics_process</code> o <code>_process</code>: es lo que usarás para mover, saltar e interactuar. <strong>Eventos</strong> (<code>_unhandled_input(event)</code>) llegan cuando ocurre la pulsación; sirven para acciones puntuales y para consumir el evento.</p>
+        <h4>InputMap</h4>
+        <p>Project Settings → Input Map: añade <code>left</code>, <code>right</code>, <code>up</code>, <code>down</code>, <code>jump</code>, <code>interact</code> y asigna teclas (varias por acción), botones de mando o ejes. También se puede hacer por código en un Autoload.</p>
+        <h4>Equivalencias con PICO-8</h4>
+        <ul>
+          <li><code>btn(0)</code> → <code>Input.is_action_pressed("left")</code></li>
+          <li><code>btnp(4)</code> → <code>Input.is_action_just_pressed("jump")</code> (sin auto-repetición)</li>
+          <li><code>btn(1)-btn(0)</code> → <code>Input.get_axis("left", "right")</code></li>
+          <li>normalizar diagonal a mano → <code>Input.get_vector(...)</code></li>
+        </ul>
+      </div>
+      <div class="code-panel" data-lang="gd" data-file="input_setup.gd">
+<pre><code># input_setup.gd — asígnalo como Autoload para que exista antes de las escenas.
+extends Node
+
+const KEYMAP := {
+    "left":     [KEY_A, KEY_LEFT],
+    "right":    [KEY_D, KEY_RIGHT],
+    "up":       [KEY_W, KEY_UP],
+    "down":     [KEY_S, KEY_DOWN],
+    "jump":     [KEY_SPACE, KEY_Z],
+    "interact": [KEY_E, KEY_X],
+}
+
+func _ready() -&gt; void:
+    for action in KEYMAP:
+        if not InputMap.has_action(action):
+            InputMap.add_action(action, 0.2)      # deadzone 0.2
+        InputMap.action_erase_events(action)      # fija los valores por defecto
+        for keycode in KEYMAP[action]:
+            var ev := InputEventKey.new()
+            ev.physical_keycode = keycode         # independiente de la distribución
+            InputMap.action_add_event(action, ev)</code></pre>
+      </div>
+    </div>
+    <div class="recipe-extra">
+      <div class="code-panel full" data-lang="gd" data-file="usar_acciones.gd">
+<pre><code>extends Node2D
+
+func _physics_process(_delta: float) -&gt; void:
+    # Eje -1..1 para mover horizontalmente
+    var dir := Input.get_axis("left", "right")
+    # Vector 2D normalizado y con deadzone (diagonales controladas)
+    var move := Input.get_vector("left", "right", "up", "down")
+
+    # Flanco de subida: una vez por pulsación (como btnp)
+    if Input.is_action_just_pressed("jump"):
+        pass
+    # Mantenido mientras está pulsada (como btn)
+    if Input.is_action_pressed("interact"):
+        pass
+    # Flanco de bajada: para el salto variable
+    if Input.is_action_just_released("jump"):
+        pass
+    # (dir y move se usan aquí para mover; p. ej. velocity = move * speed)
+
+func _unhandled_input(event: InputEvent) -&gt; void:
+    # Eventos de gameplay: la GUI ya tuvo su oportunidad antes.
+    if event.is_action_pressed("interact"):
+        interact()
+        get_viewport().set_input_as_handled()   # que no siga propagándose
+
+func interact() -&gt; void:
+    print("interactuar")</code></pre>
+      </div>
+    </div>
+    <div class="why">
+      <h4>Por qué se hace así</h4>
+      <ul>
+        <li><strong>Las acciones desacoplan el juego del teclado.</strong> Añadir un mando, permitir rebindear o cambiar WASD por flechas deja de ser un problema de código.</li>
+        <li><strong><code>is_action_just_pressed()</code> = flanco de subida</strong> en ese frame. Ojo con el gotcha del digest: si se consulta en <code>_process</code>, puede devolver <code>true</code> aunque la tecla ya se haya soltado; para game feel crítico, consulta en <code>_physics_process</code>.</li>
+        <li><strong>Polling vs evento:</strong> el orden de propagación de un <code>InputEvent</code> es <code>_input()</code> → GUI → <code>_unhandled_input()</code>. Lo que va a la GUI (botones) no debería activar además el disparo del jugador; <code>_unhandled_input</code> solo recibe lo que nadie consumió.</li>
+        <li><strong><code>physical_keycode</code> en vez de <code>keycode</code>:</strong> usa la posición física de la tecla, así WASD funciona igual en teclados AZERTY o Dvorak.</li>
+        <li><strong><code>Input.get_axis</code> vs <code>get_vector</code>:</strong> la primera devuelve un número (−1..1) y no normaliza nada; la segunda devuelve un <code>Vector2</code> de longitud ≤ 1 con deadzone circular. Para moverse en 2D, <code>get_vector</code>.</li>
+        <li><strong>Cambios en runtime:</strong> lo que toques en <code>InputMap</code> no se guarda en <code>project.godot</code>. Si haces un menú de controles, guarda con <code>ConfigFile</code>.</li>
+        <li><strong>Táctil:</strong> <code>InputEventScreenTouch</code> y <code>InputEventScreenDrag</code> traen <code>index</code> (dedo) y <code>position</code>; para botones en pantalla suele ser más cómodo <code>TouchScreenButton</code> o un <code>Control</code>.</li>
+      </ul>
+    </div>
+  </article>
+
+  <!-- ======================= gd-physics ======================= -->
+  <article class="recipe godot" id="gd-physics">
+    <div class="recipe-head">
+      <div class="recipe-title-row"><span class="tag godot">Godot 4</span><h3>Física y colisiones: qué nodo usar para qué</h3></div>
+      <p class="recipe-lead">Godot separa «cuerpos que se mueven» (<code>CharacterBody2D</code>), «cosas que detectan sin bloquear» (<code>Area2D</code>), «escenario que no se mueve» (<code>StaticBody2D</code>) y «física simulada» (<code>RigidBody2D</code>). Elegir el nodo correcto es el 80% de las colisiones.</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Necesito…</th><th>Nodo</th><th>Cómo</th></tr></thead>
+        <tbody>
+          <tr><td>Personaje controlado por código que choque y deslice</td><td><code>CharacterBody2D</code></td><td><code>velocity</code> + <code>move_and_slide()</code></td></tr>
+          <tr><td>Proyectil que rebote o se detenga al impactar</td><td><code>CharacterBody2D</code></td><td><code>move_and_collide(velocity * delta)</code></td></tr>
+          <tr><td>Detectar solapamientos sin bloquear (monedas, zonas, daño)</td><td><code>Area2D</code></td><td>Señal <code>body_entered</code> / <code>area_entered</code></td></tr>
+          <tr><td>Escenario estático (paredes, suelo, plataformas)</td><td><code>StaticBody2D</code></td><td>Hijo <code>CollisionShape2D</code></td></tr>
+          <tr><td>Caja con física simulada</td><td><code>RigidBody2D</code></td><td>Fuerzas e impulsos; no lo muevas por código</td></tr>
+          <tr><td>Línea de visión / «ojos»</td><td><code>RayCast2D</code></td><td><code>is_colliding()</code>, <code>get_collider()</code></td></tr>
+          <tr><td>Nivel grande por tiles con colisión</td><td><code>TileMapLayer</code></td><td><code>TileSet</code> con Physics Layer</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="recipe-extra">
+      <div class="code-panel full" data-lang="gd" data-file="bala_rebote.gd">
+<pre><code>extends CharacterBody2D
+## Cuerpo que se mueve y choca (bala que rebota).
+## Escena: CharacterBody2D + CollisionShape2D.
+
+@export var speed: float = 320.0
+var velocity_dir := Vector2.RIGHT
+
+func _physics_process(delta: float) -&gt; void:
+    # move_and_collide: mueve y PARA en el primer choque (devuelve KinematicCollision2D).
+    # Sí necesita velocity * delta (a diferencia de move_and_slide).
+    var collision := move_and_collide(velocity_dir * speed * delta)
+    if collision:
+        # normal del impacto, collider y punto de contacto
+        var normal := collision.get_normal()
+        velocity_dir = velocity_dir.bounce(normal).normalized()</code></pre>
+      </div>
+      <div class="code-panel full" data-lang="gd" data-file="moneda_area.gd">
+<pre><code>extends Area2D
+## Moneda / objeto recogible. Detecta sin bloquear el paso.
+## Escena: Area2D + CollisionShape2D + Sprite2D.
+## El jugador debe estar en el grupo "player"; la collision_mask del área
+## debe incluir la capa del cuerpo del jugador.
+
+signal collected(points: int)
+
+@export var points: int = 1
+
+func _ready() -&gt; void:
+    body_entered.connect(_on_body_entered)
+
+func _on_body_entered(body: Node2D) -&gt; void:
+    if body.is_in_group("player"):
+        collected.emit(points)
+        queue_free()</code></pre>
+      </div>
+      <div class="code-panel full" data-lang="gd" data-file="vision_raycast.gd">
+<pre><code>extends CharacterBody2D
+## Enemigo que "ve" al jugador si no hay pared en medio.
+## Escena: Enemy (CharacterBody2D) con un hijo RayCast2D llamado SightRay.
+
+@export var target: Node2D
+@export var sight_range: float = 300.0
+@onready var sight_ray: RayCast2D = $SightRay
+
+func _physics_process(_delta: float) -&gt; void:
+    if not is_instance_valid(target):
+        return
+    # target_position es local al RayCast2D; limit_length() recorta el alcance
+    sight_ray.target_position = sight_ray.to_local(target.global_position).limit_length(sight_range)
+    sight_ray.force_raycast_update()        # resultado en este mismo paso de física
+
+    if sight_ray.is_colliding() and sight_ray.get_collider() == target:
+        # Si una pared está en medio, get_collider() será la pared y no el objetivo.
+        pass</code></pre>
+      </div>
+    </div>
+    <div class="why">
+      <h4>Por qué se hace así</h4>
+      <ul>
+        <li><strong><code>move_and_slide()</code> vs <code>move_and_collide()</code>:</strong> el primero usa <code>velocity</code>, no recibe argumentos y desliza por paredes/suelo (jugadores, enemigos). El segundo recibe un desplazamiento (<code>velocity * delta</code>), para en el primer impacto y te devuelve el <code>KinematicCollision2D</code> con normal, collider y punto: ideal para balas que rebotan.</li>
+        <li><strong><code>Area2D</code> no bloquea:</strong> detecta y avisa (señal <code>body_entered</code>), pero el jugador la atraviesa. Para una plataforma o pared necesitas <code>StaticBody2D</code>, <code>CharacterBody2D</code> o un <code>TileMapLayer</code> con colisión.</li>
+        <li><strong>Capas (<code>collision_layer</code>) y máscaras (<code>collision_mask</code>) no son lo mismo:</strong> la capa dice «dónde estoy»; la máscara, «qué escaneo». Si un área o un rayo no detecta al jugador, revisa la máscara del detector <em>y</em> la capa del jugador.</li>
+        <li><strong>El espacio físico solo se consulta con seguridad en <code>_physics_process()</code>.</strong> Para rayos puntuales: <code>get_world_2d().direct_space_state.intersect_ray(PhysicsRayQueryParameters2D.create(desde, hasta, máscara, [get_rid()]))</code>.</li>
+        <li><strong><code>queue_free()</code> no libera en el acto:</strong> el nodo desaparece al final del frame; es seguro llamarlo varias veces. Para desactivar <code>monitoring</code> dentro de una señal física, usa <code>set_deferred("monitoring", false)</code> y evitarás errores de «physics space locked».</li>
+        <li><strong>No escales formas de colisión:</strong> ajusta <code>size</code>, <code>radius</code> o <code>height</code> de la <code>Shape2D</code>; escalar el <code>CollisionShape2D</code> puede dar resultados imprevisibles.</li>
+        <li><strong>Grupos para interacciones:</strong> <code>is_in_group("player")</code> evita depender de rutas de nodos y funciona con instancias creadas en runtime (balas, monedas, enemigos).</li>
+      </ul>
+    </div>
+  </article>
+
+  <!-- ======================= gd-lighting ======================= -->
+  <article class="recipe godot" id="gd-lighting">
+    <div class="recipe-head">
+      <div class="recipe-title-row"><span class="tag godot">Godot 4</span><span class="tag demo">▶ demo</span><h3>Luz 2D: <code>CanvasModulate</code> + <code>PointLight2D</code> + <code>LightOccluder2D</code></h3></div>
+      <p class="recipe-lead">La luz 2D de Godot añade iluminación aditiva sobre el lienzo: primero oscureces todo con <code>CanvasModulate</code>, luego sumas texturas de luz con <code>PointLight2D</code>, y las paredes con <code>LightOccluder2D</code> recortan esas luces. Tres nodos y ya tienes una mazmorra.</p>
+    </div>
+    <div class="recipe-body">
+      <div class="demo" data-demo="gd-lights">
+        <div class="screen">
+          <canvas></canvas>
+          <span class="focus-hint">Haz clic · WASD / flechas mueven la luz</span>
+        </div>
+        <div class="demo-hint">Mueve el foco con <kbd>WASD</kbd> o flechas. Activa y desactiva <strong>ambiente</strong>, <strong>luz</strong> y <strong>sombras</strong> para ver qué aporta cada nodo. Sube la energía o el radio y observa cómo cambia la escena.</div>
+        <div class="pad" aria-hidden="true">
+          <div class="pad-dpad">
+            <button type="button" class="u" data-key="ArrowUp">▲</button>
+            <button type="button" class="l" data-key="ArrowLeft">◀</button>
+            <div class="mid"></div>
+            <button type="button" class="r" data-key="ArrowRight">▶</button>
+            <button type="button" class="d" data-key="ArrowDown">▼</button>
+          </div>
+          <span></span>
+          <div class="pad-ab"></div>
+        </div>
+        <div class="demo-bar">
+          <label><input type="checkbox" data-param="ambient" checked> Ambiente</label>
+          <label><input type="checkbox" data-param="light" checked> Luz</label>
+          <label><input type="checkbox" data-param="shadows" checked> Sombras</label>
+          <label>Energía <input type="range" data-param="energy" min="0.4" max="1.6" step="0.05" value="1.1"></label>
+          <label>Radio <input type="range" data-param="radius" min="60" max="150" step="5" value="105"></label>
+          <label>Color <select data-param="tone"><option value="warm" selected>Cálido</option><option value="cool">Frío</option></select></label>
+          <button class="btn" type="button" data-param="reset">Reiniciar</button>
+        </div>
+      </div>
+      <div class="code-panel" data-lang="gd" data-file="antorcha.gd">
+<pre><code>extends PointLight2D
+## Antorcha que parpadea. Genera su propia textura radial (sin imágenes externas).
+## Necesita un CanvasModulate en el mismo canvas para que el ambiente sea oscuro
+## y, para sombras, LightOccluder2D con OccluderPolygon2D en las paredes.
+
+@export var base_energy: float = 1.2
+@export var flicker_amount: float = 0.18
+@export var flicker_speed: float = 10.0
+
+var _time: float = 0.0
+
+func _ready() -&gt; void:
+    # Gradiente radial: centro opaco -&gt; borde transparente.
+    var gradient := Gradient.new()
+    gradient.set_color(0, Color(1.0, 1.0, 1.0, 1.0))
+    gradient.set_color(1, Color(1.0, 1.0, 1.0, 0.0))
+    gradient.add_point(0.55, Color(1.0, 1.0, 1.0, 0.75))
+
+    var tex := GradientTexture2D.new()
+    tex.gradient = gradient
+    tex.fill = GradientTexture2D.FILL_RADIAL
+    tex.fill_from = Vector2(0.5, 0.5)
+    tex.fill_to = Vector2(1.0, 0.5)
+    tex.width = 128
+    tex.height = 128
+
+    texture = tex
+    texture_scale = 1.8                 # radio visual ≈ 128 * 1.8 / 2 ≈ 115 px
+    color = Color(1.0, 0.72, 0.35)      # luz cálida
+    energy = base_energy
+    shadow_enabled = true               # sin LightOccluder2D no hay sombras
+    # shadow_filter = Light2D.SHADOW_FILTER_NONE  # rápido y nítido (pixel art)
+
+func _process(delta: float) -&gt; void:
+    _time += delta * flicker_speed
+    # Parpadeo determinista: suma de dos senos desfasados (barato, sin randf)
+    var n := 0.6 * sin(_time) + 0.4 * sin(_time * 2.3 + 1.7)
+    energy = base_energy + n * flicker_amount</code></pre>
+      </div>
+    </div>
+
+    <h3 class="subhead">Árbol de escena y montaje paso a paso</h3>
+    <div class="recipe-body text">
+      <div class="tree">
+Main (Node2D)<br>
+├─ <span class="g">CanvasModulate</span> &nbsp;<span class="c"># color = (0.28, 0.33, 0.50) → ambiente</span><br>
+├─ <span class="g">Floor</span> (TileMapLayer / Sprite2D) &nbsp;<span class="c"># albedo: se dibuja normal</span><br>
+├─ <span class="g">Walls</span> (StaticBody2D)<br>
+│&nbsp;&nbsp;├─ CollisionShape2D<br>
+│&nbsp;&nbsp;└─ <span class="g">LightOccluder2D</span> &nbsp;<span class="c"># occluder = OccluderPolygon2D</span><br>
+├─ <span class="g">Player</span> (CharacterBody2D)<br>
+│&nbsp;&nbsp;└─ <span class="p">Torch</span> (PointLight2D) &nbsp;<span class="c"># antorcha.gd</span><br>
+└─ <span class="g">HUD</span> (CanvasLayer) &nbsp;<span class="c"># no lo oscurece el CanvasModulate</span>
+      </div>
+      <div class="prose">
+        <h4>Pasos</h4>
+        <ol>
+          <li><strong>Fondo:</strong> un <code>Sprite2D</code> o <code>TileMapLayer</code> que cubra la zona visible. El color de fondo del viewport <em>no</em> se ilumina.</li>
+          <li><strong>Ambiente:</strong> añade <code>CanvasModulate</code> con un color oscuro (p. ej. <code>Color(0.28, 0.33, 0.50)</code>): define la oscuridad de las zonas sin luz.</li>
+          <li><strong>Luz:</strong> añade <code>PointLight2D</code> en la antorcha y dale una textura radial (Inspector → Texture → New GradientTexture2D, <code>fill = FILL_RADIAL</code>, blanco opaco → transparente; o el script de al lado).</li>
+          <li><strong>Ajusta:</strong> <code>energy</code> (1.2–1.5), <code>texture_scale</code> (radio) y <code>color</code>. Un radio mayor afecta a más píxeles y cuesta más.</li>
+          <li><strong>Sombras:</strong> <code>shadow_enabled = true</code> en la luz + un <code>LightOccluder2D</code> con <code>OccluderPolygon2D</code> por pared. Atajo del editor: selecciona el <code>Sprite2D</code> de la pared → <em>Create LightOccluder2D Sibling</em>.</li>
+          <li><strong>UI:</strong> si no debe oscurecerse, ponla en un <code>CanvasLayer</code>.</li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="why">
+      <h4>Por qué se hace así</h4>
+      <ul>
+        <li><strong>Ambiente × luz aditiva.</strong> <code>CanvasModulate</code> tiñe todo su canvas (es el «multiplicador» ambiental); las luces <em>suman</em> su contribución con <code>Light2D.BLEND_MODE_ADD</code> (el modo por defecto). En la API de <code>Light2D</code> <strong>no existe</strong> <code>BLEND_MODE_MULTIPLY</code>: solo <code>ADD</code> (0), <code>SUB</code> (1) y <code>MIX</code> (2). Si un tutorial menciona «luz multiplicativa», está mezclando conceptos.</li>
+        <li><strong>Sin <code>CanvasModulate</code> la escena se ve demasiado brillante:</strong> las luces solo añaden sobre una base ya «totalmente iluminada». El <code>CanvasModulate</code> es el que crea la noche.</li>
+        <li><strong>La textura de la luz define forma y alcance:</strong> <code>PointLight2D</code> dibuja esa textura centrada en el nodo; <code>texture_scale</code> la agranda y <code>color</code>/<code>energy</code> la tiñen y multiplican. Un <code>GradientTexture2D</code> radial blanco→transparente es la textura canónica.</li>
+        <li><strong>Las sombras necesitan dos piezas:</strong> <code>shadow_enabled = true</code> en la luz <em>y</em> un <code>LightOccluder2D</code> con un <code>OccluderPolygon2D</code>. Sin polígono, el oclusor no hace nada. <code>SHADOW_FILTER_NONE</code> es lo más rápido y lo más adecuado para pixel art; PCF5/PCF13 suavizan pero cuestan más.</li>
+        <li><strong>El fondo del viewport no se ilumina:</strong> si quieres que el suelo reciba luz, dibújalo con <code>Sprite2D</code>/<code>TileMapLayer</code>. Y la UI fuera del canvas (en <code>CanvasLayer</code>) para que no la afecte el ambiente.</li>
+        <li><strong>Pixel art:</strong> las luces se calculan a la resolución del viewport, no de la textura; <code>Nearest</code> no las pixeliza. El shader oficial hace snap de <code>LIGHT_VERTEX</code> y <code>SHADOW_VERTEX</code> a una rejilla (<code>floor(v / pixel_size) * pixel_size</code>) en el material del objeto iluminado.</li>
+        <li><strong>Alternativa barata:</strong> un <code>Sprite2D</code> con <code>CanvasItemMaterial</code> en blend <em>Add</em> cuesta menos que una luz real, pero no proyecta sombras ni respeta normal maps. Útil para fogonazos y explosiones de corta vida.</li>
+        <li><strong>La demo es una simulación:</strong> multiplica la escena por el ambiente y suma la luz recortada por un polígono de visibilidad calculado con rayos contra las paredes. Es el mismo modelo (ambiente + luz aditiva + oclusión) que aplica el motor con estos tres nodos.</li>
+      </ul>
+    </div>
+  </article>
+
+  <!-- ======================= gd-shaders ======================= -->
+  <article class="recipe godot" id="gd-shaders">
+    <div class="recipe-head">
+      <div class="recipe-title-row"><span class="tag godot">Godot 4</span><span class="tag demo">▶ demo</span><h3>Shaders <code>canvas_item</code>: flash de daño y contorno</h3></div>
+      <p class="recipe-lead">Un shader es código que se ejecuta por píxel. En 2D sirve para lo que <code>modulate</code> no llega: mezclar la textura hacia otro color (flash), dibujar un contorno fuera del arte, o post-procesar la pantalla. Con dos uniforms y un <code>Tween</code> tienes el golpe más satisfactorio del juego.</p>
+    </div>
+    <div class="recipe-body">
+      <div class="demo" data-demo="gd-shader">
+        <div class="screen">
+          <canvas></canvas>
+        </div>
+        <div class="demo-hint">Mueve <strong>Flash</strong> o pulsa <strong>¡Golpe!</strong> (lo anima de 1 a 0 en 0,15 s, como el <code>Tween</code> del código). Desactiva el <strong>contorno</strong> para ver el píxel extra que añade el muestreo de vecinos.</div>
+        <div class="demo-bar">
+          <label>Flash <input type="range" data-param="flash" min="0" max="100" step="1" value="0"> <span class="val" data-flashval>0.00</span></label>
+          <label><input type="checkbox" data-param="outline" checked> Contorno</label>
+          <button class="btn" type="button" data-param="hit">¡Golpe!</button>
+        </div>
+      </div>
+      <div class="code-panel" data-lang="glsl" data-file="flash.gdshader">
+<pre><code>shader_type canvas_item;
+
+uniform vec4 flash_color : source_color = vec4(1.0, 1.0, 1.0, 1.0);
+uniform float flash_amount : hint_range(0.0, 1.0) = 0.0;
+uniform bool outline_enabled = true;
+uniform vec4 outline_color : source_color = vec4(1.0, 1.0, 1.0, 1.0);
+
+varying vec4 vertex_color;
+
+void vertex() {
+    // COLOR en vertex incluye modulate/self_modulate del CanvasItem.
+    vertex_color = COLOR;
+}
+
+void fragment() {
+    vec4 tex = texture(TEXTURE, UV);
+
+    // Contorno: si el píxel es transparente pero un vecino tiene alfa,
+    // píntalo con outline_color. Deja 1 px transparente alrededor del arte.
+    if (outline_enabled &amp;&amp; tex.a &lt; 0.1) {
+        vec2 px = TEXTURE_PIXEL_SIZE;
+        float around = 0.0;
+        around += texture(TEXTURE, UV + vec2(px.x, 0.0)).a;
+        around += texture(TEXTURE, UV - vec2(px.x, 0.0)).a;
+        around += texture(TEXTURE, UV + vec2(0.0, px.y)).a;
+        around += texture(TEXTURE, UV - vec2(0.0, px.y)).a;
+        if (around &gt; 0.0) {
+            COLOR = outline_color * vertex_color;
+            return;
+        }
+    }
+
+    // Flash: mezcla el color de la textura hacia flash_color.
+    vec3 rgb = mix(tex.rgb, flash_color.rgb, flash_amount);
+    // Conserva el alfa de la textura y el tinte del CanvasItem.
+    COLOR = vec4(rgb, tex.a) * vertex_color;
+}</code></pre>
+      </div>
+    </div>
+    <div class="recipe-extra">
+      <div class="code-panel full" data-lang="gd" data-file="player_flash.gd">
+<pre><code>extends Sprite2D
+## Script del nodo visual. El shader va en un ShaderMaterial asignado a este Sprite2D.
+## Necesita 1 px transparente alrededor del arte para que el contorno se vea.
+
+@export var flash_duration: float = 0.15
+@onready var _mat: ShaderMaterial = material as ShaderMaterial
+var _tween: Tween
+
+func flash() -&gt; void:
+    if _mat == null:
+        return
+    if _tween and _tween.is_valid():
+        _tween.kill()                         # si lo llaman dos veces, que no compitan
+    _mat.set_shader_parameter("flash_amount", 1.0)
+    _tween = create_tween()
+    _tween.tween_method(_set_flash, 1.0, 0.0, flash_duration)
+
+func _set_flash(value: float) -&gt; void:
+    _mat.set_shader_parameter("flash_amount", value)</code></pre>
+      </div>
+    </div>
+    <div class="why">
+      <h4>Por qué se hace así</h4>
+      <ul>
+        <li><strong><code>shader_type canvas_item;</code></strong> es obligatorio para shaders 2D. <code>vertex()</code> corre por vértice (aquí solo guarda el color del nodo con <code>modulate</code> en un <em>varying</em>); <code>fragment()</code> corre por píxel y escribe <code>COLOR</code>.</li>
+        <li><strong>Built-ins clave:</strong> <code>TEXTURE</code> (la textura del <code>Sprite2D</code>), <code>UV</code> (coordenadas 0..1), <code>TEXTURE_PIXEL_SIZE</code> (tamaño normalizado de un píxel: el paso para muestrear vecinos), <code>COLOR</code> (entrada y salida), <code>TIME</code> (segundos, para animaciones).</li>
+        <li><strong>El flash es un <code>mix</code>:</strong> <code>mix(tex.rgb, flash_color.rgb, flash_amount)</code>. Con <code>flash_amount = 1</code> el sprite es un bloque de color; con 0, el original. El <code>Tween</code> solo anima ese número entre 0 y 1.</li>
+        <li><strong>El contorno no es un borde de la textura:</strong> se consigue preguntando a los 4 vecinos (<code>+px</code>, <code>−px</code>, <code>±py</code>) si tienen alfa. Por eso el arte necesita <strong>1 px transparente de margen</strong> en su textura; si el sprite está recortado al píxel, el contorno se corta en el borde de la textura.</li>
+        <li><strong>Conservar el tinte:</strong> el shader oficial de flash guarda <code>COLOR</code> del vértice (que incluye <code>modulate</code> y <code>self_modulate</code>) en <code>vertex_color</code> y multiplica por él al final. Si reescribieras <code>COLOR</code> sin eso, perderías el <code>modulate</code> del nodo.</li>
+        <li><strong>Uniforms editables:</strong> <code>uniform</code> aparece en el Inspector (Shader Parameters) y se cambia por código con <code>set_shader_parameter("flash_amount", v)</code>, con el nombre exacto y sensible a mayúsculas. <code>source_color</code> marca un color sRGB; <code>hint_range</code> acota un float.</li>
+        <li><strong><code>tween_method</code> en vez de <code>tween_property</code>:</strong> el uniform no es una propiedad del nodo; <code>tween_method(_set_flash, 1.0, 0.0, dur)</code> llama a tu función con valores interpolados. Matar el tween anterior (<code>is_valid()</code> + <code>kill()</code>) evita dos animaciones peleando por el mismo uniform.</li>
+        <li><strong>Material compartido:</strong> un mismo <code>ShaderMaterial</code> afecta a todas las instancias que lo usen. Para que cada enemigo tenga su propio flash, duplica el material (<code>resource.duplicate()</code>) o usa <code>instance uniform</code> + <code>set_instance_shader_parameter()</code>.</li>
+        <li><strong>Para invulnerabilidad:</strong> un <code>Tween</code> en bucle (<code>set_loops()</code>) que alterne <code>flash_amount</code> entre 0 y 1; para daño permanente, anima un <code>tint</code> o un <code>dissolve</code>.</li>
+      </ul>
+    </div>
+  </article>
+
+  <!-- ======================= gd-tween ======================= -->
+  <article class="recipe godot" id="gd-tween">
+    <div class="recipe-head">
+      <div class="recipe-title-row"><span class="tag godot">Godot 4</span><span class="tag demo">▶ demo</span><h3>Pulido: <code>Tween</code>, easing y cámara</h3></div>
+      <p class="recipe-lead">El movimiento no es solo física: es ritmo. <code>Tween</code> interpola propiedades con curvas de easing sin escribir interpoladores a mano; <code>Camera2D</code> con <code>position_smoothing</code> hace que la cámara persiga al jugador sin tirones.</p>
+    </div>
+    <div class="recipe-body">
+      <div class="demo" data-demo="gd-tween">
+        <div class="screen">
+          <canvas></canvas>
+        </div>
+        <div class="demo-hint">Elige una curva de easing: la gráfica de la izquierda es la función, la bola es la propiedad animada. Todo lo que ves se replica con <code>tween_property().set_trans().set_ease()</code>.</div>
+        <div class="demo-bar">
+          <label>Curva <select data-param="ease">
+            <option value="linear">Linear</option>
+            <option value="quad_out">Quad · OUT</option>
+            <option value="quad_in_out">Quad · IN_OUT</option>
+            <option value="back_out" selected>Back · OUT</option>
+            <option value="bounce_out">Bounce · OUT</option>
+            <option value="elastic_out">Elastic · OUT</option>
+          </select></label>
+        </div>
+      </div>
+      <div class="code-panel" data-lang="gd" data-file="pulido.gd">
+<pre><code>extends Node2D
+## Mover un sprite con easing, encadenar pasos y suavizar una cámara.
+
+@onready var sprite: Sprite2D = $Sprite2D
+@onready var cam: Camera2D = $Camera2D
+
+func _ready() -&gt; void:
+    var tw := create_tween()                  # ligado a este nodo
+    tw.set_trans(Tween.TRANS_BACK)            # curva (afecta a lo que va después)
+    tw.set_ease(Tween.EASE_OUT)               # entrada / salida
+    tw.tween_property(sprite, "position:x", 260.0, 0.9)
+    tw.tween_interval(0.2)
+    tw.tween_property(sprite, "modulate:a", 0.0, 0.3)
+    tw.tween_callback(sprite.queue_free)      # al terminar, liberar
+
+func _process(delta: float) -&gt; void:
+    # Seguimiento suave independiente del framerate (sin tween):
+    # weight = 1 - exp(-k * delta) converge igual a 60 que a 144 fps.
+    var target := get_global_mouse_position()
+    var weight := 1.0 - exp(-6.0 * delta)
+    cam.global_position = cam.global_position.lerp(target, weight)</code></pre>
+      </div>
+    </div>
+    <div class="recipe-extra">
+      <div class="code-panel full" data-lang="gd" data-file="camara_seguidora.gd">
+<pre><code>extends Camera2D
+## Cámara independiente que sigue al jugador con suavizado y límites.
+## Alternativa simple: haz Camera2D hija del jugador y activa Position Smoothing.
+
+@export var target: Node2D
+@export var smoothing_speed: float = 8.0
+
+func _ready() -&gt; void:
+    position_smoothing_enabled = true
+    position_smoothing_speed = smoothing_speed
+    limit_enabled = true
+    limit_left = 0
+    limit_top = 0
+    limit_right = 320 * 8      # límites en píxeles del mundo
+    limit_bottom = 180 * 8
+    process_callback = Camera2D.CAMERA2D_PROCESS_PHYSICS
+
+    make_current()
+    if is_instance_valid(target):
+        global_position = target.global_position
+        reset_smoothing()      # evita un paneo largo al aparecer o teletransportar
+
+func _physics_process(_delta: float) -&gt; void:
+    if is_instance_valid(target):
+        global_position = target.global_position</code></pre>
+      </div>
+    </div>
+    <div class="why">
+      <h4>Por qué se hace así</h4>
+      <ul>
+        <li><strong><code>Tween</code> es «dispara y olvida»:</strong> se crea con <code>create_tween()</code> (ligado al nodo) o <code>get_tree().create_tween()</code>; <code>Tween.new()</code> no sirve para animar. No se reutiliza: uno nuevo por reproducción. Solo es más ligero que <code>AnimationPlayer</code>, que está para timelines con keyframes.</li>
+        <li><strong>Secuencial por defecto:</strong> cada <code>tween_property()</code> encadena con el anterior. <code>set_parallel(true)</code> o <code>.parallel()</code> los ejecuta a la vez; <code>chain()</code> vuelve a encadenar. <code>tween_method()</code> sirve para valores que no son propiedades (un uniform de shader) y <code>tween_callback()</code> para lanzar código al acabar.</li>
+        <li><strong><code>set_trans()</code>/<code>set_ease()</code> afectan a los tweeners añadidos después.</strong> <code>TRANS_BACK</code> con <code>EASE_OUT</code> se pasa del destino y vuelve (efecto «pop», ideal para rebotes de UI); <code>TRANS_BOUNCE</code> rebota al aterrizar; <code>TRANS_ELASTIC</code> oscila; <code>TRANS_QUAD</code>/<code>EXPO</code> son curvas suaves estándar.</li>
+        <li><strong>No tengas dos tweens sobre la misma propiedad:</strong> el último gana. Si un disparo puede repetirse, guarda el tween y haz <code>kill()</code> antes de crear otro (como en el shader).</li>
+        <li><strong><code>lerp(a, b, k * delta)</code> no es independiente del framerate</strong> en <code>_process</code>: a 144 fps converge más rápido que a 60. Usa <code>weight = 1.0 - exp(-k * delta)</code>, o <code>move_toward()</code> si quieres velocidad constante.</li>
+        <li><strong>La cámara se suaviza en su propio nodo:</strong> <code>position_smoothing_enabled</code> + <code>position_smoothing_speed</code> (5 por defecto) y los <code>limit_*</code> en píxeles del mundo la recortan al nivel. <code>reset_smoothing()</code> coloca la cámara de inmediato (al teletransportar, cambiar de sala o cargar escena) y <code>drag_horizontal_enabled</code> crea una zona muerta si no quieres que persiga al píxel.</li>
+      </ul>
+    </div>
+  </article>
+
+  <!-- ======================= gd-gotchas ======================= -->
+  <article class="recipe godot" id="gd-gotchas">
+    <div class="recipe-head">
+      <div class="recipe-title-row"><span class="tag godot">Godot 4</span><span class="tag plain">lista negra</span><h3>Buenas prácticas y gotchas de Godot 4</h3></div>
+      <p class="recipe-lead">Los tropiezos más caros, resumidos del digest de los tutoriales y de la referencia de clases. Casi todos son de unidades, de orden de ejecución o de «usar la herramienta equivocada».</p>
+    </div>
+    <div class="grid-cards">
+      <div class="card">
+        <div class="card-kicker">Unidades y tiempo</div>
+        <ul style="font-size:13.3px;color:var(--muted);padding-left:1.1em;margin:0">
+          <li><code>velocity</code> está en <strong>px/s</strong>. <code>move_and_slide()</code> no recibe argumentos y ya aplica el delta del paso físico.</li>
+          <li><code>move_and_collide()</code> sí necesita <code>velocity * delta</code> y no desliza.</li>
+          <li>Mover un <code>CharacterBody2D</code> con <code>position += …</code> ignora colisiones.</li>
+          <li>Y crece hacia <strong>abajo</strong>: saltar es <code>velocity.y</code> negativo.</li>
+          <li><code>rotation</code> en radianes; <code>rotation_degrees</code> o <code>deg_to_rad()</code> para grados. <code>look_at()</code> orienta el +X local.</li>
+          <li><code>_physics_process</code> = paso fijo; <code>_process</code> = delta variable. No pongas gravedad ni <code>move_and_slide</code> en <code>_process</code>.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-kicker">Input</div>
+        <ul style="font-size:13.3px;color:var(--muted);padding-left:1.1em;margin:0">
+          <li><code>Input.get_vector()</code> ya normaliza y aplica deadzone: no normalices dos veces.</li>
+          <li>En <code>_input()</code>/<code>_unhandled_input()</code> usa <code>event.is_action_pressed()</code>; en <code>_process</code>/<code>_physics_process</code> usa <code>Input.is_action_just_pressed()</code>.</li>
+          <li>Los cambios de <code>InputMap</code> en runtime no se guardan en el proyecto.</li>
+          <li>En <code>_physics_process</code>, <code>is_action_just_pressed</code> es fiable para game feel; en <code>_process</code> puede llegar tarde.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-kicker">Física</div>
+        <ul style="font-size:13.3px;color:var(--muted);padding-left:1.1em;margin:0">
+          <li><code>is_on_floor()</code> exige colisión, <code>motion_mode = GROUNDED</code> y <code>up_direction</code>. En top-down usa <code>MOTION_MODE_FLOATING</code>.</li>
+          <li><code>collision_layer</code> = dónde estoy; <code>collision_mask</code> = qué escaneo.</li>
+          <li><code>Area2D</code> detecta pero no bloquea. No escales formas de colisión: cambia su tamaño.</li>
+          <li>No modifiques <code>monitoring</code>/<code>disabled</code> dentro de un callback de física: usa <code>set_deferred()</code>.</li>
+          <li>El espacio físico se consulta en <code>_physics_process</code>. <code>get_slide_collision_count()</code> solo cuenta colisiones que cambiaron la dirección.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-kicker">Escena, luces y shaders</div>
+        <ul style="font-size:13.3px;color:var(--muted);padding-left:1.1em;margin:0">
+          <li><code>_ready()</code> va de hijos a padres; <code>_process()</code> de arriba abajo.</li>
+          <li><code>queue_free()</code> libera al final del frame; <code>AnimationPlayer</code> es un <code>Node</code>, no un <code>Node2D</code>.</li>
+          <li>No existe <code>Light2D.BLEND_MODE_MULTIPLY</code>: solo <code>ADD</code>, <code>SUB</code> y <code>MIX</code>. El ambiente es <code>CanvasModulate</code>.</li>
+          <li>Un <code>LightOccluder2D</code> sin <code>OccluderPolygon2D</code> no hace nada; el fondo del viewport no se ilumina; la UI fuera del canvas (<code>CanvasLayer</code>).</li>
+          <li>Las luces se calculan a resolución de viewport; para pixel art usa el shader de snap de <code>LIGHT_VERTEX</code>/<code>SHADOW_VERTEX</code>.</li>
+          <li><code>set_shader_parameter()</code> es sensible a mayúsculas; un material compartido cambia en todas las instancias.</li>
+          <li><code>Tween.new()</code> no sirve; usa <code>create_tween()</code>. No reutilices tweens ni tengas dos sobre la misma propiedad.</li>
+        </ul>
+      </div>
+    </div>
+  </article>
+</section>
+
+    <nav class="pager" aria-label="Página anterior y siguiente"><a class="pager-prev" href="pico8.html"><span>← Anterior</span>PICO-8 · Manual oficial</a><a class="pager-next" href="zine.html"><span>Siguiente →</span>Zine MBoffin</a></nav>
+    <footer class="footer">
+      <span>Manual de Campo · Guía de Game Dev · <span id="year">2026</span> · Página <strong>Godot 4 · Tutoriales</strong></span>
+      <span>Fuentes: manual PICO-8 v0.2.7 · godot-docs · zine MBoffin Issue 1 · bibliografía en <a href="chuleta.html#fuentes">Fuentes</a></span>
+    </footer>
+  </main>
+</div>
+<script>/* ============================================================
+   Runtime de interfaz: navegación, tema, resaltado de código,
+   copiar/descargar, paleta, checklist de skills.
+   ============================================================ */
+(() => {
+  'use strict';
+
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+
+  /* ---------- utilidades ---------- */
+  const escHtml = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+  const P8_PALETTE = [
+    ['#000000', '0', 'negro'], ['#1D2B53', '1', 'azul oscuro'], ['#7E2553', '2', 'púrpura oscuro'], ['#008751', '3', 'verde oscuro'],
+    ['#AB5236', '4', 'marrón'], ['#5F574F', '5', 'gris oscuro'], ['#C2C3C7', '6', 'gris claro'], ['#FFF1E8', '7', 'blanco'],
+    ['#FF004D', '8', 'rojo'], ['#FFA300', '9', 'naranja'], ['#FFEC27', '10', 'amarillo'], ['#00E436', '11', 'verde'],
+    ['#29ADFF', '12', 'azul'], ['#83769C', '13', 'índigo'], ['#FF77A8', '14', 'rosa'], ['#FFCCAA', '15', 'melocotón'],
+  ];
+
+  /* ---------- toast ---------- */
+  let toastTimer = null;
+  function toast(msg) {
+    let el = $('#toast');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'toast';
+      el.setAttribute('role', 'status');
+      el.setAttribute('aria-live', 'polite');
+      el.style.cssText = 'position:fixed;left:50%;bottom:26px;transform:translate(-50%,14px);z-index:200;' +
+        'background:#e9edfb;color:#101322;padding:9px 16px;border-radius:10px;font-size:13px;font-weight:600;' +
+        'box-shadow:0 10px 30px rgba(0,0,0,.45);opacity:0;transition:opacity .18s,transform .18s;pointer-events:none;max-width:88vw;text-align:center;';
+      document.body.appendChild(el);
+    }
+    el.textContent = msg;
+    requestAnimationFrame(() => { el.style.opacity = '1'; el.style.transform = 'translate(-50%,0)'; });
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { el.style.opacity = '0'; el.style.transform = 'translate(-50%,14px)'; }, 1900);
+  }
+  window.__gdmToast = toast;
+
+  async function copyText(text) {
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+    } catch (_) { /* fallback */ }
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.cssText = 'position:fixed;left:-9999px;top:0;';
+      document.body.appendChild(ta);
+      ta.focus(); ta.select();
+      const ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    } catch (_) { return false; }
+  }
+  window.__gdmCopy = copyText;
+
+  /* ---------- resaltado de sintaxis ---------- */
+  const LUA_KW = new Set(('and break do else elseif end false for function goto if in local nil not or repeat return then true until while').split(' '));
+  const LUA_BI = new Set(('btn btnp cls pset pget sget sset fget fset print cursor color circ circfill oval ovalfill line rect rectfill rrect rrectfill pal palt fillp spr sspr map mget mset tline camera clip cls add del deli count all foreach pairs flr ceil cos sin atan2 sqrt abs rnd srand mid min max t time stat sfx music poke peek memcpy memset sub tostr tonum split stop run reset flip assert'.split(' ')));
+  const GD_KW = new Set(('func var const static extends class_name signal func if elif else for while match return and or not in is as pass break continue await class enum').split(' '));
+  const GD_BI = new Set(('Vector2 Vector2i Vector3 Color Input InputEvent CharacterBody2D Node2D Sprite2D PointLight2D CanvasModulate LightOccluder2D GradientTexture2D Texture2D Camera2D RayCast2D Area2D CollisionShape2D Timer Tween create_tween move_toward clamp lerp lerp_angle abs min max sign exp randf randi randi_range randf_range deg_to_rad rad_to_deg sin cos PI TAU INF'.split(' ')));
+  const GLSL_KW = new Set(('shader_type uniform varying void bool float int vec2 vec3 vec4 mat2 mat3 mat4 return if else in out inout const true false discard struct').split(' '));
+  const GLSL_BI = new Set(('canvas_item source_color hint_range UV TIME COLOR TEXTURE TEXTURE_PIXEL_SIZE SCREEN_UV VERTEX FRAGCOORD LIGHT_VERTEX SHADOW_VERTEX LIGHT_COLOR LIGHT_ENERGY LIGHT_DIRECTION LIGHT mix floor smoothstep clamp step fract sin cos length normalize texture dot').split(' '));
+  const JS_KW = new Set(('const let var function return if else for while of in new class extends this true false null undefined async await try catch switch case break continue typeof throw import export default').split(' '));
+  const JS_BI = new Set(('Math Array Object Set Map Number String Boolean JSON console document window requestAnimationFrame cancelAnimationFrame performance localStorage parseInt parseFloat isFinite isNaN Date Infinity NaN undefined').split(' '));
+  const LANG_LABEL = {
+    lua: 'PICO-8 Lua', gd: 'GDScript 4', glsl: 'Godot Shader', js: 'JavaScript',
+    text: 'Texto', pseudo: 'Pseudocódigo', bash: 'Terminal',
+  };
+  const LANG_FILE = { lua: 'main.lua', gd: 'script.gd', glsl: 'efecto.gdshader', js: 'script.js', text: 'notas.txt', pseudo: 'algoritmo.pseudo', bash: 'comandos.sh' };
+
+  function highlight(code, lang) {
+    if (lang !== 'lua' && lang !== 'gd' && lang !== 'glsl' && lang !== 'js') return escHtml(code);
+    const isLua = lang === 'lua';
+    const isGlsl = lang === 'glsl';
+    const isJs = lang === 'js';
+    const kw = isLua ? LUA_KW : isGlsl ? GLSL_KW : isJs ? JS_KW : GD_KW;
+    const bi = isLua ? LUA_BI : isGlsl ? GLSL_BI : isJs ? JS_BI : GD_BI;
+    const re = isLua
+      ? /(--[^\n]*)|("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|(@?[A-Za-z_]\w*)|\b(0x[0-9a-fA-F]+|\d+(?:\.\d+)?)\b/g
+      : isGlsl || isJs
+        ? /(\/\/[^\n]*)|("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|`(?:\\.|[^`\\])*`)|([A-Za-z_$]\w*)|\b(\d+(?:\.\d+)?)\b/g
+        : /(#[^\n]*)|("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|(@?[A-Za-z_]\w*)|\b(0x[0-9a-fA-F]+|\d+(?:\.\d+)?)\b/g;
+    let out = '';
+    let last = 0;
+    let m;
+    while ((m = re.exec(code)) !== null) {
+      if (m.index > last) out += escHtml(code.slice(last, m.index));
+      last = re.lastIndex;
+      const tok = m[0];
+      if (m[1] !== undefined) {
+        out += `<span class="tok-c">${escHtml(tok)}</span>`;
+      } else if (m[2] !== undefined) {
+        out += `<span class="tok-s">${escHtml(tok)}</span>`;
+      } else if (m[3] !== undefined) {
+        if (tok.startsWith('@')) {
+          out += `<span class="tok-k">${escHtml(tok)}</span>`;
+        } else {
+          const next = code.slice(re.lastIndex).match(/^\s*\(/);
+          if (kw.has(tok)) out += `<span class="tok-k">${escHtml(tok)}</span>`;
+          else if (bi.has(tok) || next) out += `<span class="tok-f">${escHtml(tok)}</span>`;
+          else out += escHtml(tok);
+        }
+      } else if (m[4] !== undefined) {
+        out += `<span class="tok-n">${escHtml(tok)}</span>`;
+      } else {
+        out += escHtml(tok);
+      }
+    }
+    if (last < code.length) out += escHtml(code.slice(last));
+    return out;
+  }
+  window.__gdmHighlight = highlight;
+
+  /* ---------- utilidades de código ---------- */
+  function rawCode(panel) {
+    const codeEl = panel.querySelector('pre code');
+    return codeEl ? codeEl.textContent.replace(/\n+$/, '') : '';
+  }
+
+  function buildCart(code, gfx) {
+    let out = 'pico-8 cartridge // http://www.pico-8.com\nversion 42\n__lua__\n' + code + '\n';
+    if (gfx && gfx.length) {
+      out += '__gfx__\n' + gfx.join('\n') + '\n';
+    }
+    return out;
+  }
+
+  function downloadBlob(name, text, type = 'text/plain') {
+    const blob = new Blob([text], { type });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+  }
+
+  function initCodePanels() {
+    $$('.code-panel').forEach((panel) => {
+      const codeEl = panel.querySelector('pre code');
+      if (!codeEl) return;
+      const raw = codeEl.textContent.replace(/^\n+/, '').replace(/\n+$/, '');
+      const lang = panel.dataset.lang || 'lua';
+      const file = panel.dataset.file || LANG_FILE[lang] || 'main.lua';
+      const cart = panel.dataset.cart || '';
+      codeEl.innerHTML = highlight(raw, lang);
+
+      if (!panel.querySelector('.code-head')) {
+        const head = document.createElement('div');
+        head.className = 'code-head';
+        const langLabel = LANG_LABEL[lang] || lang;
+        head.innerHTML = `<span class="lang">${langLabel}</span>` +
+          `<span class="file">${escHtml(file)}</span><span class="spacer"></span>`;
+        const copyBtn = document.createElement('button');
+        copyBtn.type = 'button'; copyBtn.textContent = 'Copiar';
+        copyBtn.addEventListener('click', async () => {
+          const ok = await copyText(rawCode(panel));
+          copyBtn.textContent = ok ? '¡Copiado!' : 'No se pudo';
+          copyBtn.classList.toggle('ok', ok);
+          setTimeout(() => { copyBtn.textContent = 'Copiar'; copyBtn.classList.remove('ok'); }, 1400);
+        });
+        head.appendChild(copyBtn);
+        if (cart) {
+          const dl = document.createElement('button');
+          dl.type = 'button'; dl.textContent = 'Descargar .p8';
+          dl.title = 'Cartucho PICO-8 listo para abrir con LOAD';
+          dl.addEventListener('click', () => {
+            const gfx = (window.P8_CART_GFX || {})[cart] || null;
+            downloadBlob(cart.replace(/^p8-/, '') + '.p8', buildCart(rawCode(panel), gfx), 'text/plain');
+            toast('Cartucho .p8 descargado · ábrelo con LOAD');
+          });
+          head.appendChild(dl);
+        }
+        panel.insertBefore(head, panel.firstChild);
+      }
+    });
+  }
+
+  /* ---------- navegación ---------- */
+  function initNav() {
+    const body = document.body;
+    const menuBtn = $('#menuBtn');
+    const scrim = $('#scrim');
+    const closeNav = () => body.classList.remove('nav-open');
+    if (menuBtn) menuBtn.addEventListener('click', () => body.classList.toggle('nav-open'));
+    if (scrim) scrim.addEventListener('click', closeNav);
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeNav(); });
+
+    const links = $$('.nav a[href^="#"]');
+    const targets = links
+      .map((a) => ({ a, el: document.getElementById(a.getAttribute('href').slice(1)) }))
+      .filter((x) => x.el);
+
+    links.forEach((a) => a.addEventListener('click', () => { if (window.innerWidth <= 900) closeNav(); }));
+
+    let ticking = false;
+    function updateActive() {
+      ticking = false;
+      const y = window.scrollY + 130;
+      let current = null;
+      for (const t of targets) {
+        const top = t.el.getBoundingClientRect().top + window.scrollY;
+        if (top <= y) current = t;
+        else break;
+      }
+      if (!current && targets.length) current = targets[0];
+      links.forEach((a) => a.classList.remove('active'));
+      if (current) {
+        current.a.classList.add('active');
+        // si es una subsección, marcar también el enlace de capítulo
+        $$('.nav a[data-chapter="' + (current.a.dataset.chapter || '') + '"]').forEach((a) => {
+          if (a !== current.a && current.a.dataset.sub === '1') a.classList.add('active');
+        });
+      }
+    }
+    window.addEventListener('scroll', () => {
+      if (!ticking) { ticking = true; requestAnimationFrame(updateActive); }
+    }, { passive: true });
+    window.addEventListener('resize', updateActive);
+    updateActive();
+  }
+
+  /* ---------- tema ---------- */
+  function initTheme() {
+    const root = document.documentElement;
+    const btn = $('#themeBtn');
+    let saved = null;
+    try { saved = localStorage.getItem('gdm-theme'); } catch (_) {}
+    if (saved === 'light') root.setAttribute('data-theme', 'light');
+    const sync = () => {
+      const light = root.getAttribute('data-theme') === 'light';
+      if (btn) { btn.textContent = light ? '☀' : '☾'; btn.title = light ? 'Tema oscuro' : 'Tema claro'; }
+    };
+    sync();
+    if (btn) btn.addEventListener('click', () => {
+      const light = root.getAttribute('data-theme') === 'light';
+      if (light) root.removeAttribute('data-theme'); else root.setAttribute('data-theme', 'light');
+      try { localStorage.setItem('gdm-theme', light ? 'dark' : 'light'); } catch (_) {}
+      sync();
+    });
+  }
+
+  /* ---------- paleta ---------- */
+  function initPalette() {
+    $$('[data-palette]').forEach((grid) => {
+      if (grid.children.length) return;
+      P8_PALETTE.forEach(([hex, idx, name]) => {
+        const d = document.createElement('div');
+        d.className = 'pal';
+        d.innerHTML = `<button type="button" class="copy-hex" title="Copiar ${hex}" aria-label="Copiar ${hex}">` +
+          `<div class="swatch" style="background:${hex}"></div>` +
+          `<div class="meta"><b>${idx}</b>${name}<br>${hex.toLowerCase()}</div></button>`;
+        d.querySelector('button').addEventListener('click', async () => {
+          await copyText(hex.toLowerCase());
+          toast(`Color ${idx} (${hex.toLowerCase()}) copiado`);
+        });
+        grid.appendChild(d);
+      });
+    });
+  }
+
+  /* ---------- checklist de skills ---------- */
+  function initSkills() {
+    const inputs = $$('.skill input[data-skill]');
+    if (!inputs.length) return;
+    let state = {};
+    try { state = JSON.parse(localStorage.getItem('gdm-skills') || '{}') || {}; } catch (_) {}
+    const fill = $('#skillFill');
+    const text = $('#skillText');
+    const update = () => {
+      const done = inputs.filter((i) => i.checked).length;
+      const pct = Math.round((done / inputs.length) * 100);
+      if (fill) fill.style.width = pct + '%';
+      if (text) text.textContent = `${done} / ${inputs.length} · ${pct}%`;
+    };
+    inputs.forEach((inp) => {
+      const id = inp.dataset.skill;
+      inp.checked = !!state[id];
+      inp.addEventListener('change', () => {
+        state[id] = inp.checked;
+        try { localStorage.setItem('gdm-skills', JSON.stringify(state)); } catch (_) {}
+        update();
+      });
+    });
+    update();
+    const reset = $('#skillReset');
+    if (reset) reset.addEventListener('click', () => {
+      inputs.forEach((i) => { i.checked = false; state[i.dataset.skill] = false; });
+      try { localStorage.setItem('gdm-skills', '{}'); } catch (_) {}
+      update();
+      toast('Progreso reiniciado');
+    });
+  }
+
+  /* ---------- contadores ---------- */
+  function initCounts() {
+    // En multipágina los totales globales los inyecta el build ({{TOTAL_*}}).
+    const recipes = $$('.recipe').length;
+    const demos = $$('[data-demo]').length;
+    const chapters = $$('section.chapter').length;
+    // Solo rellena contadores de esta página si existen y no son estáticos.
+    if (!$$('[data-count]').length) return;
+    $$('[data-count="recipes"]').forEach((el) => { el.textContent = recipes; });
+    $$('[data-count="demos"]').forEach((el) => { el.textContent = demos; });
+    $$('[data-count="chapters"]').forEach((el) => { el.textContent = chapters; });
+  }
+
+  function init() {
+    initTheme();
+    initNav();
+    initCodePanels();
+    initPalette();
+    initSkills();
+    initCounts();
+    // año / footer
+    const y = $('#year'); if (y) y.textContent = String(new Date().getFullYear());
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+
+/* ============================================================
+   Interacciones DOM: pestañas, filtros y constructor MDA.
+   ============================================================ */
+(() => {
+  'use strict';
+
+  const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+
+  /* ---------- pestañas ---------- */
+  function initTabs() {
+    $$('[data-tabs]').forEach((tabs) => {
+      const buttons = $$('.tab-btn', tabs);
+      const panels = $$('.tab-panel', tabs);
+      const activate = (id) => {
+        buttons.forEach((b) => {
+          const on = b.dataset.tab === id;
+          b.classList.toggle('active', on);
+          b.setAttribute('aria-selected', on ? 'true' : 'false');
+        });
+        panels.forEach((p) => p.classList.toggle('active', p.dataset.panel === id));
+      };
+      buttons.forEach((b) => {
+        b.addEventListener('click', () => activate(b.dataset.tab));
+        b.addEventListener('keydown', (e) => {
+          if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+          const i = buttons.indexOf(b);
+          const next = buttons[(i + (e.key === 'ArrowRight' ? 1 : buttons.length - 1)) % buttons.length];
+          next.focus(); activate(next.dataset.tab);
+        });
+      });
+      if (buttons.length) activate(buttons.find((b) => b.classList.contains('active'))?.dataset.tab || buttons[0].dataset.tab);
+    });
+  }
+
+  /* ---------- filtros ---------- */
+  function initFilters() {
+    $$('[data-filter-group]').forEach((group) => {
+      const buttons = $$('.filter-btn', group);
+      const scope = group.closest('[data-filter-scope]') || group.parentElement;
+      const items = $$('[data-filter-item]', scope);
+      const apply = (filter) => {
+        buttons.forEach((b) => b.classList.toggle('active', b.dataset.filter === filter));
+        items.forEach((item) => {
+          const tags = (item.dataset.tags || '').split(/\s+/);
+          item.classList.toggle('is-hidden', filter !== 'all' && !tags.includes(filter));
+        });
+      };
+      buttons.forEach((b) => b.addEventListener('click', () => apply(b.dataset.filter)));
+      apply(buttons.find((b) => b.classList.contains('active'))?.dataset.filter || 'all');
+    });
+  }
+
+  /* ---------- constructor MDA ---------- */
+  const MDA_MAP = {
+    coyote: {
+      dynamics: ['perdona errores de timing', 'el jugador arriesga saltos al borde', 'menos frustración en huecos'],
+      aesthetics: ['Competencia', 'Sensación de control', 'Desafío justo'],
+    },
+    risk: {
+      dynamics: ['el jugador decide cuándo arriesgar', 'tensión creciente', 'codicia vs seguridad'],
+      aesthetics: ['Tensión', 'Suspense', 'Emoción'],
+    },
+    economy: {
+      dynamics: ['trade-offs entre gastar y ahorrar', 'crecimiento compuesto', 'decisiones cada vez más espaciadas'],
+      aesthetics: ['Estrategia', 'Progresión', 'Expresión'],
+    },
+    rng: {
+      dynamics: ['rachas buenas y malas', 'necesidad de gestionar varianza', 'momentos memorables'],
+      aesthetics: ['Sorpresa', 'Drama', 'Azar'],
+    },
+    skill: {
+      dynamics: ['el dominio mejora los resultados', 'curva de aprendizaje', 'maestría visible'],
+      aesthetics: ['Maestría', 'Competencia', 'Logro'],
+    },
+    progression: {
+      dynamics: ['objetivos a corto y largo plazo', 'poda y reinicio', 'optimización del build'],
+      aesthetics: ['Logro', 'Fantasía', 'Progresión'],
+    },
+    combo: {
+      dynamics: ['ritmo y encadenamiento', 'feedback inmediato', 'castigo por pausa'],
+      aesthetics: ['Flow', 'Expresión', 'Sensación rítmica'],
+    },
+    social: {
+      dynamics: ['coordinación', 'comparación', 'ayuda mutua'],
+      aesthetics: ['Compañerismo', 'Estatus', 'Comunidad'],
+    },
+    hidden: {
+      dynamics: ['especulación', 'deducción', 'información asimétrica'],
+      aesthetics: ['Misterio', 'Descubrimiento', 'Bloqueo'],
+    },
+    procedural: {
+      dynamics: ['cada partida es distinta', 'improvisación', 'no se puede memorizar'],
+      aesthetics: ['Descubrimiento', 'Variedad', 'Sorpresa'],
+    },
+  };
+
+  function initMDA() {
+    $$('[data-mda]').forEach((widget) => {
+      const checks = $$('input[type="checkbox"][data-mda-mech]', widget);
+      const out = widget.querySelector('[data-mda-out]');
+      if (!checks.length || !out) return;
+      const render = () => {
+        const picked = checks.filter((c) => c.checked).map((c) => c.dataset.mdaMech);
+        if (!picked.length) {
+          out.innerHTML = '<p class="mda-empty">Marca una o varias mecánicas para ver qué dinámicas generan y qué estéticas producen.</p>';
+          return;
+        }
+        const dyn = [];
+        const aes = new Set();
+        picked.forEach((k) => {
+          const m = MDA_MAP[k];
+          if (!m) return;
+          m.dynamics.forEach((d) => dyn.push(d));
+          m.aesthetics.forEach((a) => aes.add(a));
+        });
+        out.innerHTML =
+          `<h4>Mecánicas elegidas</h4><div>${picked.map((k) => {
+            const lbl = checks.find((c) => c.dataset.mdaMech === k);
+            return `<span class="mda-tag">${lbl ? lbl.closest('label').querySelector('b').textContent : k}</span>`;
+          }).join('')}</div>` +
+          `<h4>Dinámicas emergentes (el comportamiento real)</h4><ul>${dyn.map((d) => `<li>${d}</li>`).join('')}</ul>` +
+          `<h4>Estéticas que el jugador siente</h4><div>${[...aes].map((a) => `<span class="mda-tag">${a}</span>`).join('')}</div>`;
+      };
+      checks.forEach((c) => c.addEventListener('change', render));
+      render();
+    });
+  }
+
+  function init() {
+    initTabs();
+    initFilters();
+    initMDA();
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+
+/* ============================================================
+   Motor de demos en canvas + utilidades PICO-8 (paleta, fuente
+   3x5, sprites, patrones de trama FILLP, cartuchos .p8).
+   ============================================================ */
+(() => {
+  'use strict';
+
+  /* Paleta oficial de PICO-8 (16 colores) */
+  const P8 = [
+    '#000000', '#1d2b53', '#7e2553', '#008751',
+    '#ab5236', '#5f574f', '#c2c3c7', '#fff1e8',
+    '#ff004d', '#ffa300', '#ffec27', '#00e436',
+    '#29adff', '#83769c', '#ff77a8', '#ffccaa',
+  ];
+  window.P8 = P8;
+  window.P8_CART_GFX = window.P8_CART_GFX || {};
+
+  /* ---------- fuente 3x5 ---------- */
+  const FONT = {
+    ' ': ['000', '000', '000', '000', '000'],
+    'A': ['010', '101', '111', '101', '101'],
+    'B': ['110', '101', '110', '101', '110'],
+    'C': ['011', '100', '100', '100', '011'],
+    'D': ['110', '101', '101', '101', '110'],
+    'E': ['111', '100', '110', '100', '111'],
+    'F': ['111', '100', '110', '100', '100'],
+    'G': ['011', '100', '101', '101', '011'],
+    'H': ['101', '101', '111', '101', '101'],
+    'I': ['111', '010', '010', '010', '111'],
+    'J': ['001', '001', '001', '101', '010'],
+    'K': ['101', '101', '110', '101', '101'],
+    'L': ['100', '100', '100', '100', '111'],
+    'M': ['101', '111', '111', '101', '101'],
+    'N': ['110', '101', '101', '101', '101'],
+    'O': ['010', '101', '101', '101', '010'],
+    'P': ['110', '101', '110', '100', '100'],
+    'Q': ['010', '101', '101', '110', '011'],
+    'R': ['110', '101', '110', '101', '101'],
+    'S': ['011', '100', '010', '001', '110'],
+    'T': ['111', '010', '010', '010', '010'],
+    'U': ['101', '101', '101', '101', '111'],
+    'V': ['101', '101', '101', '101', '010'],
+    'W': ['101', '101', '111', '111', '101'],
+    'X': ['101', '101', '010', '101', '101'],
+    'Y': ['101', '101', '010', '010', '010'],
+    'Z': ['111', '001', '010', '100', '111'],
+    '0': ['111', '101', '101', '101', '111'],
+    '1': ['010', '110', '010', '010', '111'],
+    '2': ['110', '001', '010', '100', '111'],
+    '3': ['110', '001', '010', '001', '110'],
+    '4': ['101', '101', '111', '001', '001'],
+    '5': ['111', '100', '110', '001', '110'],
+    '6': ['011', '100', '111', '101', '111'],
+    '7': ['111', '001', '010', '010', '010'],
+    '8': ['111', '101', '111', '101', '111'],
+    '9': ['111', '101', '111', '001', '110'],
+    '.': ['000', '000', '000', '000', '010'],
+    ',': ['000', '000', '000', '010', '100'],
+    ':': ['000', '010', '000', '010', '000'],
+    '!': ['010', '010', '010', '000', '010'],
+    '?': ['110', '001', '010', '000', '010'],
+    '-': ['000', '000', '111', '000', '000'],
+    '+': ['000', '010', '111', '010', '000'],
+    '/': ['001', '001', '010', '100', '100'],
+    '%': ['101', '001', '010', '100', '101'],
+    '=': ['000', '111', '000', '111', '000'],
+    '(': ['010', '100', '100', '100', '010'],
+    ')': ['010', '001', '001', '001', '010'],
+    '[': ['110', '100', '100', '100', '110'],
+    ']': ['011', '001', '001', '001', '011'],
+    '#': ['101', '111', '101', '111', '101'],
+    '_': ['000', '000', '000', '000', '111'],
+    "'": ['010', '010', '000', '000', '000'],
+    '*': ['000', '101', '010', '101', '000'],
+    '>': ['100', '010', '001', '010', '100'],
+    '<': ['001', '010', '100', '010', '001'],
+  };
+  const FONT_MISSING = ['111', '101', '101', '101', '111'];
+
+  function drawText(ctx, str, x, y, color, scale = 1) {
+    str = String(str).toUpperCase();
+    ctx.fillStyle = typeof color === 'number' ? P8[color] : color;
+    let cx = Math.round(x);
+    const cy = Math.round(y);
+    for (const ch of str) {
+      const g = FONT[ch] || FONT_MISSING;
+      for (let row = 0; row < 5; row++) {
+        const line = g[row];
+        for (let col = 0; col < 3; col++) {
+          if (line[col] === '1') ctx.fillRect(cx + col * scale, cy + row * scale, scale, scale);
+        }
+      }
+      cx += 4 * scale;
+    }
+  }
+  const textWidth = (str, scale = 1) => String(str).length * 4 * scale - scale;
+
+  /* ---------- sprites ---------- */
+  function makeSprite(rows) {
+    const h = rows.length, w = rows[0].length;
+    const c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    const x = c.getContext('2d');
+    for (let y = 0; y < h; y++) {
+      for (let i = 0; i < w; i++) {
+        const ch = rows[y][i];
+        if (ch === '.' || ch === ' ') continue;
+        x.fillStyle = P8[parseInt(ch, 16)] || '#f0f';
+        x.fillRect(i, y, 1, 1);
+      }
+    }
+    return c;
+  }
+  function drawSprite(ctx, spr, x, y, flipX = false, flipY = false) {
+    const w = spr.width, h = spr.height;
+    ctx.save();
+    ctx.translate(Math.round(x) + (flipX ? w : 0), Math.round(y) + (flipY ? h : 0));
+    ctx.scale(flipX ? -1 : 1, flipY ? -1 : 1);
+    ctx.drawImage(spr, 0, 0);
+    ctx.restore();
+  }
+
+  /* ---------- tramas 4x4 (FILLP) ---------- */
+  function bitsFromInt(n) {
+    const bits = [];
+    for (let i = 0; i < 16; i++) bits.push(Boolean(n & (1 << (15 - i))));
+    return bits;
+  }
+  function intFromBits(bits) {
+    let n = 0;
+    for (let i = 0; i < 16; i++) if (bits[i]) n |= (1 << (15 - i));
+    return n;
+  }
+  /* Crea un patrón repetible 4x4 (anclado al origen del canvas). */
+  function makePattern(ctx, bits, colorA, colorB, transparentB = false) {
+    const tile = document.createElement('canvas');
+    tile.width = 4; tile.height = 4;
+    const t = tile.getContext('2d');
+    for (let i = 0; i < 16; i++) {
+      const x = i % 4, y = (i / 4) | 0;
+      if (bits[i]) { t.fillStyle = colorA; t.fillRect(x, y, 1, 1); }
+      else if (!transparentB && colorB) { t.fillStyle = colorB; t.fillRect(x, y, 1, 1); }
+    }
+    return ctx.createPattern(tile, 'repeat');
+  }
+
+  /* Genera las 8 primeras filas de __gfx__ (4 sprites de 8x8: 0..3). */
+  function makeGfx4(frames) {
+    const rows = [];
+    for (let y = 0; y < 8; y++) {
+      let row = '';
+      for (let s = 0; s < 4; s++) {
+        const line = (frames[s] && frames[s][y] ? frames[s][y] : '........');
+        row += line.replace(/\./g, '0').slice(0, 8).padEnd(8, '0');
+      }
+      rows.push(row.padEnd(128, '0'));
+    }
+    return rows;
+  }
+  window.P8H = { drawText, textWidth, makeSprite, drawSprite, makePattern, bitsFromInt, intFromBits, makeGfx4 };
+
+  /* ---------- registro de demos ---------- */
+  const defs = {};
+  function defineDemo(id, def) { defs[id] = def; }
+  window.__gdmDefineDemo = defineDemo;
+
+  const KEY_CODES = new Set([
+    'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space', 'Enter', 'Tab',
+    'ShiftLeft', 'ShiftRight',
+    'KeyA', 'KeyB', 'KeyC', 'KeyD', 'KeyE', 'KeyF', 'KeyG', 'KeyH', 'KeyI', 'KeyJ', 'KeyK', 'KeyL', 'KeyM',
+    'KeyN', 'KeyO', 'KeyP', 'KeyQ', 'KeyR', 'KeyS', 'KeyT', 'KeyU', 'KeyV', 'KeyW', 'KeyX', 'KeyY', 'KeyZ',
+    'Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5',
+  ]);
+  const BTN_CODES = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'KeyZ', 'KeyX'];
+
+  function bootDemos() {
+    window.__gdmDemos = window.__gdmDemos || {};
+    const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    document.querySelectorAll('[data-demo]').forEach((root) => {
+      const id = root.dataset.demo;
+      const def = defs[id];
+      const canvas = root.querySelector('canvas');
+      if (!canvas) return;
+      if (!def) { console.warn('[gdm] demo sin definición:', id); return; }
+
+      const ctx = canvas.getContext('2d');
+      const [W, H] = def.size || [128, 128];
+      canvas.width = W; canvas.height = H;
+      canvas.classList.toggle('pixel', def.pixel !== false);
+      ctx.imageSmoothingEnabled = def.pixel === false;
+
+      const interactive = !!def.keys;
+      if (interactive) {
+        canvas.tabIndex = 0;
+        canvas.setAttribute('role', 'application');
+        canvas.setAttribute('aria-label', def.label || 'Demo interactiva');
+      }
+
+      const keys = new Set();
+      const vkeys = new Set();
+      let prev = new Set();
+      const pointer = { x: W / 2, y: H / 2, down: false, inside: false };
+      const clickHandlers = [];
+      const paramHandlers = [];
+
+      const q = (name) => root.querySelector('[data-param="' + name + '"]');
+      const env = {
+        root, canvas, ctx, W, H, P8, pointer, q,
+        down: (code) => keys.has(code) || vkeys.has(code),
+        just: (code) => (keys.has(code) || vkeys.has(code)) && !prev.has(code),
+        btn: (i) => keys.has(BTN_CODES[i]) || vkeys.has(BTN_CODES[i]),
+        btnp: (i) => (keys.has(BTN_CODES[i]) || vkeys.has(BTN_CODES[i])) && !prev.has(BTN_CODES[i]),
+        val: (name, d) => {
+          const el = q(name);
+          if (!el) return d;
+          if (el.type === 'checkbox') return el.checked;
+          if (el.type === 'range' || el.type === 'number') return parseFloat(el.value);
+          return el.value;
+        },
+        flag: (name, d = true) => {
+          const el = q(name);
+          return el ? (el.type === 'checkbox' ? el.checked : true) : d;
+        },
+        onParam: (name, ev, fn) => {
+          const el = q(name);
+          if (!el) return;
+          el.addEventListener(ev, fn);
+          paramHandlers.push([el, ev, fn]);
+        },
+        onPointerDown: (fn) => clickHandlers.push(fn),
+        // helpers de dibujo PICO-8
+        text: (s, x, y, c, sc = 1) => drawText(ctx, s, x, y, c, sc),
+        sprite: (art, x, y, fx = false, fy = false) => drawSprite(ctx, art, x, y, fx, fy),
+        // color con paleta remapeada
+        pal: (idx, map) => P8[map ? map[idx] : idx],
+      };
+
+      function logical(e) {
+        const r = canvas.getBoundingClientRect();
+        return {
+          x: (e.clientX - r.left) / r.width * W,
+          y: (e.clientY - r.top) / r.height * H,
+        };
+      }
+
+      /* teclado */
+      if (interactive) {
+        canvas.addEventListener('keydown', (e) => {
+          if (!KEY_CODES.has(e.code)) return;
+          e.preventDefault();
+          keys.add(e.code);
+        });
+        canvas.addEventListener('keyup', (e) => {
+          if (KEY_CODES.has(e.code)) { e.preventDefault(); keys.delete(e.code); }
+        });
+        canvas.addEventListener('blur', () => keys.clear());
+        canvas.addEventListener('focus', () => root.classList.add('focus'));
+        canvas.addEventListener('blur', () => root.classList.remove('focus'));
+      }
+
+      /* ratón / táctil */
+      canvas.addEventListener('pointermove', (e) => {
+        const p = logical(e);
+        pointer.x = p.x; pointer.y = p.y; pointer.inside = true;
+      });
+      canvas.addEventListener('pointerleave', () => { pointer.inside = false; });
+      canvas.addEventListener('pointerdown', (e) => {
+        const p = logical(e);
+        pointer.x = p.x; pointer.y = p.y; pointer.down = true; pointer.inside = true;
+        if (interactive) canvas.focus({ preventScroll: true });
+        clickHandlers.forEach((fn) => fn(p.x, p.y, e));
+        if (def.preventDefault !== false) e.preventDefault();
+      });
+      window.addEventListener('pointerup', () => { pointer.down = false; });
+      canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+
+      /* mando táctil */
+      const padBtns = root.querySelectorAll('.pad button[data-key]');
+      padBtns.forEach((b) => {
+        const code = b.dataset.key;
+        const press = (e) => { e.preventDefault(); vkeys.add(code); b.classList.add('down'); if (interactive) canvas.focus({ preventScroll: true }); };
+        const release = (e) => { if (e) e.preventDefault(); vkeys.delete(code); b.classList.remove('down'); };
+        b.addEventListener('pointerdown', press);
+        b.addEventListener('pointerup', release);
+        b.addEventListener('pointercancel', release);
+        b.addEventListener('pointerleave', release);
+      });
+
+      /* ciclo de vida */
+      let api;
+      try {
+        api = def.create(env) || {};
+      } catch (err) {
+        console.error('[gdm] error creando demo', id, err);
+        root.insertAdjacentHTML('beforeend', '<p class="demo-hint" style="color:#ff7b7b">Error al iniciar la demo (ver consola).</p>');
+        return;
+      }
+      if (typeof api.draw !== 'function') api.draw = () => {};
+
+      const fps = def.fps || 30;
+      const stepMs = 1000 / fps;
+      let running = false, visible = false, raf = 0, last = 0, acc = 0, ticks = 0;
+      const record = { root, canvas, env, api, ticks: () => ticks, running: () => running };
+      // Gancho de depuración/pruebas: un tick síncrono idéntico al del bucle real.
+      record.step = (dt) => {
+        api.update(env, typeof dt === 'number' ? dt : stepMs / 1000);
+        prev = snapshotKeys();
+        ticks++;
+        api.draw(env);
+      };
+      window.__gdmDemos[id] = record;
+
+      function snapshotKeys() {
+        const s = new Set(keys);
+        vkeys.forEach((k) => s.add(k));
+        return s;
+      }
+      function frame(ts) {
+        if (!running) return;
+        raf = requestAnimationFrame(frame);
+        if (!last) last = ts;
+        let dt = ts - last;
+        last = ts;
+        if (dt > 250) dt = stepMs;
+        acc += dt;
+        let guard = 0;
+        while (acc >= stepMs && guard++ < 4) {
+          const t0 = performance.now();
+          try { api.update(env, stepMs / 1000); } catch (err) {
+            console.error('[gdm] error en update', id, err);
+            stop(); return;
+          }
+          prev = snapshotKeys();
+          ticks++;
+          acc -= stepMs;
+          if (performance.now() - t0 > 60) { acc = 0; break; } // no acumular retraso
+        }
+        if (acc > stepMs * 4) acc = 0;
+        try { api.draw(env); } catch (err) {
+          console.error('[gdm] error en draw', id, err);
+          stop();
+        }
+      }
+      function start() {
+        if (running) return;
+        running = true; last = 0; acc = 0;
+        raf = requestAnimationFrame(frame);
+      }
+      function stop() {
+        running = false;
+        cancelAnimationFrame(raf);
+      }
+
+      if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver((entries) => {
+          visible = entries[0].isIntersecting;
+          if (visible) start(); else stop();
+        }, { rootMargin: '140px 0px' });
+        io.observe(root);
+      } else {
+        start();
+      }
+
+      // primer dibujo inmediato para que no esté en blanco mientras carga
+      try { api.draw(env); } catch (err) { console.error('[gdm] error en draw inicial', id, err); }
+
+      record.restart = () => { acc = 0; last = 0; if (visible) start(); };
+      void reduceMotion;
+    });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootDemos);
+  else bootDemos();
+})();
+
+/* ============================================================
+   Demos Godot 4: simulaciones JS de lo que hace el motor para
+   ilustrar movimiento, luces 2D y shaders. El código real está
+   en los paneles GDScript/Shader de cada receta.
+   ============================================================ */
+(() => {
+  'use strict';
+  const P8 = window.P8;
+  const define = window.__gdmDefineDemo;
+  const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+
+  const G = {
+    bg: '#121722', bg2: '#182032', panel: '#1e2940', floor: '#2b3852', floor2: '#31405d',
+    wall: '#3d4d70', wallTop: '#5b73a3', accent: '#4aa8e0', accent2: '#8fd6ff',
+    fg: '#e9effb', muted: '#96a5c7', warm: '#ffd9a0', green: '#38d980', red: '#ff6b7a',
+  };
+
+  function gdText(ctx, s, x, y, color = G.muted, size = 10, align = 'left') {
+    ctx.font = '600 ' + size + 'px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+    ctx.textAlign = align; ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = color; ctx.fillText(s, x, y);
+  }
+  function rr(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h);
+  }
+
+  /* ============================================================
+     G1 · CharacterBody2D top-down: get_vector + move_and_slide
+     ============================================================ */
+  define('gd-topdown', {
+    fps: 60, size: [320, 180], pixel: false, keys: true,
+    create(env) {
+      const walls = [
+        { x: 0, y: 0, w: 320, h: 10 }, { x: 0, y: 170, w: 320, h: 10 },
+        { x: 0, y: 0, w: 10, h: 180 }, { x: 310, y: 0, w: 10, h: 180 },
+        { x: 70, y: 42, w: 10, h: 62 }, { x: 70, y: 104, w: 62, h: 10 },
+        { x: 172, y: 22, w: 10, h: 68 }, { x: 172, y: 90, w: 66, h: 10 },
+        { x: 240, y: 100, w: 10, h: 56 }, { x: 112, y: 140, w: 52, h: 10 },
+        { x: 212, y: 140, w: 40, h: 10 },
+      ];
+      const HALF = 7;
+      const hits = (cx, cy) => walls.some((w) => cx + HALF > w.x && cx - HALF < w.x + w.w && cy + HALF > w.y && cy - HALF < w.y + w.h);
+      const st = { x: 140, y: 70, vx: 0, vy: 0, trail: [], t: 0, dirx: 0, diry: 0 };
+      const reset = () => { st.x = 140; st.y = 70; st.vx = 0; st.vy = 0; st.trail.length = 0; };
+      env.onParam('reset', 'click', reset);
+      const moveToward = (cur, target, maxDelta) => {
+        if (Math.abs(target - cur) <= maxDelta) return target;
+        return cur + Math.sign(target - cur) * maxDelta;
+      };
+      return {
+        state: st,
+        update(env, dt) {
+          st.t++;
+          // equivale a Input.get_vector("move_left","move_right","move_up","move_down")
+          let ix = ((env.down('ArrowRight') || env.down('KeyD')) ? 1 : 0) - ((env.down('ArrowLeft') || env.down('KeyA')) ? 1 : 0);
+          let iy = ((env.down('ArrowDown') || env.down('KeyS')) ? 1 : 0) - ((env.down('ArrowUp') || env.down('KeyW')) ? 1 : 0);
+          const len = Math.hypot(ix, iy);
+          if (len > 1) { ix /= len; iy /= len; } // normaliza la diagonal
+          const accelMode = env.flag('accel', true);
+          const SPEED = env.val('speed', 140);
+          const ACCEL = 900, FRICTION = 1200;
+          if (accelMode) {
+            if (ix !== 0 || iy !== 0) {
+              st.vx = moveToward(st.vx, ix * SPEED, ACCEL * dt);
+              st.vy = moveToward(st.vy, iy * SPEED, ACCEL * dt);
+            } else {
+              st.vx = moveToward(st.vx, 0, FRICTION * dt);
+              st.vy = moveToward(st.vy, 0, FRICTION * dt);
+            }
+          } else {
+            st.vx = ix * SPEED; st.vy = iy * SPEED;
+          }
+          st.dirx = ix; st.diry = iy;
+          // move_and_slide(): mueve y resuelve colisiones deslizando
+          let nx = st.x + st.vx * dt;
+          if (hits(nx, st.y)) {
+            if (st.vx > 0) nx = Math.min(nx, ...walls.filter((w) => st.y + HALF > w.y && st.y - HALF < w.y + w.h && w.x >= st.x).map((w) => w.x - HALF));
+            else nx = Math.max(nx, ...walls.filter((w) => st.y + HALF > w.y && st.y - HALF < w.y + w.h && w.x + w.w <= st.x).map((w) => w.x + w.w + HALF));
+            if (!hits(nx, st.y)) st.x = nx;
+            st.vx = 0;
+          } else st.x = nx;
+          let ny = st.y + st.vy * dt;
+          if (hits(st.x, ny)) {
+            if (st.vy > 0) ny = Math.min(ny, ...walls.filter((w) => st.x + HALF > w.x && st.x - HALF < w.x + w.w && w.y >= st.y).map((w) => w.y - HALF));
+            else ny = Math.max(ny, ...walls.filter((w) => st.x + HALF > w.x && st.x - HALF < w.x + w.w && w.y + w.h <= st.y).map((w) => w.y + w.h + HALF));
+            if (!hits(st.x, ny)) st.y = ny;
+            st.vy = 0;
+          } else st.y = ny;
+          st.trail.unshift({ x: st.x, y: st.y });
+          if (st.trail.length > 10) st.trail.pop();
+        },
+        draw() {
+          const ctx = env.ctx, W = 320, H = 180;
+          ctx.fillStyle = G.bg; ctx.fillRect(0, 0, W, H);
+          // suelo
+          ctx.fillStyle = G.floor;
+          ctx.fillRect(10, 10, 300, 160);
+          ctx.strokeStyle = 'rgba(255,255,255,0.04)'; ctx.lineWidth = 1;
+          ctx.beginPath();
+          for (let x = 10; x <= 310; x += 20) { ctx.moveTo(x + 0.5, 10); ctx.lineTo(x + 0.5, 170); }
+          for (let y = 10; y <= 170; y += 20) { ctx.moveTo(10, y + 0.5); ctx.lineTo(310, y + 0.5); }
+          ctx.stroke();
+          // paredes
+          for (const w of walls) {
+            ctx.fillStyle = G.wall; ctx.fillRect(w.x, w.y, w.w, w.h);
+            ctx.fillStyle = G.wallTop; ctx.fillRect(w.x, w.y, w.w, 2);
+            ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.fillRect(w.x, w.y + w.h - 2, w.w, 2);
+          }
+          // estela
+          for (let i = st.trail.length - 1; i >= 1; i--) {
+            const t = st.trail[i];
+            ctx.fillStyle = 'rgba(74,168,224,' + (0.14 * (1 - i / st.trail.length)).toFixed(2) + ')';
+            ctx.beginPath(); ctx.arc(t.x, t.y, 7, 0, Math.PI * 2); ctx.fill();
+          }
+          // vector velocidad
+          ctx.strokeStyle = G.accent; ctx.lineWidth = 2; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(st.x, st.y); ctx.lineTo(st.x + st.vx * 0.12, st.y + st.vy * 0.12); ctx.stroke();
+          // jugador
+          ctx.fillStyle = 'rgba(0,0,0,0.3)';
+          ctx.beginPath(); ctx.ellipse(st.x, st.y + 10, 8, 3, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = G.fg;
+          ctx.beginPath(); ctx.arc(st.x, st.y, 8, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = G.accent;
+          ctx.beginPath(); ctx.arc(st.x, st.y, 8, 0, Math.PI * 2); ctx.lineWidth = 2; ctx.strokeStyle = G.accent; ctx.stroke();
+          ctx.fillStyle = G.bg;
+          ctx.beginPath(); ctx.arc(st.x + st.dirx * 2.6, st.y + st.diry * 2.6, 2.2, 0, Math.PI * 2); ctx.fill();
+          // HUD
+          gdText(ctx, 'CharacterBody2D · top-down', 16, 24, G.accent2, 10);
+          const mode = env.flag('accel', true) ? 'velocity.move_toward(dir * speed, accel * delta)' : 'velocity = dir * speed';
+          gdText(ctx, mode, 16, 166, G.muted, 9);
+          gdText(ctx, 'speed ' + Math.hypot(st.vx, st.vy).toFixed(0) + ' px/s', 304, 24, G.warm, 10, 'right');
+        },
+      };
+    },
+  });
+
+  /* ============================================================
+     G2 · Plataformas: gravedad, salto, coyote y buffer
+     ============================================================ */
+  define('gd-platform', {
+    fps: 60, size: [320, 180], pixel: false, keys: true,
+    create(env) {
+      const solids = [
+        { x: 0, y: 158, w: 320, h: 22 },
+        { x: 34, y: 126, w: 58, h: 8 },
+        { x: 122, y: 102, w: 52, h: 8 },
+        { x: 208, y: 78, w: 56, h: 8 },
+        { x: 274, y: 116, w: 40, h: 8 },
+      ];
+      const PW = 14, PH = 14;
+      const st = { x: 24, y: 144, vx: 0, vy: 0, onFloor: true, coyote: 0, buf: 0, jumpMsg: null, face: 1, prevJump: false };
+      const reset = () => Object.assign(st, { x: 24, y: 144, vx: 0, vy: 0, onFloor: true, coyote: 0, buf: 0, jumpMsg: null, face: 1, prevJump: false });
+      env.onParam('reset', 'click', reset);
+      const moveToward = (cur, target, maxDelta) => (Math.abs(target - cur) <= maxDelta ? target : cur + Math.sign(target - cur) * maxDelta);
+      return {
+        state: st,
+        update(env, dt) {
+          const SPEED = 150, JUMP = -360, GRAV = 980;
+          const assist = env.flag('assist', true);
+          const COYOTE = assist ? 0.1 : 0;
+          const BUFFER = assist ? 0.1 : 0;
+          const jumpDown = env.down('Space') || env.down('KeyZ');
+          const jumpPressed = (env.just('Space') || env.just('KeyZ'));
+          const jumpReleased = !jumpDown && st.prevJump;
+          st.prevJump = jumpDown;
+
+          // gravedad (si no está en el suelo)
+          if (!st.onFloor) {
+            st.vy = Math.min(st.vy + GRAV * dt, 700);
+            if (st.coyote > 0) st.coyote -= dt;
+          } else {
+            st.coyote = COYOTE;
+          }
+          // buffer de salto (0.1 s de margen si la asistencia está activa)
+          if (jumpPressed) st.buf = assist ? BUFFER : 0;
+          else if (st.buf > 0) st.buf -= dt;
+
+          // saltar: con asistencia, suelo/coyote + buffer; sin ella, solo en suelo y pulsando
+          let canJump = false;
+          if (assist) canJump = st.buf > 0 && (st.onFloor || st.coyote > 0);
+          else canJump = st.onFloor && jumpPressed;
+          if (canJump) {
+            let tipo = 'SALTO';
+            if (assist) {
+              if (!st.onFloor) tipo = jumpPressed ? 'COYOTE' : 'BUFFER';
+              else if (!jumpPressed) tipo = 'BUFFER';
+            }
+            st.jumpMsg = { text: tipo, ttl: 20 };
+            st.vy = JUMP; st.onFloor = false; st.coyote = 0; st.buf = 0;
+          }
+          // salto variable: soltar antes corta el impulso (× 0.5)
+          if (jumpReleased && st.vy < 0) st.vy *= 0.5;
+
+          // horizontal directa: velocity.x = direction * speed
+          const dir = ((env.down('ArrowRight') || env.down('KeyD')) ? 1 : 0) - ((env.down('ArrowLeft') || env.down('KeyA')) ? 1 : 0);
+          st.vx = dir * SPEED;
+          if (dir !== 0) st.face = dir;
+          st.x = clamp(st.x + st.vx * dt, 0, 320 - PW);
+
+          // integrar Y y aterrizar sobre la cara superior
+          const prevBottom = st.y + PH;
+          st.y += st.vy * dt;
+          let landed = false;
+          if (st.vy >= 0) {
+            for (const s of solids) {
+              if (st.x + PW > s.x && st.x < s.x + s.w) {
+                const bottom = st.y + PH;
+                if (prevBottom <= s.y + 0.6 && bottom >= s.y) {
+                  st.y = s.y - PH; st.vy = 0; landed = true; break;
+                }
+              }
+            }
+          }
+          if (st.y < 0) { st.y = 0; st.vy = 0; }
+          st.onFloor = landed;
+          if (st.jumpMsg && --st.jumpMsg.ttl <= 0) st.jumpMsg = null;
+        },
+        draw() {
+          const ctx = env.ctx, W = 320, H = 180;
+          // cielo
+          const sky = ctx.createLinearGradient(0, 0, 0, H);
+          sky.addColorStop(0, '#141a2c'); sky.addColorStop(0.7, '#1e2a44'); sky.addColorStop(1, '#273656');
+          ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+          ctx.fillStyle = 'rgba(233,239,251,0.55)';
+          [[22, 22], [64, 38], [110, 16], [160, 30], [214, 14], [270, 34], [300, 22], [88, 58], [246, 52]].forEach(([x, y]) => ctx.fillRect(x, y, 2, 2));
+          // luna
+          ctx.fillStyle = '#ffe9b0'; ctx.beginPath(); ctx.arc(276, 34, 11, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#1e2a44'; ctx.beginPath(); ctx.arc(271, 31, 9, 0, Math.PI * 2); ctx.fill();
+          // colinas de fondo
+          ctx.fillStyle = '#1b2540';
+          ctx.beginPath(); ctx.arc(60, 170, 70, Math.PI, 0); ctx.fill();
+          ctx.beginPath(); ctx.arc(220, 175, 90, Math.PI, 0); ctx.fill();
+          // sólidos
+          for (const s of solids) {
+            ctx.fillStyle = G.wall; rr(ctx, s.x, s.y, s.w, s.h, 2); ctx.fill();
+            ctx.fillStyle = G.wallTop; ctx.fillRect(s.x + 2, s.y, s.w - 4, 2);
+            ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.fillRect(s.x, s.y + s.h - 2, s.w, 2);
+            if (s.w < 320) { ctx.fillStyle = 'rgba(74,168,224,0.5)'; ctx.fillRect(s.x + 4, s.y + 4, 6, 1); }
+          }
+          // jugador
+          const x = st.x, y = st.y;
+          if (st.onFloor) {
+            ctx.fillStyle = 'rgba(0,0,0,0.3)';
+            ctx.beginPath(); ctx.ellipse(x + PW / 2, y + PH + 2, 7, 2.5, 0, 0, Math.PI * 2); ctx.fill();
+          }
+          const squash = st.onFloor && Math.abs(st.vy) < 1 ? 1 : 0;
+          ctx.fillStyle = G.fg; rr(ctx, x, y + squash, PW, PH - squash, 4); ctx.fill();
+          ctx.fillStyle = G.accent; rr(ctx, x + 2, y + 3 + squash, PW - 4, 4, 1.5); ctx.fill();
+          ctx.fillStyle = G.bg;
+          ctx.fillRect(x + (st.face < 0 ? 3 : 8), y + 4 + squash, 2, 2);
+          ctx.fillStyle = G.accent2;
+          ctx.fillRect(x + 3, y + PH - 2, PW - 6, 2);
+          // mensaje de tipo de salto
+          if (st.jumpMsg) {
+            gdText(ctx, st.jumpMsg.text, clamp(x + 7, 30, 290), Math.max(26, y - 8), st.jumpMsg.text === 'SALTO' ? G.fg : G.green, 10, 'center');
+          }
+          // HUD
+          gdText(ctx, 'CharacterBody2D · plataformas', 12, 22, G.accent2, 10);
+          gdText(ctx, 'is_on_floor() ' + (st.onFloor ? 'true' : 'false'), 12, H - 26, st.onFloor ? G.green : G.muted, 9);
+          gdText(ctx, 'velocity.y ' + st.vy.toFixed(0), 12, H - 13, G.muted, 9);
+          gdText(ctx, 'coyote ' + Math.max(0, st.coyote).toFixed(2) + '  buffer ' + Math.max(0, st.buf).toFixed(2), 308, H - 13, G.warm, 9, 'right');
+        },
+      };
+    },
+  });
+
+  /* ============================================================
+     G3 · Luces 2D: CanvasModulate + PointLight2D + occluders
+     ============================================================ */
+  define('gd-lights', {
+    fps: 60, size: [320, 180], pixel: false, keys: true,
+    create(env) {
+      const W = 320, H = 180;
+      const walls = [
+        { x: 0, y: 0, w: W, h: 12 }, { x: 0, y: H - 12, w: W, h: 12 },
+        { x: 0, y: 0, w: 12, h: H }, { x: W - 12, y: 0, w: 12, h: H },
+        { x: 82, y: 44, w: 54, h: 14 }, { x: 82, y: 58, w: 14, h: 46 },
+        { x: 190, y: 96, w: 72, h: 14 }, { x: 248, y: 34, w: 14, h: 62 },
+        { x: 138, y: 20, w: 14, h: 46 },
+      ];
+      // geometría de segmentos para los rayos de sombra
+      const segs = [];
+      walls.forEach((w) => {
+        segs.push([w.x, w.y, w.x + w.w, w.y], [w.x + w.w, w.y, w.x + w.w, w.y + w.h], [w.x + w.w, w.y + w.h, w.x, w.y + w.h], [w.x, w.y + w.h, w.x, w.y]);
+      });
+      const corners = [];
+      walls.forEach((w) => corners.push([w.x, w.y], [w.x + w.w, w.y], [w.x, w.y + w.h], [w.x + w.w, w.y + w.h]));
+
+      // escena base (albedo), se dibuja una vez
+      const scene = document.createElement('canvas'); scene.width = W; scene.height = H;
+      {
+        const c = scene.getContext('2d');
+        c.fillStyle = '#6b7da6'; c.fillRect(0, 0, W, H);
+        // baldosas
+        for (let y = 0; y < H; y += 20) for (let x = 0; x < W; x += 20) {
+          c.fillStyle = ((x + y) / 20) & 1 ? '#7b8eb8' : '#7284ae';
+          c.fillRect(x, y, 20, 20);
+        }
+        c.strokeStyle = 'rgba(40,52,84,0.35)'; c.lineWidth = 1;
+        c.beginPath();
+        for (let x = 0; x <= W; x += 20) { c.moveTo(x + 0.5, 0); c.lineTo(x + 0.5, H); }
+        for (let y = 0; y <= H; y += 20) { c.moveTo(0, y + 0.5); c.lineTo(W, y + 0.5); }
+        c.stroke();
+        // alfombra
+        c.fillStyle = '#a48bb8'; c.fillRect(122, 112, 72, 34);
+        c.fillStyle = '#8d76a3'; c.fillRect(126, 116, 64, 26);
+        // cajas decorativas
+        [[40, 130, 18, 18], [44, 112, 12, 12], [288, 70, 16, 16], [30, 44, 14, 14]].forEach(([x, y, w, h]) => {
+          c.fillStyle = '#b79a7a'; c.fillRect(x, y, w, h);
+          c.fillStyle = '#d2b594'; c.fillRect(x, y, w, 3);
+          c.fillStyle = 'rgba(60,40,20,0.35)'; c.fillRect(x, y + h - 3, w, 3);
+          c.fillRect(x + w / 2 - 1, y, 2, h);
+        });
+        // paredes
+        for (const w of walls) {
+          c.fillStyle = '#c3cfe6'; c.fillRect(w.x, w.y, w.w, w.h);
+          c.fillStyle = '#e3ebf8'; c.fillRect(w.x, w.y, w.w, 3);
+          c.fillStyle = 'rgba(50,62,94,0.4)'; c.fillRect(w.x, w.y + w.h - 3, w.w, 3);
+        }
+      }
+
+      const lightC = document.createElement('canvas'); lightC.width = W; lightC.height = H;
+      const lctx = lightC.getContext('2d');
+
+      const st = { x: 60, y: 112, t: 0, tx: 60, ty: 112 };
+      const reset = () => { st.x = 60; st.y = 112; };
+      env.onParam('reset', 'click', reset);
+
+      function visibilityPolygon(lx, ly, R) {
+        const angles = [];
+        const N = 140;
+        for (let i = 0; i < N; i++) angles.push((i / N) * Math.PI * 2);
+        for (const [cx, cy] of corners) {
+          const a = Math.atan2(cy - ly, cx - lx);
+          angles.push(a - 0.0006, a, a + 0.0006);
+        }
+        angles.sort((a, b) => a - b);
+        const pts = [];
+        for (const a of angles) {
+          const dx = Math.cos(a), dy = Math.sin(a);
+          let t = R;
+          for (const [x1, y1, x2, y2] of segs) {
+            const ex = x2 - x1, ey = y2 - y1;
+            const den = dx * ey - dy * ex;
+            if (Math.abs(den) < 1e-9) continue;
+            const tr = ((x1 - lx) * ey - (y1 - ly) * ex) / den;
+            const u = ((x1 - lx) * dy - (y1 - ly) * dx) / den;
+            if (tr > 0 && tr < t && u >= 0 && u <= 1) t = tr;
+          }
+          pts.push([lx + dx * t, ly + dy * t]);
+        }
+        return pts;
+      }
+
+      return {
+        state: st,
+        update(env, dt) {
+          st.t += dt;
+          let ix = ((env.down('ArrowRight') || env.down('KeyD')) ? 1 : 0) - ((env.down('ArrowLeft') || env.down('KeyA')) ? 1 : 0);
+          let iy = ((env.down('ArrowDown') || env.down('KeyS')) ? 1 : 0) - ((env.down('ArrowUp') || env.down('KeyW')) ? 1 : 0);
+          const len = Math.hypot(ix, iy);
+          if (len > 1) { ix /= len; iy /= len; }
+          st.x = clamp(st.x + ix * 95 * dt, 22, W - 22);
+          st.y = clamp(st.y + iy * 95 * dt, 22, H - 22);
+        },
+        draw() {
+          const ctx = env.ctx;
+          ctx.drawImage(scene, 0, 0);
+          const lightOn = env.flag('light', true);
+          const ambientOn = env.flag('ambient', true);
+          const shadowsOn = env.flag('shadows', true);
+          const energy = env.val('energy', 1.1);
+          const radius = env.val('radius', 105);
+          const warm = env.val('tone', 'warm') === 'warm';
+
+          // 1) CanvasModulate: multiplica toda la escena por su color
+          if (ambientOn) {
+            ctx.globalCompositeOperation = 'multiply';
+            ctx.fillStyle = '#48547f'; // ambiente azulado (~0.28, 0.33, 0.50)
+            ctx.fillRect(0, 0, W, H);
+            ctx.globalCompositeOperation = 'source-over';
+          }
+
+          // 2) PointLight2D: textura radial aditiva
+          if (lightOn) {
+            const lx = st.x, ly = st.y;
+            const [r, g, b] = warm ? [255, 216, 160] : [160, 214, 255];
+            lctx.setTransform(1, 0, 0, 1, 0, 0);
+            lctx.globalCompositeOperation = 'source-over';
+            lctx.clearRect(0, 0, W, H);
+            const grad = lctx.createRadialGradient(lx, ly, 0, lx, ly, radius);
+            const a = (v) => Math.min(1, v * energy).toFixed(3);
+            grad.addColorStop(0, 'rgba(' + r + ',' + g + ',' + b + ',' + a(0.95) + ')');
+            grad.addColorStop(0.4, 'rgba(' + r + ',' + g + ',' + b + ',' + a(0.6) + ')');
+            grad.addColorStop(0.75, 'rgba(' + r + ',' + g + ',' + b + ',' + a(0.22) + ')');
+            grad.addColorStop(1, 'rgba(' + r + ',' + g + ',' + b + ',0)');
+            lctx.fillStyle = grad;
+            lctx.fillRect(0, 0, W, H);
+            // LightOccluder2D: recorta la luz con el polígono de visibilidad
+            if (shadowsOn) {
+              const poly = visibilityPolygon(lx, ly, radius);
+              lctx.globalCompositeOperation = 'destination-in';
+              lctx.fillStyle = '#fff';
+              lctx.beginPath();
+              poly.forEach(([px, py], i) => (i ? lctx.lineTo(px, py) : lctx.moveTo(px, py)));
+              lctx.closePath();
+              lctx.fill();
+            }
+            ctx.globalCompositeOperation = 'lighter';
+            ctx.drawImage(lightC, 0, 0);
+            ctx.globalCompositeOperation = 'source-over';
+          }
+
+          // jugador / foco (por encima de la luz; oscurecido si no hay luz ni ambiente)
+          const lit = lightOn || !ambientOn;
+          ctx.fillStyle = 'rgba(0,0,0,0.35)';
+          ctx.beginPath(); ctx.ellipse(st.x, st.y + 8, 7, 3, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = lit ? '#eef2fb' : '#5a668f';
+          ctx.beginPath(); ctx.arc(st.x, st.y, 6, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = G.accent; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(st.x, st.y, 6, 0, Math.PI * 2); ctx.stroke();
+
+          // HUD (con fondo para que se lea tanto con ambiente como sin él)
+          ctx.fillStyle = 'rgba(8,12,22,0.55)';
+          ctx.fillRect(10, 12, 292, 16);
+          gdText(ctx, 'Light2D · ' + (ambientOn ? 'ambient ON' : 'ambient OFF') + ' · light ' + (lightOn ? 'ON' : 'OFF') + ' · shadows ' + (shadowsOn ? 'ON' : 'OFF'), 14, 24, 'rgba(236,242,255,0.92)', 9);
+          ctx.fillStyle = 'rgba(8,12,22,0.55)';
+          ctx.fillRect(112, 156, 200, 16);
+          gdText(ctx, 'PointLight2D  energy ' + energy.toFixed(2) + '  radius ' + radius, 308, 168, 'rgba(236,242,255,0.9)', 9, 'right');
+        },
+      };
+    },
+  });
+
+  /* ============================================================
+     G4 · Shader canvas_item: flash de daño + contorno
+     ============================================================ */
+  const ART16 = [
+    '................',
+    '.....eeeeee.....',
+    '....e777777e....',
+    '...e77777777e...',
+    '...e77777777e...',
+    '...e70077007e...',
+    '...e70077007e...',
+    '...e77777777e...',
+    '....e777777e....',
+    '.....eeeeee.....',
+    '....e888888e....',
+    '....e7e..e7e....',
+    '....e7e..e7e....',
+    '...e88e..e88e...',
+    '................',
+    '................',
+  ];
+  function artColorAt(ax, ay) {
+    if (ay < 0 || ay >= 16 || ax < 0 || ax >= 16) return null;
+    const ch = ART16[ay][ax];
+    if (ch === '.' || ch === ' ') return null;
+    return P8[parseInt(ch, 16)];
+  }
+  define('gd-shader', {
+    fps: 60, size: [320, 180], pixel: false,
+    create(env) {
+      const small = document.createElement('canvas');
+      small.width = 18; small.height = 18;
+      const sctx = small.getContext('2d');
+      const img = sctx.createImageData(18, 18);
+      const data = img.data;
+      const st = { anim: 0, t: 0 };
+      const flashEl = env.q('flash');
+      const flashOut = env.root.querySelector('[data-flashval]');
+      const setFlash = (v) => {
+        if (flashEl) flashEl.value = Math.round(clamp(v, 0, 1) * 100);
+        if (flashOut) flashOut.textContent = clamp(v, 0, 1).toFixed(2);
+      };
+      env.onParam('flash', 'input', () => {
+        st.anim = 0;
+        if (flashOut) flashOut.textContent = (env.val('flash', 0) / 100).toFixed(2);
+      });
+      env.onParam('hit', 'click', () => { st.anim = 1; });
+      return {
+        state: st,
+        update(env, dt) {
+          st.t += dt;
+          if (st.anim > 0) {
+            st.anim = Math.max(0, st.anim - dt / 0.15);
+            setFlash(st.anim);
+          }
+        },
+        draw() {
+          const ctx = env.ctx, W = 320, H = 180;
+          // fondo
+          const bg = ctx.createRadialGradient(160, 90, 10, 160, 90, 190);
+          bg.addColorStop(0, '#1c2740'); bg.addColorStop(1, '#0c101c');
+          ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+          ctx.strokeStyle = 'rgba(255,255,255,0.035)'; ctx.lineWidth = 1;
+          ctx.beginPath();
+          for (let x = 0; x <= W; x += 20) { ctx.moveTo(x + 0.5, 0); ctx.lineTo(x + 0.5, H); }
+          for (let y = 0; y <= H; y += 20) { ctx.moveTo(0, y + 0.5); ctx.lineTo(W, y + 0.5); }
+          ctx.stroke();
+
+          const flash = clamp(env.val('flash', 0) / 100, 0, 1);
+          const outline = env.flag('outline', true);
+          const fR = 255, fG = 255, fB = 255; // flash_color blanco
+          const oR = 255, oG = 255, oB = 255;
+
+          // "fragment shader": recorre los 18x18 píxeles (16x16 + 1px de margen)
+          // El margen transparente es lo que permite dibujar el contorno.
+          for (let sy = 0; sy < 18; sy++) {
+            for (let sx = 0; sx < 18; sx++) {
+              const ax = sx - 1, ay = sy - 1;
+              const col = artColorAt(ax, ay);
+              const o = (sy * 18 + sx) * 4;
+              if (col) {
+                const cr = parseInt(col.slice(1, 3), 16), cg = parseInt(col.slice(3, 5), 16), cb = parseInt(col.slice(5, 7), 16);
+                data[o] = cr + (fR - cr) * flash;
+                data[o + 1] = cg + (fG - cg) * flash;
+                data[o + 2] = cb + (fB - cb) * flash;
+                data[o + 3] = 255;
+              } else if (outline && (artColorAt(ax - 1, ay) || artColorAt(ax + 1, ay) || artColorAt(ax, ay - 1) || artColorAt(ax, ay + 1))) {
+                data[o] = oR; data[o + 1] = oG; data[o + 2] = oB; data[o + 3] = 255;
+              } else {
+                data[o + 3] = 0;
+              }
+            }
+          }
+          sctx.putImageData(img, 0, 0);
+          ctx.imageSmoothingEnabled = false;
+          // sombra en el suelo
+          ctx.fillStyle = 'rgba(0,0,0,0.35)';
+          ctx.beginPath(); ctx.ellipse(160, 148, 46, 9, 0, 0, Math.PI * 2); ctx.fill();
+          const bob = Math.round(Math.sin(st.t * 2.2) * 2);
+          ctx.drawImage(small, 0, 0, 18, 18, 160 - 54, 90 - 54 + bob, 108, 108);
+
+          // anotaciones
+          gdText(ctx, 'shader_type canvas_item;', 16, 24, G.accent2, 11);
+          gdText(ctx, 'uniform float flash = ' + flash.toFixed(2), 16, 42, flash > 0.05 ? '#ffffff' : G.muted, 10);
+          gdText(ctx, 'uniform bool outline_enabled = ' + (outline ? 'true' : 'false'), 16, 57, G.muted, 10);
+          gdText(ctx, 'TEXTURE + UV → COLOR', 304, 24, G.muted, 10, 'right');
+          gdText(ctx, 'simulación JS del fragment()', 304, 168, G.muted, 9, 'right');
+        },
+      };
+    },
+  });
+
+  /* ============================================================
+     G5 · Tween / easing: curvas de animación
+     ============================================================ */
+  const EASES = {
+    linear: (t) => t,
+    quad_out: (t) => 1 - (1 - t) * (1 - t),
+    quad_in_out: (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2),
+    back_out: (t) => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); },
+    bounce_out: (t) => {
+      const n1 = 7.5625, d1 = 2.75;
+      if (t < 1 / d1) return n1 * t * t;
+      if (t < 2 / d1) { t -= 1.5 / d1; return n1 * t * t + 0.75; }
+      if (t < 2.5 / d1) { t -= 2.25 / d1; return n1 * t * t + 0.9375; }
+      t -= 2.625 / d1; return n1 * t * t + 0.984375;
+    },
+    elastic_out: (t) => (t === 0 || t === 1 ? t : Math.pow(2, -10 * t) * Math.sin((t * 10 - 0.75) * ((2 * Math.PI) / 3)) + 1),
+  };
+  define('gd-tween', {
+    fps: 60, size: [320, 180], pixel: false,
+    create(env) {
+      const st = { t: 0, dir: 1, hold: 0 };
+      return {
+        state: st,
+        update(env, dt) {
+          const speed = 1 / 0.9; // 0.9 s por tramo
+          if (st.hold > 0) { st.hold -= dt; return; }
+          st.t += dt * speed * st.dir;
+          if (st.t >= 1) { st.t = 1; st.dir = -1; st.hold = 0.35; }
+          if (st.t <= 0) { st.t = 0; st.dir = 1; st.hold = 0.35; }
+        },
+        draw() {
+          const ctx = env.ctx, W = 320, H = 180;
+          ctx.fillStyle = G.bg; ctx.fillRect(0, 0, W, H);
+          const kind = env.val('ease', 'back_out');
+          const ease = EASES[kind] || EASES.linear;
+          const p = ease(clamp(st.t, 0, 1));
+          const x0 = 44, x1 = 276, y = 104;
+          // pista
+          ctx.strokeStyle = 'rgba(147,161,196,0.25)'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x1, y); ctx.stroke();
+          for (let i = 0; i <= 10; i++) {
+            ctx.fillStyle = 'rgba(147,161,196,0.3)';
+            ctx.fillRect(x0 + (x1 - x0) * i / 10 - 1, y + 14, 2, 5);
+          }
+          // curva de easing (gráfica)
+          const gx = 30, gy = 34, gw = 90, gh = 46;
+          ctx.fillStyle = 'rgba(255,255,255,0.03)'; ctx.fillRect(gx, gy, gw, gh);
+          ctx.strokeStyle = 'rgba(147,161,196,0.35)'; ctx.lineWidth = 1; ctx.strokeRect(gx + 0.5, gy + 0.5, gw, gh);
+          ctx.strokeStyle = G.accent; ctx.lineWidth = 2; ctx.beginPath();
+          for (let i = 0; i <= 60; i++) {
+            const tt = i / 60;
+            const v = ease(tt);
+            const px = gx + tt * gw, py = gy + gh - v * gh;
+            if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+          ctx.fillStyle = G.warm;
+          ctx.beginPath(); ctx.arc(gx + st.t * gw, gy + gh - p * gh, 3, 0, Math.PI * 2); ctx.fill();
+          // bola
+          const bx = x0 + (x1 - x0) * p;
+          ctx.fillStyle = 'rgba(0,0,0,0.35)';
+          ctx.beginPath(); ctx.ellipse(bx, y - 12, 12, 4, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = G.accent2;
+          ctx.beginPath(); ctx.arc(bx, y - 14, 12, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = 'rgba(255,255,255,0.35)';
+          ctx.beginPath(); ctx.arc(bx - 4, y - 18, 3.5, 0, Math.PI * 2); ctx.fill();
+          // HUD
+          const meta = {
+            linear: ['LINEAR', 'IN_OUT'], quad_out: ['QUAD', 'OUT'], quad_in_out: ['QUAD', 'IN_OUT'],
+            back_out: ['BACK', 'OUT'], bounce_out: ['BOUNCE', 'OUT'], elastic_out: ['ELASTIC', 'OUT'],
+          }[kind] || ['LINEAR', 'IN_OUT'];
+          gdText(ctx, 'Tween · ' + kind.replace(/_/g, ' '), 16, 24, G.accent2, 11);
+          gdText(ctx, 'tween.tween_property(node, "position", target, 0.9)', 16, 150, G.muted, 10);
+          gdText(ctx, '.set_trans(Tween.TRANS_' + meta[0] + ').set_ease(Tween.EASE_' + meta[1] + ')', 16, 165, G.warm, 10);
+        },
+      };
+    },
+  });
+})();
+</script>
+</body>
+</html>

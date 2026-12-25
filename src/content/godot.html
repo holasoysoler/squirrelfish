@@ -1,0 +1,765 @@
+<section class="chapter" id="godot">
+  <div class="chapter-head">
+    <div class="chapter-kicker godot">Godot 4 · Tutoriales oficiales (godot-docs, rama master)</div>
+    <h2>Godot 4: el motor que ya trae las luces</h2>
+    <p class="chapter-lead">Si PICO-8 es un cuaderno de una hoja, Godot es un estudio completo. La buena noticia: el 90% de los juegos 2D se hace con <strong>cinco nodos y dos callbacks</strong>. Estos son los patrones de los tutoriales oficiales, traducidos a recetas con el porqué de cada línea y el código GDScript 4 tal cual lo pegarías en el editor.</p>
+    <div class="steps-pill" style="margin-top:12px">
+      <span><b>CharacterBody2D</b> movimiento</span><span><b>InputMap</b> acciones</span><span><b>Area2D</b> / <b>RayCast2D</b></span><span><b>CanvasModulate</b> + <b>PointLight2D</b></span><span><b>ShaderMaterial</b></span><span><b>Tween</b></span>
+    </div>
+  </div>
+
+  <div class="callout info">
+    <span class="ct">Cómo leer esta sección</span>
+    <p>Las demos con botón <span class="tag demo">▶ demo</span> son <strong>simulaciones en canvas (JavaScript)</strong> de lo que hace el motor, para que veas el efecto y toques los parámetros sin abrir Godot. El código GDScript 4, los shaders y las escenas que aparecen al lado son los reales y usan solo APIs documentadas en <code>godot-docs</code> (rama <code>master</code>). La correspondencia con las fuentes está en el <a href="chuleta.html#fuentes">pie de fuentes</a>.</p>
+  </div>
+
+  <!-- ======================= gd-basics ======================= -->
+  <article class="recipe godot" id="gd-basics">
+    <div class="recipe-head">
+      <div class="recipe-title-row"><span class="tag godot">Godot 4</span><h3>Escena, <code>_ready</code>, <code>_process</code> y <code>_physics_process</code></h3></div>
+      <p class="recipe-lead">Godot es un árbol de nodos con scripts. Dos callbacks de tiempo lo gobiernan todo: <code>_process(delta)</code> (cada frame visible, para animación/UI) y <code>_physics_process(delta)</code> (paso fijo, para física y movimiento). <code>delta</code> es el tiempo transcurrido en segundos: multiplica por él todo lo que sea «por segundo».</p>
+    </div>
+    <div class="recipe-body text">
+      <div class="prose">
+        <h4>Escena = árbol de nodos</h4>
+        <p>Una escena es un <code>PackedScene</code> (<code>.tscn</code>) con un nodo raíz y sus hijos. Al ejecutar, el nodo raíz entra en el <code>SceneTree</code>. Los scripts se cuelgan de un nodo y acceden a sus hijos con <code>$Hijo</code> o <code>@onready</code>.</p>
+        <h4>Los callbacks que importan</h4>
+        <ul>
+          <li><code>_ready()</code> — una vez, cuando el nodo y sus hijos ya están en el árbol. Se llama de <strong>hijos a padres</strong>.</li>
+          <li><code>_process(delta)</code> — cada frame renderizado; <code>delta</code> variable. Animaciones visuales, UI, cámara suave.</li>
+          <li><code>_physics_process(delta)</code> — antes de cada paso de física; paso fijo (60 Hz por defecto). <strong>Todo lo que mueve cuerpos o consulta colisiones va aquí.</strong></li>
+          <li><code>_unhandled_input(event)</code> — eventos de gameplay que la GUI no consumió (disparar, pausa, interactuar).</li>
+        </ul>
+        <p>Las <strong>señales</strong> conectan nodos sin acoplarlos (<code>body_entered.connect(...)</code>), y los <strong>grupos</strong> (<code>add_to_group("player")</code>, <code>is_in_group("player")</code>) sirven para preguntar «¿es el jugador?» sin rutas frágiles.</p>
+      </div>
+      <div class="code-panel" data-lang="gd" data-file="ciclo_de_vida.gd">
+<pre><code>extends Node2D
+## Ciclo de vida mínimo en Godot 4.
+
+@onready var player: CharacterBody2D = $Player
+
+func _ready() -> void:
+    # Una vez, cuando el nodo y todos sus hijos ya están en el árbol.
+    print("listo: ", player.name)
+    # Aquí conectas señales o inicializas estado.
+
+func _process(delta: float) -> void:
+    # Cada frame visible; delta variable. Animación, UI, cámara suave.
+    $Icono.rotation += 1.0 * delta          # radianes por segundo
+
+func _physics_process(_delta: float) -> void:
+    # Paso fijo (60 Hz por defecto); aquí va move_and_slide(), gravedad...
+    pass</code></pre>
+      </div>
+    </div>
+    <div class="why">
+      <h4>Por qué se hace así</h4>
+      <ul>
+        <li><strong>Dos relojes, dos responsabilidades.</strong> La física avanza a paso fijo (60 pasos/s por defecto: <code>physics/common/physics_ticks_per_second</code>); si la simulación dependiera del framerate, dos máquinas jugarían partidas distintas. La lógica de movimiento, gravedad y colisiones va en <code>_physics_process</code>; lo visual puede ir en <code>_process</code>.</li>
+        <li><strong><code>delta</code> es el gran igualador.</strong> Si algo se mueve a 120 px/s, avanzas <code>speed * delta</code>. En <code>_physics_process</code> <code>delta</code> es prácticamente constante (≈1/60); en <code>_process</code> varía con la máquina y los FPS.</li>
+        <li><strong><code>_ready()</code> va de hijos a padres</strong> (<em>post-order</em>): un hijo puede usar sus propios nodos, pero no datos que el padre inicialice en su <code>_ready()</code>. Si lo necesitas, usa <code>call_deferred()</code> o espera un frame.</li>
+        <li><strong>No busques nodos en bucles:</strong> guarda la referencia una vez con <code>@onready</code> o <code>$Ruta</code> al cargar. <code>get_node()</code> por frame es una de las causas clásicas de bajones.</li>
+        <li><strong><code>@export</code> es tu panel de tuning:</strong> <code>@export var speed := 150.0</code> aparece en el Inspector y lo puedes cambiar sin tocar código; es el equivalente a las constantes que en PICO-8 retocas a mano.</li>
+      </ul>
+    </div>
+  </article>
+
+  <!-- ======================= gd-topdown ======================= -->
+  <article class="recipe godot" id="gd-topdown">
+    <div class="recipe-head">
+      <div class="recipe-title-row"><span class="tag godot">Godot 4</span><span class="tag demo">▶ demo</span><h3>Movimiento top-down: <code>Input.get_vector()</code> + <code>move_and_slide()</code></h3></div>
+      <p class="recipe-lead">Para un juego cenital, «caminar» es fijar una velocidad objetivo en px/s y dejar que <code>move_and_slide()</code> resuelva las paredes deslizando. <code>Input.get_vector()</code> ya normaliza la diagonal: el 80% del movimiento está en tres líneas.</p>
+    </div>
+    <div class="recipe-body">
+      <div class="demo" data-demo="gd-topdown">
+        <div class="screen">
+          <canvas></canvas>
+          <span class="focus-hint">Haz clic · WASD / flechas</span>
+        </div>
+        <div class="demo-hint"><kbd>WASD</kbd> o flechas. Desactiva la aceleración para comparar «velocidad = dirección × speed» (arcade seco) con <code>move_toward</code> (inercia). Prueba a caminar en diagonal contra una pared: se desliza.</div>
+        <div class="pad" aria-hidden="true">
+          <div class="pad-dpad">
+            <button type="button" class="u" data-key="ArrowUp">▲</button>
+            <button type="button" class="l" data-key="ArrowLeft">◀</button>
+            <div class="mid"></div>
+            <button type="button" class="r" data-key="ArrowRight">▶</button>
+            <button type="button" class="d" data-key="ArrowDown">▼</button>
+          </div>
+          <span></span>
+          <div class="pad-ab"></div>
+        </div>
+        <div class="demo-bar">
+          <label><input type="checkbox" data-param="accel" checked> Aceleración + fricción</label>
+          <label>Velocidad <input type="range" data-param="speed" min="60" max="220" step="10" value="140"> <span class="val">140</span></label>
+          <button class="btn" type="button" data-param="reset">Reiniciar</button>
+        </div>
+      </div>
+      <div class="code-panel" data-lang="gd" data-file="player_topdown.gd">
+<pre><code>extends CharacterBody2D
+## Top-down con aceleración y fricción.
+## Escena: CharacterBody2D + CollisionShape2D (forma ajustada al sprite) + Sprite2D.
+## Input Map: acciones "left", "right", "up", "down".
+
+@export var max_speed: float = 140.0       # px/s
+@export var acceleration: float = 900.0    # px/s²
+@export var friction: float = 1200.0       # px/s²
+
+func _ready() -> void:
+    # En top-down no hay "suelo": todas las colisiones son paredes.
+    motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
+
+func _physics_process(delta: float) -> void:
+    # get_vector() normaliza la diagonal y aplica deadzone.
+    var input_dir := Input.get_vector("left", "right", "up", "down")
+    var target_velocity := input_dir * max_speed
+
+    if input_dir != Vector2.ZERO:
+        velocity = velocity.move_toward(target_velocity, acceleration * delta)
+    else:
+        velocity = velocity.move_toward(Vector2.ZERO, friction * delta)
+
+    # velocity está en px/s; move_and_slide() ya aplica el delta interno.
+    move_and_slide()</code></pre>
+      </div>
+    </div>
+    <div class="why">
+      <h4>Por qué se hace así</h4>
+      <ul>
+        <li><strong><code>Input.get_vector()</code> hace tres cosas:</strong> lee las cuatro acciones, aplica una zona muerta en círculo y limita la longitud a 1. Por eso la diagonal no es un 41% más rápida y <strong>no</strong> hay que normalizar a mano (normalizar dos veces no rompe, pero es ruido).</li>
+        <li><strong><code>velocity</code> está en píxeles por segundo.</strong> <code>move_and_slide()</code> no recibe argumentos y ya usa <code>velocity</code> y el delta del paso de física. Si le pasas <code>velocity * delta</code> o dividieras tú, el personaje iría lentísimo.</li>
+        <li><strong>No asignes <code>position</code> directamente.</strong> <code>position += ...</code> ignora colisiones y atraviesa paredes; <code>move_and_slide()</code> mueve el cuerpo, resuelve contactos y <strong>desliza</strong> a lo largo de las paredes, además de modificar <code>velocity</code> tras el choque.</li>
+        <li><strong><code>move_toward</code> = aceleración y frenado lineales.</strong> Aceleras a 900 px/s² hasta la velocidad máxima y frenas a 1200 px/s² al soltar. Son fáciles de razonar y de tunear. Alternativa: <code>velocity = velocity.lerp(target_velocity, 1.0 - exp(-k * delta))</code>, que es independiente del framerate incluso en <code>_process</code>.</li>
+        <li><strong><code>motion_mode = FLOATING</code>:</strong> en top-down no existe «suelo»; con el modo por defecto (<code>GROUNDED</code>), <code>move_and_slide()</code> intenta distinguir suelo, paredes y techos con <code>up_direction</code>. En cenital todo es pared.</li>
+        <li><strong>Trail y vector en la demo:</strong> igual que en PICO-8, dibujar la velocidad hace visible si la inercia hace lo que esperas.</li>
+        <li><strong>Escena mínima:</strong> <code>CharacterBody2D</code> con un <code>CollisionShape2D</code> hijo (con su forma asignada) y un <code>Sprite2D</code>. Sin forma de colisión, <code>move_and_slide()</code> no choca con nada.</li>
+      </ul>
+    </div>
+  </article>
+
+  <!-- ======================= gd-platform ======================= -->
+  <article class="recipe godot" id="gd-platform">
+    <div class="recipe-head">
+      <div class="recipe-title-row"><span class="tag godot">Godot 4</span><span class="tag demo">▶ demo</span><h3>Plataformas: gravedad, salto, coyote time y jump buffer</h3></div>
+      <p class="recipe-lead">El tutorial oficial de <code>CharacterBody2D</code> da la base: gravedad del proyecto, salto si <code>is_on_floor()</code> y <code>move_and_slide()</code>. Encima añadimos las dos ventanas de perdón que hacen que un salto se sienta justo, esta vez en segundos (<code>0.10 s</code>) en vez de en frames.</p>
+    </div>
+    <div class="recipe-body">
+      <div class="demo" data-demo="gd-platform">
+        <div class="screen">
+          <canvas></canvas>
+          <span class="focus-hint">Haz clic · A/D o ←→ + Espacio</span>
+        </div>
+        <div class="demo-hint"><kbd>A</kbd><kbd>D</kbd> o <kbd>←</kbd><kbd>→</kbd> mover · <kbd>Espacio</kbd> o <kbd>Z</kbd> saltar (mantén para saltar más alto). Desactiva la asistencia y prueba a saltar tarde tras salir de la plataforma: ya no perdona.</div>
+        <div class="pad" aria-hidden="true">
+          <div class="pad-dpad">
+            <button type="button" class="u" data-key="ArrowUp">▲</button>
+            <button type="button" class="l" data-key="ArrowLeft">◀</button>
+            <div class="mid"></div>
+            <button type="button" class="r" data-key="ArrowRight">▶</button>
+            <button type="button" class="d" data-key="ArrowDown">▼</button>
+          </div>
+          <span></span>
+          <div class="pad-ab">
+            <button type="button" data-key="Space">⤒</button>
+          </div>
+        </div>
+        <div class="demo-bar">
+          <label><input type="checkbox" data-param="assist" checked> Coyote + buffer (0,10 s)</label>
+          <button class="btn" type="button" data-param="reset">Reiniciar</button>
+        </div>
+      </div>
+      <div class="code-panel" data-lang="gd" data-file="player_plataformas.gd">
+<pre><code>extends CharacterBody2D
+## Plataformas: gravedad, salto, coyote time y jump buffer.
+## Escena: CharacterBody2D + CollisionShape2D + Sprite2D.
+## Suelo/plataformas: StaticBody2D + CollisionShape2D (o TileMapLayer con colisión).
+## Acciones: left, right, jump.  motion_mode = GROUNDED (por defecto), up_direction = (0, -1).
+
+@export var speed: float = 150.0
+@export var jump_speed: float = -360.0     # hacia arriba es negativo (Y crece hacia abajo)
+@export var coyote_time: float = 0.10
+@export var jump_buffer_time: float = 0.10
+
+var _coyote_left: float = 0.0
+var _jump_buffer_left: float = 0.0
+
+func _physics_process(delta: float) -> void:
+    # 1. Gravedad del proyecto (980 px/s² por defecto; get_gravity() respeta Areas).
+    velocity += get_gravity() * delta
+
+    # 2. Coyote time: margen para saltar justo después de salir de una plataforma.
+    if is_on_floor():
+        _coyote_left = coyote_time
+    else:
+        _coyote_left = maxf(_coyote_left - delta, 0.0)
+
+    # 3. Jump buffer: recuerda una pulsación reciente.
+    if Input.is_action_just_pressed("jump"):
+        _jump_buffer_left = jump_buffer_time
+    else:
+        _jump_buffer_left = maxf(_jump_buffer_left - delta, 0.0)
+
+    # 4. Saltar si hay coyote y buffer disponibles.
+    if _jump_buffer_left > 0.0 and _coyote_left > 0.0:
+        velocity.y = jump_speed
+        _jump_buffer_left = 0.0
+        _coyote_left = 0.0
+
+    # 5. Salto variable: soltar antes corta el ascenso.
+    if Input.is_action_just_released("jump") and velocity.y < 0.0:
+        velocity.y *= 0.5
+
+    # 6. Horizontal directa y resolución de colisiones.
+    velocity.x = Input.get_axis("left", "right") * speed
+    move_and_slide()</code></pre>
+      </div>
+    </div>
+    <div class="why">
+      <h4>Por qué se hace así</h4>
+      <ul>
+        <li><strong>La gravedad se suma a <code>velocity</code> cada paso físico:</strong> <code>get_gravity()</code> devuelve un <code>Vector2</code> (por defecto <code>(0, 980)</code>) e incluye los overrides de <code>Area2D</code>. Multiplicar por <code>delta</code> la convierte en aceleración por paso. <code>velocity.y</code> crece → cae; saltar es ponerla negativa.</li>
+        <li><strong><code>is_on_floor()</code> necesita tres cosas:</strong> una forma de colisión, <code>motion_mode = GROUNDED</code> (por defecto) y <code>up_direction = (0, -1)</code> (por defecto). Solo es verdadero si el cuerpo está apoyado tras <code>move_and_slide()</code>; <code>floor_snap_length</code> (1 px) evita despegarse al bajar pendientes.</li>
+        <li><strong>Coyote y buffer en segundos:</strong> a diferencia de PICO-8 (frames), aquí los contadores son flotantes y se descuentan con <code>delta</code>; 0.10 s funcionan igual a 60 que a 144 fps. Se recargan solos: el coyote mientras tocas suelo, el buffer mientras no pulsas.</li>
+        <li><strong>Salto variable con <code>is_action_just_released</code>:</strong> si sueltas mientras subes, la velocidad ascendente se corta a la mitad una sola vez. Mantener = salto alto; toque rápido = salto corto.</li>
+        <li><strong>Horizontal directa:</strong> <code>velocity.x = Input.get_axis("left","right") * speed</code> da un control preciso; si quieres inercia, usa <code>move_toward</code> como en top-down. No uses <code>Tween</code> para física: pelearía con <code>move_and_slide()</code>.</li>
+        <li><strong>Plataformas atravesables:</strong> en Godot se consigue con <code>one_way_collision = true</code> en el <code>CollisionShape2D</code> de la plataforma (o en la física layer del <code>TileSet</code>). No hace falta el truco de «solo la cara superior» de PICO-8.</li>
+        <li><strong>Sin <code>delta</code> en <code>move_and_slide()</code>:</strong> <code>velocity</code> ya es px/s y el motor aplica el paso físico. Si multiplicas tú, el salto se queda cortísimo.</li>
+      </ul>
+    </div>
+  </article>
+
+  <!-- ======================= gd-input ======================= -->
+  <article class="recipe godot" id="gd-input">
+    <div class="recipe-head">
+      <div class="recipe-title-row"><span class="tag godot">Godot 4</span><h3>Input: acciones, no teclas</h3></div>
+      <p class="recipe-lead">Nunca escribas <code>Input.is_key_pressed(KEY_A)</code> en la lógica del juego. Define acciones (<code>left</code>, <code>jump</code>, <code>interact</code>) una vez y el juego habla de intenciones. Cambiar teclas, añadir mando o rebindear será un cambio de configuración, no una caza de <code>KEY_*</code>.</p>
+    </div>
+    <div class="recipe-body text">
+      <div class="prose">
+        <h4>Dos formas de preguntar</h4>
+        <p><strong>Polling</strong> (<code>Input.is_action_*</code>) se consulta desde <code>_physics_process</code> o <code>_process</code>: es lo que usarás para mover, saltar e interactuar. <strong>Eventos</strong> (<code>_unhandled_input(event)</code>) llegan cuando ocurre la pulsación; sirven para acciones puntuales y para consumir el evento.</p>
+        <h4>InputMap</h4>
+        <p>Project Settings → Input Map: añade <code>left</code>, <code>right</code>, <code>up</code>, <code>down</code>, <code>jump</code>, <code>interact</code> y asigna teclas (varias por acción), botones de mando o ejes. También se puede hacer por código en un Autoload.</p>
+        <h4>Equivalencias con PICO-8</h4>
+        <ul>
+          <li><code>btn(0)</code> → <code>Input.is_action_pressed("left")</code></li>
+          <li><code>btnp(4)</code> → <code>Input.is_action_just_pressed("jump")</code> (sin auto-repetición)</li>
+          <li><code>btn(1)-btn(0)</code> → <code>Input.get_axis("left", "right")</code></li>
+          <li>normalizar diagonal a mano → <code>Input.get_vector(...)</code></li>
+        </ul>
+      </div>
+      <div class="code-panel" data-lang="gd" data-file="input_setup.gd">
+<pre><code># input_setup.gd — asígnalo como Autoload para que exista antes de las escenas.
+extends Node
+
+const KEYMAP := {
+    "left":     [KEY_A, KEY_LEFT],
+    "right":    [KEY_D, KEY_RIGHT],
+    "up":       [KEY_W, KEY_UP],
+    "down":     [KEY_S, KEY_DOWN],
+    "jump":     [KEY_SPACE, KEY_Z],
+    "interact": [KEY_E, KEY_X],
+}
+
+func _ready() -> void:
+    for action in KEYMAP:
+        if not InputMap.has_action(action):
+            InputMap.add_action(action, 0.2)      # deadzone 0.2
+        InputMap.action_erase_events(action)      # fija los valores por defecto
+        for keycode in KEYMAP[action]:
+            var ev := InputEventKey.new()
+            ev.physical_keycode = keycode         # independiente de la distribución
+            InputMap.action_add_event(action, ev)</code></pre>
+      </div>
+    </div>
+    <div class="recipe-extra">
+      <div class="code-panel full" data-lang="gd" data-file="usar_acciones.gd">
+<pre><code>extends Node2D
+
+func _physics_process(_delta: float) -> void:
+    # Eje -1..1 para mover horizontalmente
+    var dir := Input.get_axis("left", "right")
+    # Vector 2D normalizado y con deadzone (diagonales controladas)
+    var move := Input.get_vector("left", "right", "up", "down")
+
+    # Flanco de subida: una vez por pulsación (como btnp)
+    if Input.is_action_just_pressed("jump"):
+        pass
+    # Mantenido mientras está pulsada (como btn)
+    if Input.is_action_pressed("interact"):
+        pass
+    # Flanco de bajada: para el salto variable
+    if Input.is_action_just_released("jump"):
+        pass
+    # (dir y move se usan aquí para mover; p. ej. velocity = move * speed)
+
+func _unhandled_input(event: InputEvent) -> void:
+    # Eventos de gameplay: la GUI ya tuvo su oportunidad antes.
+    if event.is_action_pressed("interact"):
+        interact()
+        get_viewport().set_input_as_handled()   # que no siga propagándose
+
+func interact() -> void:
+    print("interactuar")</code></pre>
+      </div>
+    </div>
+    <div class="why">
+      <h4>Por qué se hace así</h4>
+      <ul>
+        <li><strong>Las acciones desacoplan el juego del teclado.</strong> Añadir un mando, permitir rebindear o cambiar WASD por flechas deja de ser un problema de código.</li>
+        <li><strong><code>is_action_just_pressed()</code> = flanco de subida</strong> en ese frame. Ojo con el gotcha del digest: si se consulta en <code>_process</code>, puede devolver <code>true</code> aunque la tecla ya se haya soltado; para game feel crítico, consulta en <code>_physics_process</code>.</li>
+        <li><strong>Polling vs evento:</strong> el orden de propagación de un <code>InputEvent</code> es <code>_input()</code> → GUI → <code>_unhandled_input()</code>. Lo que va a la GUI (botones) no debería activar además el disparo del jugador; <code>_unhandled_input</code> solo recibe lo que nadie consumió.</li>
+        <li><strong><code>physical_keycode</code> en vez de <code>keycode</code>:</strong> usa la posición física de la tecla, así WASD funciona igual en teclados AZERTY o Dvorak.</li>
+        <li><strong><code>Input.get_axis</code> vs <code>get_vector</code>:</strong> la primera devuelve un número (−1..1) y no normaliza nada; la segunda devuelve un <code>Vector2</code> de longitud ≤ 1 con deadzone circular. Para moverse en 2D, <code>get_vector</code>.</li>
+        <li><strong>Cambios en runtime:</strong> lo que toques en <code>InputMap</code> no se guarda en <code>project.godot</code>. Si haces un menú de controles, guarda con <code>ConfigFile</code>.</li>
+        <li><strong>Táctil:</strong> <code>InputEventScreenTouch</code> y <code>InputEventScreenDrag</code> traen <code>index</code> (dedo) y <code>position</code>; para botones en pantalla suele ser más cómodo <code>TouchScreenButton</code> o un <code>Control</code>.</li>
+      </ul>
+    </div>
+  </article>
+
+  <!-- ======================= gd-physics ======================= -->
+  <article class="recipe godot" id="gd-physics">
+    <div class="recipe-head">
+      <div class="recipe-title-row"><span class="tag godot">Godot 4</span><h3>Física y colisiones: qué nodo usar para qué</h3></div>
+      <p class="recipe-lead">Godot separa «cuerpos que se mueven» (<code>CharacterBody2D</code>), «cosas que detectan sin bloquear» (<code>Area2D</code>), «escenario que no se mueve» (<code>StaticBody2D</code>) y «física simulada» (<code>RigidBody2D</code>). Elegir el nodo correcto es el 80% de las colisiones.</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Necesito…</th><th>Nodo</th><th>Cómo</th></tr></thead>
+        <tbody>
+          <tr><td>Personaje controlado por código que choque y deslice</td><td><code>CharacterBody2D</code></td><td><code>velocity</code> + <code>move_and_slide()</code></td></tr>
+          <tr><td>Proyectil que rebote o se detenga al impactar</td><td><code>CharacterBody2D</code></td><td><code>move_and_collide(velocity * delta)</code></td></tr>
+          <tr><td>Detectar solapamientos sin bloquear (monedas, zonas, daño)</td><td><code>Area2D</code></td><td>Señal <code>body_entered</code> / <code>area_entered</code></td></tr>
+          <tr><td>Escenario estático (paredes, suelo, plataformas)</td><td><code>StaticBody2D</code></td><td>Hijo <code>CollisionShape2D</code></td></tr>
+          <tr><td>Caja con física simulada</td><td><code>RigidBody2D</code></td><td>Fuerzas e impulsos; no lo muevas por código</td></tr>
+          <tr><td>Línea de visión / «ojos»</td><td><code>RayCast2D</code></td><td><code>is_colliding()</code>, <code>get_collider()</code></td></tr>
+          <tr><td>Nivel grande por tiles con colisión</td><td><code>TileMapLayer</code></td><td><code>TileSet</code> con Physics Layer</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="recipe-extra">
+      <div class="code-panel full" data-lang="gd" data-file="bala_rebote.gd">
+<pre><code>extends CharacterBody2D
+## Cuerpo que se mueve y choca (bala que rebota).
+## Escena: CharacterBody2D + CollisionShape2D.
+
+@export var speed: float = 320.0
+var velocity_dir := Vector2.RIGHT
+
+func _physics_process(delta: float) -> void:
+    # move_and_collide: mueve y PARA en el primer choque (devuelve KinematicCollision2D).
+    # Sí necesita velocity * delta (a diferencia de move_and_slide).
+    var collision := move_and_collide(velocity_dir * speed * delta)
+    if collision:
+        # normal del impacto, collider y punto de contacto
+        var normal := collision.get_normal()
+        velocity_dir = velocity_dir.bounce(normal).normalized()</code></pre>
+      </div>
+      <div class="code-panel full" data-lang="gd" data-file="moneda_area.gd">
+<pre><code>extends Area2D
+## Moneda / objeto recogible. Detecta sin bloquear el paso.
+## Escena: Area2D + CollisionShape2D + Sprite2D.
+## El jugador debe estar en el grupo "player"; la collision_mask del área
+## debe incluir la capa del cuerpo del jugador.
+
+signal collected(points: int)
+
+@export var points: int = 1
+
+func _ready() -> void:
+    body_entered.connect(_on_body_entered)
+
+func _on_body_entered(body: Node2D) -> void:
+    if body.is_in_group("player"):
+        collected.emit(points)
+        queue_free()</code></pre>
+      </div>
+      <div class="code-panel full" data-lang="gd" data-file="vision_raycast.gd">
+<pre><code>extends CharacterBody2D
+## Enemigo que "ve" al jugador si no hay pared en medio.
+## Escena: Enemy (CharacterBody2D) con un hijo RayCast2D llamado SightRay.
+
+@export var target: Node2D
+@export var sight_range: float = 300.0
+@onready var sight_ray: RayCast2D = $SightRay
+
+func _physics_process(_delta: float) -> void:
+    if not is_instance_valid(target):
+        return
+    # target_position es local al RayCast2D; limit_length() recorta el alcance
+    sight_ray.target_position = sight_ray.to_local(target.global_position).limit_length(sight_range)
+    sight_ray.force_raycast_update()        # resultado en este mismo paso de física
+
+    if sight_ray.is_colliding() and sight_ray.get_collider() == target:
+        # Si una pared está en medio, get_collider() será la pared y no el objetivo.
+        pass</code></pre>
+      </div>
+    </div>
+    <div class="why">
+      <h4>Por qué se hace así</h4>
+      <ul>
+        <li><strong><code>move_and_slide()</code> vs <code>move_and_collide()</code>:</strong> el primero usa <code>velocity</code>, no recibe argumentos y desliza por paredes/suelo (jugadores, enemigos). El segundo recibe un desplazamiento (<code>velocity * delta</code>), para en el primer impacto y te devuelve el <code>KinematicCollision2D</code> con normal, collider y punto: ideal para balas que rebotan.</li>
+        <li><strong><code>Area2D</code> no bloquea:</strong> detecta y avisa (señal <code>body_entered</code>), pero el jugador la atraviesa. Para una plataforma o pared necesitas <code>StaticBody2D</code>, <code>CharacterBody2D</code> o un <code>TileMapLayer</code> con colisión.</li>
+        <li><strong>Capas (<code>collision_layer</code>) y máscaras (<code>collision_mask</code>) no son lo mismo:</strong> la capa dice «dónde estoy»; la máscara, «qué escaneo». Si un área o un rayo no detecta al jugador, revisa la máscara del detector <em>y</em> la capa del jugador.</li>
+        <li><strong>El espacio físico solo se consulta con seguridad en <code>_physics_process()</code>.</strong> Para rayos puntuales: <code>get_world_2d().direct_space_state.intersect_ray(PhysicsRayQueryParameters2D.create(desde, hasta, máscara, [get_rid()]))</code>.</li>
+        <li><strong><code>queue_free()</code> no libera en el acto:</strong> el nodo desaparece al final del frame; es seguro llamarlo varias veces. Para desactivar <code>monitoring</code> dentro de una señal física, usa <code>set_deferred("monitoring", false)</code> y evitarás errores de «physics space locked».</li>
+        <li><strong>No escales formas de colisión:</strong> ajusta <code>size</code>, <code>radius</code> o <code>height</code> de la <code>Shape2D</code>; escalar el <code>CollisionShape2D</code> puede dar resultados imprevisibles.</li>
+        <li><strong>Grupos para interacciones:</strong> <code>is_in_group("player")</code> evita depender de rutas de nodos y funciona con instancias creadas en runtime (balas, monedas, enemigos).</li>
+      </ul>
+    </div>
+  </article>
+
+  <!-- ======================= gd-lighting ======================= -->
+  <article class="recipe godot" id="gd-lighting">
+    <div class="recipe-head">
+      <div class="recipe-title-row"><span class="tag godot">Godot 4</span><span class="tag demo">▶ demo</span><h3>Luz 2D: <code>CanvasModulate</code> + <code>PointLight2D</code> + <code>LightOccluder2D</code></h3></div>
+      <p class="recipe-lead">La luz 2D de Godot añade iluminación aditiva sobre el lienzo: primero oscureces todo con <code>CanvasModulate</code>, luego sumas texturas de luz con <code>PointLight2D</code>, y las paredes con <code>LightOccluder2D</code> recortan esas luces. Tres nodos y ya tienes una mazmorra.</p>
+    </div>
+    <div class="recipe-body">
+      <div class="demo" data-demo="gd-lights">
+        <div class="screen">
+          <canvas></canvas>
+          <span class="focus-hint">Haz clic · WASD / flechas mueven la luz</span>
+        </div>
+        <div class="demo-hint">Mueve el foco con <kbd>WASD</kbd> o flechas. Activa y desactiva <strong>ambiente</strong>, <strong>luz</strong> y <strong>sombras</strong> para ver qué aporta cada nodo. Sube la energía o el radio y observa cómo cambia la escena.</div>
+        <div class="pad" aria-hidden="true">
+          <div class="pad-dpad">
+            <button type="button" class="u" data-key="ArrowUp">▲</button>
+            <button type="button" class="l" data-key="ArrowLeft">◀</button>
+            <div class="mid"></div>
+            <button type="button" class="r" data-key="ArrowRight">▶</button>
+            <button type="button" class="d" data-key="ArrowDown">▼</button>
+          </div>
+          <span></span>
+          <div class="pad-ab"></div>
+        </div>
+        <div class="demo-bar">
+          <label><input type="checkbox" data-param="ambient" checked> Ambiente</label>
+          <label><input type="checkbox" data-param="light" checked> Luz</label>
+          <label><input type="checkbox" data-param="shadows" checked> Sombras</label>
+          <label>Energía <input type="range" data-param="energy" min="0.4" max="1.6" step="0.05" value="1.1"></label>
+          <label>Radio <input type="range" data-param="radius" min="60" max="150" step="5" value="105"></label>
+          <label>Color <select data-param="tone"><option value="warm" selected>Cálido</option><option value="cool">Frío</option></select></label>
+          <button class="btn" type="button" data-param="reset">Reiniciar</button>
+        </div>
+      </div>
+      <div class="code-panel" data-lang="gd" data-file="antorcha.gd">
+<pre><code>extends PointLight2D
+## Antorcha que parpadea. Genera su propia textura radial (sin imágenes externas).
+## Necesita un CanvasModulate en el mismo canvas para que el ambiente sea oscuro
+## y, para sombras, LightOccluder2D con OccluderPolygon2D en las paredes.
+
+@export var base_energy: float = 1.2
+@export var flicker_amount: float = 0.18
+@export var flicker_speed: float = 10.0
+
+var _time: float = 0.0
+
+func _ready() -> void:
+    # Gradiente radial: centro opaco -> borde transparente.
+    var gradient := Gradient.new()
+    gradient.set_color(0, Color(1.0, 1.0, 1.0, 1.0))
+    gradient.set_color(1, Color(1.0, 1.0, 1.0, 0.0))
+    gradient.add_point(0.55, Color(1.0, 1.0, 1.0, 0.75))
+
+    var tex := GradientTexture2D.new()
+    tex.gradient = gradient
+    tex.fill = GradientTexture2D.FILL_RADIAL
+    tex.fill_from = Vector2(0.5, 0.5)
+    tex.fill_to = Vector2(1.0, 0.5)
+    tex.width = 128
+    tex.height = 128
+
+    texture = tex
+    texture_scale = 1.8                 # radio visual ≈ 128 * 1.8 / 2 ≈ 115 px
+    color = Color(1.0, 0.72, 0.35)      # luz cálida
+    energy = base_energy
+    shadow_enabled = true               # sin LightOccluder2D no hay sombras
+    # shadow_filter = Light2D.SHADOW_FILTER_NONE  # rápido y nítido (pixel art)
+
+func _process(delta: float) -> void:
+    _time += delta * flicker_speed
+    # Parpadeo determinista: suma de dos senos desfasados (barato, sin randf)
+    var n := 0.6 * sin(_time) + 0.4 * sin(_time * 2.3 + 1.7)
+    energy = base_energy + n * flicker_amount</code></pre>
+      </div>
+    </div>
+
+    <h3 class="subhead">Árbol de escena y montaje paso a paso</h3>
+    <div class="recipe-body text">
+      <div class="tree">
+Main (Node2D)<br>
+├─ <span class="g">CanvasModulate</span> &nbsp;<span class="c"># color = (0.28, 0.33, 0.50) → ambiente</span><br>
+├─ <span class="g">Floor</span> (TileMapLayer / Sprite2D) &nbsp;<span class="c"># albedo: se dibuja normal</span><br>
+├─ <span class="g">Walls</span> (StaticBody2D)<br>
+│&nbsp;&nbsp;├─ CollisionShape2D<br>
+│&nbsp;&nbsp;└─ <span class="g">LightOccluder2D</span> &nbsp;<span class="c"># occluder = OccluderPolygon2D</span><br>
+├─ <span class="g">Player</span> (CharacterBody2D)<br>
+│&nbsp;&nbsp;└─ <span class="p">Torch</span> (PointLight2D) &nbsp;<span class="c"># antorcha.gd</span><br>
+└─ <span class="g">HUD</span> (CanvasLayer) &nbsp;<span class="c"># no lo oscurece el CanvasModulate</span>
+      </div>
+      <div class="prose">
+        <h4>Pasos</h4>
+        <ol>
+          <li><strong>Fondo:</strong> un <code>Sprite2D</code> o <code>TileMapLayer</code> que cubra la zona visible. El color de fondo del viewport <em>no</em> se ilumina.</li>
+          <li><strong>Ambiente:</strong> añade <code>CanvasModulate</code> con un color oscuro (p. ej. <code>Color(0.28, 0.33, 0.50)</code>): define la oscuridad de las zonas sin luz.</li>
+          <li><strong>Luz:</strong> añade <code>PointLight2D</code> en la antorcha y dale una textura radial (Inspector → Texture → New GradientTexture2D, <code>fill = FILL_RADIAL</code>, blanco opaco → transparente; o el script de al lado).</li>
+          <li><strong>Ajusta:</strong> <code>energy</code> (1.2–1.5), <code>texture_scale</code> (radio) y <code>color</code>. Un radio mayor afecta a más píxeles y cuesta más.</li>
+          <li><strong>Sombras:</strong> <code>shadow_enabled = true</code> en la luz + un <code>LightOccluder2D</code> con <code>OccluderPolygon2D</code> por pared. Atajo del editor: selecciona el <code>Sprite2D</code> de la pared → <em>Create LightOccluder2D Sibling</em>.</li>
+          <li><strong>UI:</strong> si no debe oscurecerse, ponla en un <code>CanvasLayer</code>.</li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="why">
+      <h4>Por qué se hace así</h4>
+      <ul>
+        <li><strong>Ambiente × luz aditiva.</strong> <code>CanvasModulate</code> tiñe todo su canvas (es el «multiplicador» ambiental); las luces <em>suman</em> su contribución con <code>Light2D.BLEND_MODE_ADD</code> (el modo por defecto). En la API de <code>Light2D</code> <strong>no existe</strong> <code>BLEND_MODE_MULTIPLY</code>: solo <code>ADD</code> (0), <code>SUB</code> (1) y <code>MIX</code> (2). Si un tutorial menciona «luz multiplicativa», está mezclando conceptos.</li>
+        <li><strong>Sin <code>CanvasModulate</code> la escena se ve demasiado brillante:</strong> las luces solo añaden sobre una base ya «totalmente iluminada». El <code>CanvasModulate</code> es el que crea la noche.</li>
+        <li><strong>La textura de la luz define forma y alcance:</strong> <code>PointLight2D</code> dibuja esa textura centrada en el nodo; <code>texture_scale</code> la agranda y <code>color</code>/<code>energy</code> la tiñen y multiplican. Un <code>GradientTexture2D</code> radial blanco→transparente es la textura canónica.</li>
+        <li><strong>Las sombras necesitan dos piezas:</strong> <code>shadow_enabled = true</code> en la luz <em>y</em> un <code>LightOccluder2D</code> con un <code>OccluderPolygon2D</code>. Sin polígono, el oclusor no hace nada. <code>SHADOW_FILTER_NONE</code> es lo más rápido y lo más adecuado para pixel art; PCF5/PCF13 suavizan pero cuestan más.</li>
+        <li><strong>El fondo del viewport no se ilumina:</strong> si quieres que el suelo reciba luz, dibújalo con <code>Sprite2D</code>/<code>TileMapLayer</code>. Y la UI fuera del canvas (en <code>CanvasLayer</code>) para que no la afecte el ambiente.</li>
+        <li><strong>Pixel art:</strong> las luces se calculan a la resolución del viewport, no de la textura; <code>Nearest</code> no las pixeliza. El shader oficial hace snap de <code>LIGHT_VERTEX</code> y <code>SHADOW_VERTEX</code> a una rejilla (<code>floor(v / pixel_size) * pixel_size</code>) en el material del objeto iluminado.</li>
+        <li><strong>Alternativa barata:</strong> un <code>Sprite2D</code> con <code>CanvasItemMaterial</code> en blend <em>Add</em> cuesta menos que una luz real, pero no proyecta sombras ni respeta normal maps. Útil para fogonazos y explosiones de corta vida.</li>
+        <li><strong>La demo es una simulación:</strong> multiplica la escena por el ambiente y suma la luz recortada por un polígono de visibilidad calculado con rayos contra las paredes. Es el mismo modelo (ambiente + luz aditiva + oclusión) que aplica el motor con estos tres nodos.</li>
+      </ul>
+    </div>
+  </article>
+
+  <!-- ======================= gd-shaders ======================= -->
+  <article class="recipe godot" id="gd-shaders">
+    <div class="recipe-head">
+      <div class="recipe-title-row"><span class="tag godot">Godot 4</span><span class="tag demo">▶ demo</span><h3>Shaders <code>canvas_item</code>: flash de daño y contorno</h3></div>
+      <p class="recipe-lead">Un shader es código que se ejecuta por píxel. En 2D sirve para lo que <code>modulate</code> no llega: mezclar la textura hacia otro color (flash), dibujar un contorno fuera del arte, o post-procesar la pantalla. Con dos uniforms y un <code>Tween</code> tienes el golpe más satisfactorio del juego.</p>
+    </div>
+    <div class="recipe-body">
+      <div class="demo" data-demo="gd-shader">
+        <div class="screen">
+          <canvas></canvas>
+        </div>
+        <div class="demo-hint">Mueve <strong>Flash</strong> o pulsa <strong>¡Golpe!</strong> (lo anima de 1 a 0 en 0,15 s, como el <code>Tween</code> del código). Desactiva el <strong>contorno</strong> para ver el píxel extra que añade el muestreo de vecinos.</div>
+        <div class="demo-bar">
+          <label>Flash <input type="range" data-param="flash" min="0" max="100" step="1" value="0"> <span class="val" data-flashval>0.00</span></label>
+          <label><input type="checkbox" data-param="outline" checked> Contorno</label>
+          <button class="btn" type="button" data-param="hit">¡Golpe!</button>
+        </div>
+      </div>
+      <div class="code-panel" data-lang="glsl" data-file="flash.gdshader">
+<pre><code>shader_type canvas_item;
+
+uniform vec4 flash_color : source_color = vec4(1.0, 1.0, 1.0, 1.0);
+uniform float flash_amount : hint_range(0.0, 1.0) = 0.0;
+uniform bool outline_enabled = true;
+uniform vec4 outline_color : source_color = vec4(1.0, 1.0, 1.0, 1.0);
+
+varying vec4 vertex_color;
+
+void vertex() {
+    // COLOR en vertex incluye modulate/self_modulate del CanvasItem.
+    vertex_color = COLOR;
+}
+
+void fragment() {
+    vec4 tex = texture(TEXTURE, UV);
+
+    // Contorno: si el píxel es transparente pero un vecino tiene alfa,
+    // píntalo con outline_color. Deja 1 px transparente alrededor del arte.
+    if (outline_enabled && tex.a < 0.1) {
+        vec2 px = TEXTURE_PIXEL_SIZE;
+        float around = 0.0;
+        around += texture(TEXTURE, UV + vec2(px.x, 0.0)).a;
+        around += texture(TEXTURE, UV - vec2(px.x, 0.0)).a;
+        around += texture(TEXTURE, UV + vec2(0.0, px.y)).a;
+        around += texture(TEXTURE, UV - vec2(0.0, px.y)).a;
+        if (around > 0.0) {
+            COLOR = outline_color * vertex_color;
+            return;
+        }
+    }
+
+    // Flash: mezcla el color de la textura hacia flash_color.
+    vec3 rgb = mix(tex.rgb, flash_color.rgb, flash_amount);
+    // Conserva el alfa de la textura y el tinte del CanvasItem.
+    COLOR = vec4(rgb, tex.a) * vertex_color;
+}</code></pre>
+      </div>
+    </div>
+    <div class="recipe-extra">
+      <div class="code-panel full" data-lang="gd" data-file="player_flash.gd">
+<pre><code>extends Sprite2D
+## Script del nodo visual. El shader va en un ShaderMaterial asignado a este Sprite2D.
+## Necesita 1 px transparente alrededor del arte para que el contorno se vea.
+
+@export var flash_duration: float = 0.15
+@onready var _mat: ShaderMaterial = material as ShaderMaterial
+var _tween: Tween
+
+func flash() -> void:
+    if _mat == null:
+        return
+    if _tween and _tween.is_valid():
+        _tween.kill()                         # si lo llaman dos veces, que no compitan
+    _mat.set_shader_parameter("flash_amount", 1.0)
+    _tween = create_tween()
+    _tween.tween_method(_set_flash, 1.0, 0.0, flash_duration)
+
+func _set_flash(value: float) -> void:
+    _mat.set_shader_parameter("flash_amount", value)</code></pre>
+      </div>
+    </div>
+    <div class="why">
+      <h4>Por qué se hace así</h4>
+      <ul>
+        <li><strong><code>shader_type canvas_item;</code></strong> es obligatorio para shaders 2D. <code>vertex()</code> corre por vértice (aquí solo guarda el color del nodo con <code>modulate</code> en un <em>varying</em>); <code>fragment()</code> corre por píxel y escribe <code>COLOR</code>.</li>
+        <li><strong>Built-ins clave:</strong> <code>TEXTURE</code> (la textura del <code>Sprite2D</code>), <code>UV</code> (coordenadas 0..1), <code>TEXTURE_PIXEL_SIZE</code> (tamaño normalizado de un píxel: el paso para muestrear vecinos), <code>COLOR</code> (entrada y salida), <code>TIME</code> (segundos, para animaciones).</li>
+        <li><strong>El flash es un <code>mix</code>:</strong> <code>mix(tex.rgb, flash_color.rgb, flash_amount)</code>. Con <code>flash_amount = 1</code> el sprite es un bloque de color; con 0, el original. El <code>Tween</code> solo anima ese número entre 0 y 1.</li>
+        <li><strong>El contorno no es un borde de la textura:</strong> se consigue preguntando a los 4 vecinos (<code>+px</code>, <code>−px</code>, <code>±py</code>) si tienen alfa. Por eso el arte necesita <strong>1 px transparente de margen</strong> en su textura; si el sprite está recortado al píxel, el contorno se corta en el borde de la textura.</li>
+        <li><strong>Conservar el tinte:</strong> el shader oficial de flash guarda <code>COLOR</code> del vértice (que incluye <code>modulate</code> y <code>self_modulate</code>) en <code>vertex_color</code> y multiplica por él al final. Si reescribieras <code>COLOR</code> sin eso, perderías el <code>modulate</code> del nodo.</li>
+        <li><strong>Uniforms editables:</strong> <code>uniform</code> aparece en el Inspector (Shader Parameters) y se cambia por código con <code>set_shader_parameter("flash_amount", v)</code>, con el nombre exacto y sensible a mayúsculas. <code>source_color</code> marca un color sRGB; <code>hint_range</code> acota un float.</li>
+        <li><strong><code>tween_method</code> en vez de <code>tween_property</code>:</strong> el uniform no es una propiedad del nodo; <code>tween_method(_set_flash, 1.0, 0.0, dur)</code> llama a tu función con valores interpolados. Matar el tween anterior (<code>is_valid()</code> + <code>kill()</code>) evita dos animaciones peleando por el mismo uniform.</li>
+        <li><strong>Material compartido:</strong> un mismo <code>ShaderMaterial</code> afecta a todas las instancias que lo usen. Para que cada enemigo tenga su propio flash, duplica el material (<code>resource.duplicate()</code>) o usa <code>instance uniform</code> + <code>set_instance_shader_parameter()</code>.</li>
+        <li><strong>Para invulnerabilidad:</strong> un <code>Tween</code> en bucle (<code>set_loops()</code>) que alterne <code>flash_amount</code> entre 0 y 1; para daño permanente, anima un <code>tint</code> o un <code>dissolve</code>.</li>
+      </ul>
+    </div>
+  </article>
+
+  <!-- ======================= gd-tween ======================= -->
+  <article class="recipe godot" id="gd-tween">
+    <div class="recipe-head">
+      <div class="recipe-title-row"><span class="tag godot">Godot 4</span><span class="tag demo">▶ demo</span><h3>Pulido: <code>Tween</code>, easing y cámara</h3></div>
+      <p class="recipe-lead">El movimiento no es solo física: es ritmo. <code>Tween</code> interpola propiedades con curvas de easing sin escribir interpoladores a mano; <code>Camera2D</code> con <code>position_smoothing</code> hace que la cámara persiga al jugador sin tirones.</p>
+    </div>
+    <div class="recipe-body">
+      <div class="demo" data-demo="gd-tween">
+        <div class="screen">
+          <canvas></canvas>
+        </div>
+        <div class="demo-hint">Elige una curva de easing: la gráfica de la izquierda es la función, la bola es la propiedad animada. Todo lo que ves se replica con <code>tween_property().set_trans().set_ease()</code>.</div>
+        <div class="demo-bar">
+          <label>Curva <select data-param="ease">
+            <option value="linear">Linear</option>
+            <option value="quad_out">Quad · OUT</option>
+            <option value="quad_in_out">Quad · IN_OUT</option>
+            <option value="back_out" selected>Back · OUT</option>
+            <option value="bounce_out">Bounce · OUT</option>
+            <option value="elastic_out">Elastic · OUT</option>
+          </select></label>
+        </div>
+      </div>
+      <div class="code-panel" data-lang="gd" data-file="pulido.gd">
+<pre><code>extends Node2D
+## Mover un sprite con easing, encadenar pasos y suavizar una cámara.
+
+@onready var sprite: Sprite2D = $Sprite2D
+@onready var cam: Camera2D = $Camera2D
+
+func _ready() -> void:
+    var tw := create_tween()                  # ligado a este nodo
+    tw.set_trans(Tween.TRANS_BACK)            # curva (afecta a lo que va después)
+    tw.set_ease(Tween.EASE_OUT)               # entrada / salida
+    tw.tween_property(sprite, "position:x", 260.0, 0.9)
+    tw.tween_interval(0.2)
+    tw.tween_property(sprite, "modulate:a", 0.0, 0.3)
+    tw.tween_callback(sprite.queue_free)      # al terminar, liberar
+
+func _process(delta: float) -> void:
+    # Seguimiento suave independiente del framerate (sin tween):
+    # weight = 1 - exp(-k * delta) converge igual a 60 que a 144 fps.
+    var target := get_global_mouse_position()
+    var weight := 1.0 - exp(-6.0 * delta)
+    cam.global_position = cam.global_position.lerp(target, weight)</code></pre>
+      </div>
+    </div>
+    <div class="recipe-extra">
+      <div class="code-panel full" data-lang="gd" data-file="camara_seguidora.gd">
+<pre><code>extends Camera2D
+## Cámara independiente que sigue al jugador con suavizado y límites.
+## Alternativa simple: haz Camera2D hija del jugador y activa Position Smoothing.
+
+@export var target: Node2D
+@export var smoothing_speed: float = 8.0
+
+func _ready() -> void:
+    position_smoothing_enabled = true
+    position_smoothing_speed = smoothing_speed
+    limit_enabled = true
+    limit_left = 0
+    limit_top = 0
+    limit_right = 320 * 8      # límites en píxeles del mundo
+    limit_bottom = 180 * 8
+    process_callback = Camera2D.CAMERA2D_PROCESS_PHYSICS
+
+    make_current()
+    if is_instance_valid(target):
+        global_position = target.global_position
+        reset_smoothing()      # evita un paneo largo al aparecer o teletransportar
+
+func _physics_process(_delta: float) -> void:
+    if is_instance_valid(target):
+        global_position = target.global_position</code></pre>
+      </div>
+    </div>
+    <div class="why">
+      <h4>Por qué se hace así</h4>
+      <ul>
+        <li><strong><code>Tween</code> es «dispara y olvida»:</strong> se crea con <code>create_tween()</code> (ligado al nodo) o <code>get_tree().create_tween()</code>; <code>Tween.new()</code> no sirve para animar. No se reutiliza: uno nuevo por reproducción. Solo es más ligero que <code>AnimationPlayer</code>, que está para timelines con keyframes.</li>
+        <li><strong>Secuencial por defecto:</strong> cada <code>tween_property()</code> encadena con el anterior. <code>set_parallel(true)</code> o <code>.parallel()</code> los ejecuta a la vez; <code>chain()</code> vuelve a encadenar. <code>tween_method()</code> sirve para valores que no son propiedades (un uniform de shader) y <code>tween_callback()</code> para lanzar código al acabar.</li>
+        <li><strong><code>set_trans()</code>/<code>set_ease()</code> afectan a los tweeners añadidos después.</strong> <code>TRANS_BACK</code> con <code>EASE_OUT</code> se pasa del destino y vuelve (efecto «pop», ideal para rebotes de UI); <code>TRANS_BOUNCE</code> rebota al aterrizar; <code>TRANS_ELASTIC</code> oscila; <code>TRANS_QUAD</code>/<code>EXPO</code> son curvas suaves estándar.</li>
+        <li><strong>No tengas dos tweens sobre la misma propiedad:</strong> el último gana. Si un disparo puede repetirse, guarda el tween y haz <code>kill()</code> antes de crear otro (como en el shader).</li>
+        <li><strong><code>lerp(a, b, k * delta)</code> no es independiente del framerate</strong> en <code>_process</code>: a 144 fps converge más rápido que a 60. Usa <code>weight = 1.0 - exp(-k * delta)</code>, o <code>move_toward()</code> si quieres velocidad constante.</li>
+        <li><strong>La cámara se suaviza en su propio nodo:</strong> <code>position_smoothing_enabled</code> + <code>position_smoothing_speed</code> (5 por defecto) y los <code>limit_*</code> en píxeles del mundo la recortan al nivel. <code>reset_smoothing()</code> coloca la cámara de inmediato (al teletransportar, cambiar de sala o cargar escena) y <code>drag_horizontal_enabled</code> crea una zona muerta si no quieres que persiga al píxel.</li>
+      </ul>
+    </div>
+  </article>
+
+  <!-- ======================= gd-gotchas ======================= -->
+  <article class="recipe godot" id="gd-gotchas">
+    <div class="recipe-head">
+      <div class="recipe-title-row"><span class="tag godot">Godot 4</span><span class="tag plain">lista negra</span><h3>Buenas prácticas y gotchas de Godot 4</h3></div>
+      <p class="recipe-lead">Los tropiezos más caros, resumidos del digest de los tutoriales y de la referencia de clases. Casi todos son de unidades, de orden de ejecución o de «usar la herramienta equivocada».</p>
+    </div>
+    <div class="grid-cards">
+      <div class="card">
+        <div class="card-kicker">Unidades y tiempo</div>
+        <ul style="font-size:13.3px;color:var(--muted);padding-left:1.1em;margin:0">
+          <li><code>velocity</code> está en <strong>px/s</strong>. <code>move_and_slide()</code> no recibe argumentos y ya aplica el delta del paso físico.</li>
+          <li><code>move_and_collide()</code> sí necesita <code>velocity * delta</code> y no desliza.</li>
+          <li>Mover un <code>CharacterBody2D</code> con <code>position += …</code> ignora colisiones.</li>
+          <li>Y crece hacia <strong>abajo</strong>: saltar es <code>velocity.y</code> negativo.</li>
+          <li><code>rotation</code> en radianes; <code>rotation_degrees</code> o <code>deg_to_rad()</code> para grados. <code>look_at()</code> orienta el +X local.</li>
+          <li><code>_physics_process</code> = paso fijo; <code>_process</code> = delta variable. No pongas gravedad ni <code>move_and_slide</code> en <code>_process</code>.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-kicker">Input</div>
+        <ul style="font-size:13.3px;color:var(--muted);padding-left:1.1em;margin:0">
+          <li><code>Input.get_vector()</code> ya normaliza y aplica deadzone: no normalices dos veces.</li>
+          <li>En <code>_input()</code>/<code>_unhandled_input()</code> usa <code>event.is_action_pressed()</code>; en <code>_process</code>/<code>_physics_process</code> usa <code>Input.is_action_just_pressed()</code>.</li>
+          <li>Los cambios de <code>InputMap</code> en runtime no se guardan en el proyecto.</li>
+          <li>En <code>_physics_process</code>, <code>is_action_just_pressed</code> es fiable para game feel; en <code>_process</code> puede llegar tarde.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-kicker">Física</div>
+        <ul style="font-size:13.3px;color:var(--muted);padding-left:1.1em;margin:0">
+          <li><code>is_on_floor()</code> exige colisión, <code>motion_mode = GROUNDED</code> y <code>up_direction</code>. En top-down usa <code>MOTION_MODE_FLOATING</code>.</li>
+          <li><code>collision_layer</code> = dónde estoy; <code>collision_mask</code> = qué escaneo.</li>
+          <li><code>Area2D</code> detecta pero no bloquea. No escales formas de colisión: cambia su tamaño.</li>
+          <li>No modifiques <code>monitoring</code>/<code>disabled</code> dentro de un callback de física: usa <code>set_deferred()</code>.</li>
+          <li>El espacio físico se consulta en <code>_physics_process</code>. <code>get_slide_collision_count()</code> solo cuenta colisiones que cambiaron la dirección.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-kicker">Escena, luces y shaders</div>
+        <ul style="font-size:13.3px;color:var(--muted);padding-left:1.1em;margin:0">
+          <li><code>_ready()</code> va de hijos a padres; <code>_process()</code> de arriba abajo.</li>
+          <li><code>queue_free()</code> libera al final del frame; <code>AnimationPlayer</code> es un <code>Node</code>, no un <code>Node2D</code>.</li>
+          <li>No existe <code>Light2D.BLEND_MODE_MULTIPLY</code>: solo <code>ADD</code>, <code>SUB</code> y <code>MIX</code>. El ambiente es <code>CanvasModulate</code>.</li>
+          <li>Un <code>LightOccluder2D</code> sin <code>OccluderPolygon2D</code> no hace nada; el fondo del viewport no se ilumina; la UI fuera del canvas (<code>CanvasLayer</code>).</li>
+          <li>Las luces se calculan a resolución de viewport; para pixel art usa el shader de snap de <code>LIGHT_VERTEX</code>/<code>SHADOW_VERTEX</code>.</li>
+          <li><code>set_shader_parameter()</code> es sensible a mayúsculas; un material compartido cambia en todas las instancias.</li>
+          <li><code>Tween.new()</code> no sirve; usa <code>create_tween()</code>. No reutilices tweens ni tengas dos sobre la misma propiedad.</li>
+        </ul>
+      </div>
+    </div>
+  </article>
+</section>

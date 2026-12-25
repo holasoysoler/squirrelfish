@@ -1,0 +1,505 @@
+<section class="page-hero" id="mecanicas" style="--page-accent: var(--mec)">
+  <div class="crumb"><a href="index.html">Guía</a> / Fundamentos · diseño</div>
+  <h1>Mecánicas</h1>
+  <p class="lead">Las mecánicas son las reglas y sistemas con los que el jugador interactúa: recursos, probabilidad, riesgo, combos, cooldowns, progresión. No son «features» ni contenido: son las palancas que producen dinámicas y, con suerte, emociones. Aquí tienes el marco <strong>MDA</strong> interactivo, tres laboratorios (riesgo-recompensa, RNG con pity, combos) y un catálogo filtrable de mecánicas con claves de balance.</p>
+  <div class="steps-pill">
+    <span><b>3</b> labs interactivos</span><span><b>MDA</b> interactivo</span><span><b>18</b> mecánicas catalogadas</span><span><b>pity</b> y probabilidad</span><span><b>economía</b> y ROI</span>
+  </div>
+</section>
+
+<!-- ===================================================== mec-mda -->
+<article class="recipe mec" id="mec-mda">
+  <div class="recipe-head">
+    <div class="recipe-title-row"><span class="tag mec">Marco</span><h3>MDA: mecánica → dinámica → estética</h3></div>
+    <p class="recipe-lead">El marco <strong>MDA</strong> de Hunicke, LeBlanc y Zubek (2004) propone tres capas: las <strong>mecánicas</strong> son las reglas y datos; las <strong>dinámicas</strong> son el comportamiento que emerge cuando el jugador las usa; la <strong>estética</strong> es la respuesta emocional que el jugador siente. El diseñador va de arriba abajo (mecánica → dinámica → emoción); el jugador lo vive al revés. Marca mecánicas abajo y mira qué dinámicas y estéticas aparecen.</p>
+  </div>
+  <div class="recipe-body text">
+    <div class="prose">
+      <h4>Definiciones del paper (traducidas del inglés)</h4>
+      <ul>
+        <li><strong>Mechanics</strong>: «los componentes concretos del juego, al nivel de representación de datos y algoritmos».</li>
+        <li><strong>Dynamics</strong>: «el comportamiento en tiempo de ejecución de las mecánicas actuando sobre las entradas del jugador y las salidas de otras».</li>
+        <li><strong>Aesthetics</strong>: «las respuestas emocionales deseables que se evocan en el jugador cuando interactúa con el sistema».</li>
+      </ul>
+      <p>Las <strong>8 estéticas</strong> que lista el paper son una taxonomía <em>abierta</em> («incluye, pero no se limita a»): <em>Sensation</em> (placer sensorial), <em>Fantasy</em> (hacer creer), <em>Narrative</em> (drama), <em>Challenge</em> (obstáculo), <em>Fellowship</em> (marco social), <em>Discovery</em> (territorio sin cartografiar), <em>Expression</em> (autodescubrimiento) y <em>Submission</em> (pasatiempo).</p>
+      <h4>Por qué importa mirar al revés</h4>
+      <p>El jugador no ve tu economía de costes: siente <em>tensión</em>, <em>progreso</em> o <em>sorpresa</em>. Si empiezas a diseñar desde la emoción («quiero que se sienta astuto») y eliges las mecánicas que la producen (información parcial, apuestas, consecuencias), es más fácil que todo el sistema empuje en la misma dirección.</p>
+    </div>
+    <div class="code-panel" data-lang="text" data-file="mda-ejemplo.txt">
+<pre><code>EJEMPLO · "HUIR DEL GUARDIA" (sigilo)
+
+MECÁNICA      →  cono de visión del guardia, lineal de visión (raycast),
+                 barriles que se pueden empujar, ruido por correr.
+DINÁMICA      →  el jugador lee patrullas, calcula coberturas,
+                 distrae al guardia y luego cruza; las rachas crean ritmo.
+ESTÉTICA      →  Tensión, suspenso, ingenio, alivio al escapar.
+
+Si la mecánica no genera la dinámica (p. ej. el cono no se ve),
+la estética que llega es frustración en vez de tensión.
+
+DISEÑADOR:  Mechanics → Dynamics → Aesthetics
+JUGADOR:    Aesthetics → Dynamics → Mechanics (lo vive al revés)
+La estética de un juego se diseña de forma integrada, no se añade al final.</code></pre>
+    </div>
+  </div>
+  <div class="mda-grid" data-mda style="margin-top:14px">
+    <div class="mda-checks">
+      <label class="mda-check"><input type="checkbox" data-mda-mech="coyote"><span><b>Salto con coyote time</b><small>Perdonar pulsaciones justo al salir de una plataforma</small></span></label>
+      <label class="mda-check"><input type="checkbox" data-mda-mech="risk"><span><b>Riesgo y recompensa</b><small>Puedes arriesgar lo ganado por más</small></span></label>
+      <label class="mda-check"><input type="checkbox" data-mda-mech="economy"><span><b>Recursos y costes</b><small>Ganas y gastas monedas con decisión</small></span></label>
+      <label class="mda-check"><input type="checkbox" data-mda-mech="rng"><span><b>Azar / RNG</b><small>Resultados aleatorios con probabilidades</small></span></label>
+      <label class="mda-check"><input type="checkbox" data-mda-mech="skill"><span><b>Timing y habilidad</b><small>El dominio del jugador mejora el resultado</small></span></label>
+      <label class="mda-check"><input type="checkbox" data-mda-mech="progression"><span><b>Progresión permanente</b><small>Mejoras que sobreviven a la sesión</small></span></label>
+      <label class="mda-check"><input type="checkbox" data-mda-mech="combo"><span><b>Combos y ritmo</b><small>Encadenar aciertos aumenta el premio</small></span></label>
+      <label class="mda-check"><input type="checkbox" data-mda-mech="social"><span><b>Cooperación / comparación</b><small>Otros juegan contigo o contra tu marca</small></span></label>
+      <label class="mda-check"><input type="checkbox" data-mda-mech="hidden"><span><b>Información oculta</b><small>No lo sabes todo; hay que deducir</small></span></label>
+      <label class="mda-check"><input type="checkbox" data-mda-mech="procedural"><span><b>Procedural / roguelike</b><small>Cada partida se genera distinta</small></span></label>
+    </div>
+    <div class="mda-out" data-mda-out></div>
+  </div>
+  <div class="why">
+    <h4>Por qué se hace así</h4>
+    <ul>
+      <li><strong>Una mecánica no es su dinámica:</strong> «pity tras 80 tiradas» es una mecánica; «el jugador deja de sentir que la suerte es injusta y planifica» es la dinámica; «confianza» es la estética. Puedes implementar la mecánica y fallar en las dos capas siguientes.</li>
+      <li><strong>No pienses en features, piensa en verbos y emociones:</strong> «quiero que el jugador se sienta experto» te ayuda a decidir si el combo debe ser estricto o generoso.</li>
+      <li><strong>Las dinámicas emergen:</strong> la combinación de dos mecánicas simples (coyote + salto variable) cambia por completo cómo se juega; por eso los playtests son necesarios y no basta con el diagrama.</li>
+      <li><strong>Las 8 estéticas son un punto de partida:</strong> puedes inventar emociones que no están en la lista (asco, orgullo, nostalgia). La taxonomía del paper es abierta.</li>
+      <li><strong>Fuente:</strong> Hunicke, LeBlanc y Zubek, <a href="https://users.cs.northwestern.edu/~hunicke/MDA.pdf"><em>MDA: A Formal Approach to Game Design and Game Research</em></a> (2004). La construcción interactiva es una síntesis propia con esos términos.</li>
+    </ul>
+  </div>
+</article>
+
+<!-- ===================================================== mec-push -->
+<article class="recipe mec" id="mec-push">
+  <div class="recipe-head">
+    <div class="recipe-title-row"><span class="tag mec">Lab 1</span><span class="tag demo">▶ demo</span><h3>Riesgo-recompensa: push your luck</h3></div>
+    <p class="recipe-lead">Tienes un bote. Cada <strong>empuje</strong> suma una ganancia y aumenta la probabilidad de quemarlo todo. Puedes <strong>cobrar</strong> en cualquier momento y guardarlo para siempre. Empuja cuando el valor esperado compense; cobra cuando no. Ajusta el riesgo base y su crecimiento: ¿dónde está la tentación?</p>
+  </div>
+  <div class="recipe-body">
+    <div class="demo" data-demo="mec-push">
+        <div class="screen">
+          <canvas></canvas>
+        </div>
+      <div class="demo-hint">Clic / <kbd>Z</kbd>/<kbd>Space</kbd> empuja · <kbd>X</kbd>/<kbd>C</kbd> cobra · <kbd>R</kbd> reinicia. <strong>EV empujar vs cobrar</strong> se muestra abajo: es la comparación entre el valor esperado de arriesgar y lo que ya tienes en la mano.</div>
+      <div class="demo-bar">
+        <label>Riesgo base <input type="range" data-param="base" min="0.05" max="0.4" step="0.01" value="0.15"></label>
+        <label>Crecimiento del riesgo <input type="range" data-param="grow" min="0" max="0.12" step="0.005" value="0.06"></label>
+        <label>Ganancia por empuje <input type="range" data-param="reward" min="0.5" max="3" step="0.5" value="1"></label>
+        <button type="button" class="btn" data-param="push">Empujar</button>
+        <button type="button" class="btn" data-param="cash">Cobrar</button>
+        <button type="button" class="btn" data-param="reset">Reiniciar</button>
+      </div>
+    </div>
+    <div class="code-panel" data-lang="js" data-file="push-your-luck.js">
+<pre><code>// Riesgo y recompensa: el estado y las dos decisiones
+const stake = {
+  pot: 0, pushes: 0, bank: 0,
+  riskBase: 0.15, riskGrowth: 0.06, gain: 1.0,
+};
+
+const riskNow = () =&gt; Math.min(stake.riskBase + stake.riskGrowth * stake.pushes, 0.95);
+
+function push() {
+  const risk = riskNow();
+  const bust = Math.random() &lt; risk;      // el riesgo crece tras cada empuje
+  stake.pushes++;
+  if (bust) {
+    stake.pot = 0; stake.pushes = 0;      // se pierde lo arriesgado, NO el banco
+  } else {
+    stake.pot += stake.gain;              // recompensa inmediata
+  }
+}
+
+function cashOut() {
+  stake.bank += stake.pot;                // asegura el botín
+  stake.pot = 0; stake.pushes = 0;
+}
+
+// Valor esperado de empujar frente a cobrar ahora:
+// EV(empujar) = (1 - riesgo) * (pot + ganancia) + riesgo * 0
+// EV(cobrar)  = pot
+// Empujar es favorable si (1 - riesgo) * (pot + ganancia) &gt; pot
+function evPush() { return (1 - riskNow()) * (stake.pot + stake.gain); }
+function evCash() { return stake.pot; }</code></pre>
+    </div>
+  </div>
+  <div class="why">
+    <h4>Por qué se hace así</h4>
+    <ul>
+      <li><strong>La tentación es la mecánica:</strong> cada empuje hace crecer el bote y el riesgo. El jugador siente que «ahora sí» o «ya es demasiado»; esa decisión es el loop.</li>
+      <li><strong>El riesgo se acumula, pero el banco es sagrado:</strong> si un fallo te quitara también lo cobrado en rondas anteriores, el juego castigaría la participación y se volvería frustrante. Lo que se pierde es solo el bote actual.</li>
+      <li><strong>EV es una brújula, no una regla:</strong> el valor esperado de empujar <code>(1−p)·(pot+ganancia)</code> frente a <code>pot</code> indica cuándo el riesgo es objetivo; la emoción está en que un jugador humano no maximiza EV (si puede calcularlo, la mecánica pierde chispa; si el riesgo es visible, se convierte en puzzle).</li>
+      <li><strong>Las rachas amplifican:</strong> una racha de empujes afortunados crea una historia que se cuenta. Por eso funciona tan bien en puzles de dados, fiestas y juegos de apuestas.</li>
+      <li><strong>Claves de diseño:</strong> muestra claramente el riesgo actual y lo que hay en el bote (confianza); no castigues más de lo que arriesgó (justicia); limita las rondas para que no se vuelva rutina.</li>
+      <li><strong>Referencias:</strong> <a href="https://gamedesign.gg/glossary/risk-reward/">GameDesign.gg · Risk/Reward</a> y <a href="https://boardgamegeek.com/wiki/page/mechanism">BoardGameGeek · Press your Luck</a>.</li>
+    </ul>
+  </div>
+</article>
+
+<!-- ===================================================== mec-prob -->
+<article class="recipe mec" id="mec-prob">
+  <div class="recipe-head">
+    <div class="recipe-title-row"><span class="tag mec">Lab 2</span><span class="tag demo">▶ demo</span><h3>RNG y pity: azar con red de seguridad</h3></div>
+    <p class="recipe-lead">Un ataque crítico con probabilidad base <em>p</em>. Sin ayuda, puedes encadenar 15 fallos y sentir que el juego te engaña. Con un <strong>pity</strong> de <em>n</em> fallos, el siguiente crítico es seguro. Ajusta <em>p</em> y el pity: mira la probabilidad efectiva (la que percibe el jugador a largo plazo) y las rachas en el registro.</p>
+  </div>
+  <div class="recipe-body">
+    <div class="demo" data-demo="mec-prob">
+      <div class="screen"><canvas></canvas></div>
+      <div class="demo-hint">Se ataca solo cada 0.35 s; haz clic en el lienzo o pulsa el botón para atacar a mano. <strong>Pity 0</strong> = sin garantía. Compara <code>p base</code> con <code>p efectiva</code>: con pity, la tasa real sube.</div>
+      <div class="demo-bar">
+        <label>Probabilidad base <input type="range" data-param="crit" min="0.02" max="0.8" step="0.01" value="0.2"></label>
+        <label>Pity (fallos hasta garantía) <input type="range" data-param="pity" min="0" max="30" step="1" value="8"></label>
+        <label><input type="checkbox" data-param="auto" checked> Auto cada 0.35 s</label>
+        <button type="button" class="btn" data-param="attack">Atacar</button>
+        <button type="button" class="btn" data-param="reset">Reiniciar</button>
+      </div>
+    </div>
+    <div class="code-panel" data-lang="js" data-file="pity.js">
+<pre><code>// Crítico con pity: tras N fallos seguidos, el siguiente es seguro
+const state = { misses: 0, crits: 0, attacks: 0 };
+
+function attack(baseChance, pityN) {
+  state.attacks++;
+  const forced = pityN &gt; 0 &amp;&amp; state.misses &gt;= pityN;
+  const crit = forced || Math.random() &lt; baseChance;   // ¡siempre random() &lt; p!
+  if (crit) {
+    state.crits++;
+    state.misses = 0;
+  } else {
+    state.misses++;
+  }
+  return crit;
+}
+
+// Tasa efectiva con pity:
+//   espera de intentos hasta crítico con p base y garantía en n fallos:
+//   E[intentos] = 1 + q + q² + ... + q^(n-1) = (1 - q^n) / p,   q = 1 - p
+//   por tanto:  p_efectiva = p / (1 - (1 - p)^n)      (n = 0 -> p)
+// Ejemplo: p=0.2, n=8 -> p_eff = 0.2 / (1 - 0.8^8) = 0.24 (+20% relativo)
+const effectiveRate = (p, n) =&gt; n &gt; 0 ? p / (1 - Math.pow(1 - p, n)) : p;
+
+// La varianza también cae: la distribución de rachas se corta en n+1.
+// Mostrar el contador de pity al jugador convierte frustración en expectativa.</code></pre>
+    </div>
+  </div>
+  <div class="why">
+    <h4>Por qué se hace así</h4>
+    <ul>
+      <li><strong>El azar puro es percibido como injusto:</strong> con p = 20%, la probabilidad de 8 fallos seguidos es 0.8⁸ ≈ 17% (≈ 1 de cada 6 jugadores lo vive en cada racha de 8). El cerebro humano espera resultados «equilibrados» y lee la racha como bugs.</li>
+      <li><strong>Pity es una cota de mala suerte:</strong> «una garantía que limita la mala suerte: tras suficientes intentos fallidos, el resultado raro se vuelve seguro o mucho más probable» (<a href="https://gamedesign.gg/glossary/pity-system/">GameDesign.gg · Pity System</a>). Sube la tasa efectiva, no la base.</li>
+      <li><strong>La fórmula es exacta</strong> para un proceso de Bernoulli con garantía: la espera es la suma geométrica; <code>p_eff = p / (1 − (1−p)^n)</code>. En el lab, el «observado» oscila alrededor de la efectiva con más ataques.</li>
+      <li><strong>No lo escondas:</strong> si el jugador ve el contador de fallos hasta el seguro, la racha se convierte en expectativa («me falta 1»). Si lo escondes, siente que el juego hace trampas. La transparencia es parte de la mecánica.</li>
+      <li><strong>Usos:</strong> loot de rareza, críticos, tiradas de gacha (con normativa en varios países), música/eventos aleatorios con «evitar repetición». Un pity mal calibrado puede convertir un juego estocástico en determinista y aburrido; mide <em>p efectiva</em> y la varianza.</li>
+      <li><strong>Alternativa sin pity:</strong> «avoid immediate repeats», «fail stack», «deck shuffle» (sin reemplazo) o pick ponderado. Elige según cuánto azar quieras en la experiencia.</li>
+      <li><strong>Fuentes:</strong> <a href="https://gamedesign.gg/glossary/pity-system/">Pity System</a> y <a href="https://gamedesign.gg/glossary/variable-ratio-schedule/">Variable Ratio Schedule</a> (GameDesign.gg); modelos de recompensas en <a href="https://machinations.io/selected-models/reward-systems">Machinations</a>.</li>
+    </ul>
+  </div>
+</article>
+
+<!-- ===================================================== mec-combo -->
+<article class="recipe mec" id="mec-combo">
+  <div class="recipe-head">
+    <div class="recipe-title-row"><span class="tag mec">Lab 3</span><span class="tag demo">▶ demo</span><h3>Combos: ventana de acierto, decay y feedback</h3></div>
+    <p class="recipe-lead">Un objetivo aparece con un anillo que se agota. Acertar sube el combo y el multiplicador de puntos; fallar, dejar que expire o tardar demasiado lo rompen. Ajusta la <strong>ventana</strong> y el <strong>decay</strong>: una ventana generosa se siente fluida; una estricta, exigente. Lo importante es que el anillo, el número y el sonido hagan visible el estado.</p>
+  </div>
+  <div class="recipe-body">
+    <div class="demo" data-demo="mec-combo">
+      <div class="screen"><canvas></canvas></div>
+      <div class="demo-hint">Haz clic en la diana dorada antes de que se agote el anillo exterior. Un clic al vacío también rompe el combo. Sube la <strong>ventana</strong> a 2 s para un juego relajado o bájala a 0.6 s para exigir ritmo.</div>
+      <div class="demo-bar">
+        <label>Ventana <input type="range" data-param="window" min="0.4" max="2.5" step="0.1" value="1.2"></label>
+        <label>Decay del combo <input type="range" data-param="decay" min="0" max="2" step="0.1" value="0.6"></label>
+        <button type="button" class="btn" data-param="reset">Reiniciar</button>
+      </div>
+    </div>
+    <div class="code-panel" data-lang="js" data-file="combo.js">
+<pre><code>// Combo: ventana de acierto, multiplicador y decay
+const combo = { count: 0, best: 0, score: 0, sinceHit: 0, decay: 0.6 };
+
+function onHit(target) {
+  combo.count = Math.floor(combo.count) + 1;
+  combo.best = Math.max(combo.best, combo.count);
+  // el multiplicador crece contigo → el premio depende de la habilidad
+  const points = Math.round(10 * (1 + combo.count * 0.15));
+  combo.score += points;
+  combo.sinceHit = 0;
+  spawnNextTarget();               // feedback inmediato + nueva oportunidad
+  return points;
+}
+
+function onMiss() {
+  combo.count = 0;                 // castigo claro y completo
+  combo.sinceHit = 0;
+}
+
+function update(dt) {
+  combo.sinceHit += dt;
+  // tras 1.5 s sin acertar, el combo se desinfla poco a poco
+  if (combo.sinceHit &gt; 1.5 &amp;&amp; combo.count &gt; 0) {
+    combo.count = Math.max(0, combo.count - combo.decay * dt);
+  }
+}
+
+// La regla de oro: el jugador debe poder responder
+//   ¿Cuál es mi combo?  ¿Cuánto tiempo tengo?  ¿Qué pasa si fallo?
+// con una mirada de 200 ms. Si necesitas leer texto, el feedback falla.</code></pre>
+    </div>
+  </div>
+  <div class="why">
+    <h4>Por qué se hace así</h4>
+    <ul>
+      <li><strong>El combo convierte precisión en premio creciente:</strong> los puntos por acierto suben con el combo, así que el jugador arriesga más (y se concentra más) cuando ya lleva una racha. Es un <em>feedback loop positivo</em> temporal, acotado por el fallo.</li>
+      <li><strong>La ventana define el género:</strong> una ventana de 2.5 s con decay bajo es un juego de «no perder el ritmo»; una de 0.5 s con decay alto es un <em>rhythm/timing</em> exigente. El mismo código, dos juegos distintos.</li>
+      <li><strong>El anillo temporal es el feedback correcto:</strong> comunica el tiempo restante sin números. El bloque de combo grande y el popup «+12 x3» comunican la recompensa; el shake, el impacto.</li>
+      <li><strong>Fallar debe ser claro:</strong> un clic fuera del objetivo o dejar expirar el anillo rompen el combo al instante. Si el castigo es aleatorio o invisible, el jugador no aprende.</li>
+      <li><strong>La curva de puntos:</strong> <code>10·(1 + 0.15·combo)</code> es lineal con el combo; puedes hacerla exponencial para rachas épicas, pero entonces acorta la ventana o pon un tope para evitar que un solo error haga toda la partida irrelevante.</li>
+      <li><strong>Referencia de «combo»:</strong> en juegos de cartas, el término describe sinergias entre piezas («dos cartas cuya interacción es especialmente fuerte»: <a href="https://dominionstrategy.com/glossary/">Dominion Strategy Glossary</a>); en acción, secuencias encadenadas. En ambos casos, la clave es que el jugador planifique y ejecute, no que pulse un botón.</li>
+    </ul>
+  </div>
+</article>
+
+<!-- ===================================================== mec-catalogo -->
+<article class="recipe mec" id="mec-catalogo">
+  <div class="recipe-head">
+    <div class="recipe-title-row"><span class="tag mec">Catálogo</span><h3>Catálogo filtrable de mecánicas</h3></div>
+    <p class="recipe-lead">Dieciocho bloques que cubren la mayoría de los juegos. Filtra por familia, mira el ajuste clave y el ejemplo. La agrupación en familias es una síntesis propia; las definiciones y fuentes están al pie.</p>
+  </div>
+  <div data-filter-scope>
+    <div class="filter-bar" data-filter-group>
+      <button type="button" class="filter-btn active" data-filter="all">Todas</button>
+      <button type="button" class="filter-btn" data-filter="riesgo">Riesgo</button>
+      <button type="button" class="filter-btn" data-filter="economia">Economía</button>
+      <button type="button" class="filter-btn" data-filter="azar">Azar</button>
+      <button type="button" class="filter-btn" data-filter="ritmo">Ritmo</button>
+      <button type="button" class="filter-btn" data-filter="sinergia">Sinergia</button>
+      <button type="button" class="filter-btn" data-filter="tiempo">Tiempo</button>
+    </div>
+    <div class="game-grid">
+      <div class="game-card" data-filter-item data-tags="riesgo economia">
+        <div class="meta" style="color:var(--mec)">RIESGO · ECONOMÍA</div><h3>Push your luck</h3>
+        <p>Repites una acción arriesgada hasta que decides parar; el riesgo crece con cada repetición. Ej.: Incan Gold, Blackjack, <a href="#mec-push">Lab 1</a>.</p>
+        <p class="meta">Ajuste: riesgo base, crecimiento, ganancia y cuándo se asegura.</p>
+      </div>
+      <div class="game-card" data-filter-item data-tags="riesgo">
+        <div class="meta" style="color:var(--mec)">RIESGO</div><h3>Riesgo-recompensa</h3>
+        <p>Mayor pago por mayor peligro; la decisión codicia vs seguridad es continua. Ej.: jefes opcionales, apuestas, <a href="#mec-push">Lab 1</a>.</p>
+        <p class="meta">Ajuste: cuánto se arriesga (tiempo/HP) y cuándo se sabe la recompensa.</p>
+      </div>
+      <div class="game-card" data-filter-item data-tags="azar">
+        <div class="meta" style="color:var(--mec)">AZAR</div><h3>RNG y pity</h3>
+        <p>Resultados aleatorios con probabilidad declarada; el pity garantiza el éxito tras N fallos. Ej.: críticos, loot, gacha, <a href="#mec-prob">Lab 2</a>.</p>
+        <p class="meta">Ajuste: p base, N, transparencia, varianza resultante.</p>
+      </div>
+      <div class="game-card" data-filter-item data-tags="azar">
+        <div class="meta" style="color:var(--mec)">AZAR</div><h3>Programa de razón variable</h3>
+        <p>Recompensa tras un número imprevisible de acciones; es el patrón más adictivo del azar (y el más manipulable). Ej.: drop rates, cofres.</p>
+        <p class="meta">Ajuste: tasa media, rachas máximas, coste percibido por intento.</p>
+      </div>
+      <div class="game-card" data-filter-item data-tags="economia">
+        <div class="meta" style="color:var(--mec)">ECONOMÍA</div><h3>Fuentes y sumideros</h3>
+        <p>«Taps» que crean recursos y «sinks» que los consumen; sin sumidero la economía se infla y las decisiones se vuelven triviales. Ej.: monedas, reparaciones, impuestos.</p>
+        <p class="meta">Ajuste: flujo por minuto, stock objetivo, coste de oportunidad.</p>
+      </div>
+      <div class="game-card" data-filter-item data-tags="economia">
+        <div class="meta" style="color:var(--mec)">ECONOMÍA</div><h3>Coste geométrico</h3>
+        <p>Cada compra del mismo tipo cuesta ×r más que la anterior (1.15× en Cookie Clicker, 1.07× por nivel de héroe en Clicker Heroes). <a href="incrementales.html#inc-patrones">Ver patrones</a>.</p>
+        <p class="meta">Ajuste: r (1.05-1.3), base, ingreso por nivel; vigila el ROI.</p>
+      </div>
+      <div class="game-card" data-filter-item data-tags="economia">
+        <div class="meta" style="color:var(--mec)">ECONOMÍA</div><h3>Mejoras y upgrades</h3>
+        <p>Gastas recursos para aumentar tus capacidades de forma permanente o temporal. Ej.: armas, edificios, cartas.</p>
+        <p class="meta">Ajuste: incremento, coste, si cambia una regla o solo un número.</p>
+      </div>
+      <div class="game-card" data-filter-item data-tags="economia">
+        <div class="meta" style="color:var(--mec)">ECONOMÍA</div><h3>Prestigio / soft reset</h3>
+        <p>Reinicias el progreso de la partida para obtener un recurso permanente que acelera la siguiente vuelta. Ej.: Heavenly Chips, Angel Investors, Soul Eggs.</p>
+        <p class="meta">Ajuste: umbral, ganancia, multiplicador; que el jugador sepa cuándo merece la pena.</p>
+      </div>
+      <div class="game-card" data-filter-item data-tags="economia tiempo">
+        <div class="meta" style="color:var(--mec)">ECONOMÍA · TIEMPO</div><h3>Automatización</h3>
+        <p>El sistema juega por el jugador mientras decide otra cosa (o está offline). Ej.: gerentes de AdVenture Capitalist, héroes de Clicker Heroes.</p>
+        <p class="meta">Ajuste: cuándo se desbloquea, ritmo offline, topes de tiempo.</p>
+      </div>
+      <div class="game-card" data-filter-item data-tags="ritmo">
+        <div class="meta" style="color:var(--mec)">RITMO</div><h3>Combos</h3>
+        <p>Encadenar aciertos dentro de una ventana aumenta el premio; fallar o tardar lo rompe. Ej.: juegos rítmicos, acción, <a href="#mec-combo">Lab 3</a>.</p>
+        <p class="meta">Ajuste: ventana, decay, multiplicador, feedback temporal.</p>
+      </div>
+      <div class="game-card" data-filter-item data-tags="ritmo">
+        <div class="meta" style="color:var(--mec)">RITMO</div><h3>Cooldowns / timers</h3>
+        <p>Una habilidad queda no disponible un tiempo tras usarse; raciona por tiempo, no por recurso. Ej.: habilidades de héroe, «taps» de Magic.</p>
+        <p class="meta">Ajuste: duración, si se muestra, cómo se reduce (CDR), habilidades alternativas.</p>
+      </div>
+      <div class="game-card" data-filter-item data-tags="sinergia">
+        <div class="meta" style="color:var(--mec)">SINERGIA</div><h3>Combos de piezas</h3>
+        <p>Dos o más piezas individualmente débiles se vuelven fuertes juntas; el jugador busca sinergias entre opciones. Ej.: dominios en Dominion, builds en roguelikes.</p>
+        <p class="meta">Ajuste: número de piezas, rareza, cómo se descubre la combinación.</p>
+      </div>
+      <div class="game-card" data-filter-item data-tags="sinergia">
+        <div class="meta" style="color:var(--mec)">SINERGIA</div><h3>Engine building</h3>
+        <p>Montas un conjunto de capacidades que hacen que cada unidad de entrada produzca más salida con el tiempo. Ej.: motores económicos, decks, producción de recursos.</p>
+        <p class="meta">Ajuste: retorno creciente, número de piezas, tempo hasta que «arranca».</p>
+      </div>
+      <div class="game-card" data-filter-item data-tags="sinergia">
+        <div class="meta" style="color:var(--mec)">SINERGIA</div><h3>Draft / selección</h3>
+        <p>Eliges entre un subconjunto de opciones para formar mano, deck o build; la información es incompleta y las opciones compiten. Ej.: 7 Wonders, draft de cartas.</p>
+        <p class="meta">Ajuste: tamaño del pool, información visible, duración del draft.</p>
+      </div>
+      <div class="game-card" data-filter-item data-tags="sinergia">
+        <div class="meta" style="color:var(--mec)">SINERGIA</div><h3>Set collection</h3>
+        <p>Buscas combinaciones prescritas de objetos («tres iguales»); entregar el set da recompensa o victoria. Ej.: Gin Rummy, colecciones.</p>
+        <p class="meta">Ajuste: tamaño de set, canales de obtención, intercambio.</p>
+      </div>
+      <div class="game-card" data-filter-item data-tags="tiempo">
+        <div class="meta" style="color:var(--mec)">TIEMPO</div><h3>Eventos temporales</h3>
+        <p>Aparición de oportunidades limitadas en el tiempo con decisión inmediata. Ej.: galletas doradas, eventos de AdCap, contratos semanales.</p>
+        <p class="meta">Ajuste: frecuencia, duración, recompensa, qué pasa si se ignora.</p>
+      </div>
+      <div class="game-card" data-filter-item data-tags="tiempo azar">
+        <div class="meta" style="color:var(--mec)">TIEMPO · AZAR</div><h3>Generación procedural</h3>
+        <p>Cada partida se construye con reglas y azar: mapas, salas, botín. Ej.: roguelikes, mapas de aventura.</p>
+        <p class="meta">Ajuste: reglas de garantía (conectividad, no repetición), semilla.</p>
+      </div>
+      <div class="game-card" data-filter-item data-tags="ritmo">
+        <div class="meta" style="color:var(--mec)">RITMO</div><h3>Información oculta / faroleo</h3>
+        <p>Algunos datos solo los ve uno o se revelan con el tiempo; el jugador deduce y blufea. Ej.: deducción, cartas ocultas, niebla de guerra.</p>
+        <p class="meta">Ajuste: cuánta información revelar, coste de investigar, incentivo a mentir.</p>
+      </div>
+    </div>
+  </div>
+  <div class="why">
+    <h4>Por qué se hace así</h4>
+    <ul>
+      <li><strong>Casi todo juego es una combinación de 3-4 bloques:</strong> un incremental = economía + coste geométrico + automatización + prestigio; un roguelike = draft + sinergia + azar + progresión. Saber nombrar los bloques te permite copiar <em>estructuras</em>, no juegos.</li>
+      <li><strong>El ajuste es el juego:</strong> dos juegos con las mismas mecánicas y números distintos son experiencias distintas. El catálogo te recuerda qué palanca mover en cada uno.</li>
+      <li><strong>No todas las mecánicas son rasgos:</strong> el «pity» o el coste geométrico solo se notan si el jugador interactúa muchas veces; si tu juego son 20 minutos, quizá no necesites una economía de prestigio.</li>
+      <li><strong>Definiciones con fuente:</strong> drafting y set collection en <a href="https://boardgamegeek.com/wiki/page/mechanism">BoardGameGeek · mechanism</a>; engine-building y cooldowns en <a href="https://compendium.tallmove.com/mechanics/engine-building">Game Mechanic Compendium</a> (catálogo terciario; su entrada de cooldowns está marcada como no verificada); pity y riesgo en <a href="https://gamedesign.gg/glossary/">GameDesign.gg</a>; economía y feedback loops en <a href="https://machinations.io/articles/what-is-game-economy-design">Machinations</a>.</li>
+    </ul>
+  </div>
+</article>
+
+<!-- ===================================================== mec-economia -->
+<article class="recipe mec" id="mec-economia">
+  <div class="recipe-head">
+    <div class="recipe-title-row"><span class="tag mec">Balance</span><h3>Economía y balance: fuentes, sumideros y ROI</h3></div>
+    <p class="recipe-lead">La economía de un juego es el sistema de adquisición, distribución y gasto de recursos. Sin un <strong>sumidero</strong>, el dinero sobra y las decisiones desaparecen. Sin una curva de costes, todo se compra a la vez y no hay progresión. Estas son las cuentas que se hacen antes de programar.</p>
+  </div>
+  <div class="recipe-body text">
+    <div class="prose">
+      <h4>Vocabulario mínimo</h4>
+      <ul>
+        <li><strong>Tap / fuente:</strong> genera un recurso (monedas por clic, salario, botín, producción por segundo).</li>
+        <li><strong>Sink / sumidero:</strong> lo destruye (compras, reparaciones, tasas, apuestas). Sin sumidero, el recurso se infla y deja de ser una decisión.</li>
+        <li><strong>Faucet:</strong> fuente de entrada; <strong>drain</strong>: salida. Una economía sana tiene ambos en proporciones controladas y un objetivo de stock para el jugador.</li>
+        <li><strong>Stock vs flujo:</strong> «tengo 500 monedas» (stock) frente a «gano 20/s» (flujo). Muchos bugs de balance vienen de ajustar uno pensando en el otro.</li>
+      </ul>
+      <h4>Las tres fórmulas que más se usan</h4>
+      <ul>
+        <li><strong>Coste geométrico:</strong> <code>coste(n) = base · r^n</code>. <code>r = 1.15</code> es el estándar de los clickers; se elige para que el tiempo entre compras crezca de forma controlada.</li>
+        <li><strong>Retorno de inversión (ROI):</strong> <code>ROI = coste / incremento_de_ingreso_por_segundo</code>. Si una mejora cuesta 40 y añade 1.2/s, tardas 33 s en recuperar la inversión. Vigila cómo crece el ROI con n: si se dispara, el jugador siente el muro.</li>
+        <li><strong>Prestigio:</strong> <code>chips = floor(k · √(total / umbral))</code> (AdVenture Capitalist usa una raíz; Cookie Clicker usa niveles cúbicos) y multiplicador <code>1 + chips · b</code>. El objetivo es que reiniciar sea mejor que seguir, previa decisión.</li>
+      </ul>
+      <h4>Diseñar el balance</h4>
+      <ol>
+        <li><strong>Fija el tiempo de sesión objetivo</strong> (p. ej. 15 min): ¿cuántas compras debe hacer el jugador? ¿con qué ritmo?</li>
+        <li><strong>Elige una unidad de referencia:</strong> «una compra básica = 1 minuto de ingresos» o «un enemigo = 10 s de progreso». Todo se compara con eso.</li>
+        <li><strong>Dibuja la curva esperada</strong> de ingresos, costes y sumideros. Si los ingresos crecen más rápido que los costes, la economía explota; al contrario, se estanca.</li>
+        <li><strong>Pon decisiones con coste de oportunidad:</strong> dos mejoras que compiten por el mismo dinero son más interesantes que una barra de compra.</li>
+        <li><strong>Prueba con números extremos:</strong> jugador que optimize, jugador que no sepa, jugador que reciba un bono. Si el que más sabe rompe el juego en 5 min, la economía está mal.</li>
+      </ol>
+    </div>
+    <div class="code-panel" data-lang="js" data-file="economia.js">
+<pre><code>// Helper para tunear economía sin hoja de cálculo
+const eco = {
+  baseCost: 10, growth: 1.15, baseIncome: 1.2, count: 0, income: 0,
+};
+
+function cost(n) { return eco.baseCost * Math.pow(eco.growth, n); }
+function deltaIncome() { return eco.baseIncome; }        // por compra
+function roiSeconds(n) { return cost(n) / deltaIncome(); }
+
+for (let n = 0; n &lt; 12; n++) {
+  const c = cost(n), roi = roiSeconds(n);
+  console.log(`compra ${n}: coste ${c.toFixed(1)} · ROI ${roi.toFixed(1)} s`);
+}
+// compra 0: 10.0 · 8.3 s | compra 4: 17.5 · 14.6 s | compra 8: 30.6 · 25.5 s
+// compra 11: 46.6 · 38.8 s -> el ROI crece ~1.15^n: el jugador siente el muro
+// Si quieres que las compras sigan siendo apetecibles:
+//   - añade una compra distinta con mejor ROI (nuevo generador)
+//   - sube el ingreso base de vez en cuando (upgrades de multiplicador)
+//   - introduce prestigio (reinicio con bono permanente)
+
+// Sumidero: gasto recurrente para que el stock no crezca sin límite
+function payUpkeep(stock, upkeepPerMin, dt) {
+  return stock - upkeepPerMin * (dt / 60);
+}
+
+// Regla práctica: por cada fuente de dinero, al menos un sumidero
+// que compita por él (coste, impuesto, riesgo, tiempo).</code></pre>
+    </div>
+  </div>
+  <div class="why">
+    <h4>Por qué se hace así</h4>
+    <ul>
+      <li><strong>Sin sumidero no hay decisión:</strong> si el jugador nada en oro, compra todo y la economía deja de expresar prioridades. Los sumideros convierten «tener» en «elegir».</li>
+      <li><strong>El ROI hace visible el aburrimiento:</strong> si el tiempo de retorno de la siguiente compra crece sin control, el jugador deja de jugar antes de que tú lo notes. Medirlo es la forma rápida de ver el «muro».</li>
+      <li><strong>Las fuentes de ingresos múltiples son más interesantes:</strong> una fuente pasiva + una activa + una de prestigio crean 2-3 estrategias viables en vez de una.</li>
+      <li><strong>El prestigio es una válvula:</strong> en lugar de inflar números a lo infinito, reinicia el stock y convierte el progreso en una mejora permanente. Pero no es magia: sin una decisión de «cuándo reiniciar» es solo una barra más.</li>
+      <li><strong>El jugador que optimiza es tu peor caso:</strong> el balance que aguanta a alguien que calcula (y los números de esta página) suele aguantar también al jugador casual.</li>
+      <li><strong>Referencia:</strong> Machinations, <a href="https://machinations.io/articles/what-is-game-economy-design">What is game economy design</a> y <a href="https://machinations.io/selected-models/feedback-loops">feedback loop models</a>. Las fórmulas concretas de cada juego están en <a href="incrementales.html#inc-patrones">Incrementales · patrones</a> con sus fuentes.</li>
+    </ul>
+  </div>
+</article>
+
+<!-- ===================================================== mec-gotchas -->
+<article class="recipe mec" id="mec-gotchas">
+  <div class="recipe-head">
+    <div class="recipe-title-row"><span class="tag mec">Antipatrones</span><h3>Antipatrones de mecánicas y checklist</h3></div>
+    <p class="recipe-lead">Patrones que se ven bien en la pizarra y se sienten mal en la mano.</p>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Antipatrón</th><th>Síntoma</th><th>Arreglo</th></tr></thead>
+      <tbody>
+        <tr><td><strong>RNG sin transparencia</strong></td><td>«El juego me engaña»</td><td>Muestra probabilidades, contador de pity y feedback de resultado; documenta tasas.</td></tr>
+        <tr><td><strong>Pity invisible/asimétrico</strong></td><td>El jugador no entiende por qué a veces sale</td><td>Muestra cuánto falta para el seguro; si ocultas la regla, hazla al menos neutral.</td></tr>
+        <tr><td><strong>Moneda sin sumidero</strong></td><td>Sobra dinero a mitad de juego</td><td>Añade costes recurrentes o compite por el recurso; ajusta la tasa de entrada.</td></tr>
+        <tr><td><strong>Escalado multiplicativo oculto</strong></td><td>«De repente pego 1000×»</td><td>Declara la fórmula, limita stacks o separa bonus aditivos de multiplicativos.</td></tr>
+        <tr><td><strong>Decisión dominante</strong></td><td>Solo hay una build/arma útil</td><td>Costes, contrajuegos, recursos compartidos y sinergias situacionales.</td></tr>
+        <tr><td><strong>Combo que castiga de más</strong></td><td>Un error arruina 5 minutos de juego</td><td>Castigo proporcional, ventana de gracia, recuperación parcial.</td></tr>
+        <tr><td><strong>Pay-to-win / patrones oscuros</strong></td><td>La monetización cambia el veredicto de la partida</td><td>Cosméticos, aceleradores con tope, no bloquear contenido base; evita FOMO abusivo.</td></tr>
+        <tr><td><strong>Mecánica sin feedback</strong></td><td>No se sabe si la regla actuó</td><td>Sonido, animación, número flotante, cambio de color; el feedback va con la mecánica desde el primer prototipo.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="recipe-body text" style="margin-top:12px">
+    <div class="prose">
+      <h4>Checklist antes de añadir una mecánica</h4>
+      <ol>
+        <li>¿Qué <strong>decisión</strong> nueva crea? Si solo es más poder, es una barra, no una mecánica.</li>
+        <li>¿Cómo se <strong>comunica</strong> al jugador (visual, sonora, numérica) en 200 ms?</li>
+        <li>¿Qué <strong>dinámica</strong> emerge contra otras mecánicas? ¿Puede romper el balance?</li>
+        <li>¿Qué <strong>emoción</strong> persigue (MDA) y cómo la medirías en un playtest?</li>
+        <li>¿Cuál es el <strong>coste</strong> de aprendizaje? ¿Cabría en una pantalla sin tutorial?</li>
+        <li>¿Puede el jugador <strong>ignorarla</strong> y seguir ganando? Si sí, ¿por qué existe?</li>
+        <li>¿Tiene <strong>contra-juego</strong> o coste de oportunidad?</li>
+      </ol>
+    </div>
+    <div class="code-panel" data-lang="text" data-file="checklist-mecanicas.txt">
+<pre><code>[ ] La mecánica produce una decisión interesante (info + trade-off + consecuencia).
+[ ] Se comunica en < 200 ms con al menos 2 canales (visual + sonido/texto).
+[ ] El feedback confirma acierto y fallo; el jugador puede aprender de él.
+[ ] El azar es transparente o tiene una red (pity) visible; no castiga sin explicación.
+[ ] No hay estrategia dominante obvia en el playtest.
+[ ] Economía: fuente Y sumidero; ROI vigilado; el dinero no sobra ni falta.
+[ ] Combos/rachas tienen ventana y castigo proporcionales.
+[ ] Sigue el principio de diseño de la emoción (MDA) antes que la feature.
+[ ] Probado con alguien que no conoce la mecánica: la descubre jugando.
+[ ] No es pay-to-win ni usa patrones oscuros para retener.</code></pre>
+    </div>
+  </div>
+  <div class="callout info">
+    <span class="ct">Fuentes de esta página</span>
+    <p>Hunicke, LeBlanc y Zubek, <a href="https://users.cs.northwestern.edu/~hunicke/MDA.pdf"><em>MDA</em></a> (2004); <a href="https://boardgamegeek.com/wiki/page/mechanism">BoardGameGeek · mechanism</a> (drafting, set collection, press your luck); <a href="https://compendium.tallmove.com/mechanics/engine-building">Game Mechanic Compendium</a> (engine building; cooldowns como entrada no verificada); <a href="https://gamedesign.gg/glossary/">GameDesign.gg</a> (risk/reward, pity system, variable ratio, active skill); <a href="https://machinations.io/articles/what-is-game-economy-design">Machinations</a> (economía y feedback loops); <a href="https://dominionstrategy.com/glossary/">Dominion Strategy Glossary</a> (combos de cartas); Sid Meier en GDC 2012 (<a href="https://www.gamedeveloper.com/design/gdc-2012-sid-meier-on-how-to-see-games-as-sets-of-interesting-decisions">Game Developer</a>).</p>
+  </div>
+</article>

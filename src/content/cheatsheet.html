@@ -1,0 +1,149 @@
+<section class="chapter" id="cheatsheet">
+  <div class="chapter-head">
+    <div class="chapter-kicker ref">Chuleta</div>
+    <h2>Referencia rápida y fuentes</h2>
+    <p class="chapter-lead">La tabla de traducción entre los dos mundos, los atajos que más se usan y de dónde sale cada cosa. Para volver cuando ya no te acuerdes de si era <code>move_and_slide()</code> o <code>move_and_collide()</code>.</p>
+  </div>
+
+  <!-- ======================= cheat-cross ======================= -->
+  <article class="recipe zine" id="cheat-cross" style="--accent: var(--green)">
+    <div class="recipe-head">
+      <div class="recipe-title-row"><span class="tag plain">PICO-8 ↔ Godot 4</span><h3>El mismo concepto en los dos motores</h3></div>
+      <p class="recipe-lead">Si vienes de PICO-8, Godot te parecerá verboso hasta que entiendes que cada verbo resuelve un problema que en PICO-8 hacías a mano. Y al revés: si vienes de Godot, PICO-8 te obliga a ver el mecanismo.</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Concepto</th><th>PICO-8</th><th>Godot 4</th></tr></thead>
+        <tbody>
+          <tr><td>Bucle</td><td><code>_init</code>, <code>_update</code>, <code>_draw</code> (30 fps fijo)</td><td><code>_ready</code>, <code>_process(delta)</code>, <code>_physics_process(delta)</code> (paso fijo 60 Hz)</td></tr>
+          <tr><td>Tiempo</td><td>Frames a 30 fps; <code>_update60</code> para 60</td><td><code>delta</code> en segundos; multiplica por él lo que sea «por segundo»</td></tr>
+          <tr><td>Entrada: mantener</td><td><code>btn(i)</code></td><td><code>Input.is_action_pressed("acción")</code></td></tr>
+          <tr><td>Entrada: pulsar</td><td><code>btnp(i)</code> (con auto-repetición 15/4)</td><td><code>Input.is_action_just_pressed("acción")</code> (sin repetición)</td></tr>
+          <tr><td>Eje / vector</td><td><code>btn(1)-btn(0)</code> + normalizar 0.7071</td><td><code>Input.get_axis()</code> / <code>Input.get_vector()</code> (ya normaliza)</td></tr>
+          <tr><td>Mover un personaje</td><td><code>x+=vx</code> + colisiones propias</td><td><code>velocity</code> + <code>move_and_slide()</code> en <code>CharacterBody2D</code></td></tr>
+          <tr><td>Chocar y parar (bala)</td><td>Caja AABB + <code>abs()</code> / distancia</td><td><code>move_and_collide()</code> o <code>Area2D</code></td></tr>
+          <tr><td>Colisión con tiles</td><td><code>mget()</code>/<code>fget()</code> o tabla; ejes X e Y por separado</td><td><code>TileMapLayer</code> + <code>TileSet</code> con Physics Layer</td></tr>
+          <tr><td>Detectar sin bloquear</td><td>Caja AABB propia</td><td><code>Area2D</code> (<code>body_entered</code>)</td></tr>
+          <tr><td>Línea de visión</td><td>Raycast manual o comprobar columnas (Cave Diver)</td><td><code>RayCast2D</code> o <code>intersect_ray()</code></td></tr>
+          <tr><td>Cámara</td><td><code>camera(cx,cy)</code> + <code>mid()</code> para límites</td><td><code>Camera2D</code> + <code>limit_*</code> + <code>position_smoothing_enabled</code></td></tr>
+          <tr><td>Animación por frames</td><td><code>spr(frame,x,y,1,1,face)</code> + temporizador</td><td><code>AnimationPlayer</code>, <code>AnimatedSprite2D</code> o <code>Sprite2D.frame</code></td></tr>
+          <tr><td>Animación puntual</td><td>Contadores a mano</td><td><code>Tween</code> + <code>set_trans/set_ease</code></td></tr>
+          <tr><td>Oscurecer el mundo</td><td><code>pal(tabla, 1)</code> (paleta de pantalla)</td><td><code>CanvasModulate</code></td></tr>
+          <tr><td>Luz puntual</td><td>Remapeo de paleta + <code>fillp()</code> (tramas)</td><td><code>PointLight2D</code> + <code>GradientTexture2D</code> radial</td></tr>
+          <tr><td>Sombras</td><td>Pintar con tramas / sprites de máscara</td><td><code>LightOccluder2D</code> + <code>OccluderPolygon2D</code></td></tr>
+          <tr><td>Transparencia</td><td><code>palt()</code> y <code>fillp()</code> (sin alfa real)</td><td>Alfa normal; <code>modulate.a</code></td></tr>
+          <tr><td>Flash / tinte</td><td><code>pal()</code> o paleta de pantalla</td><td>Shader <code>canvas_item</code> con uniform + <code>Tween</code></td></tr>
+          <tr><td>Partículas</td><td>Tablas de tablas con <code>life</code></td><td><code>CPUParticles2D</code> / <code>GPUParticles2D</code> (o tablas) <code>_draw()</code></td></tr>
+          <tr><td>Sonido</td><td><code>sfx()</code> / <code>music()</code>, 4 canales</td><td><code>AudioStreamPlayer</code>, buses de audio</td></tr>
+          <tr><td>Estados de juego</td><td>Reasignar <code>_update</code>/<code>_draw</code></td><td>Cambiar de escena o máquina de estados</td></tr>
+          <tr><td>Depurar</td><td><code>print</code>, <code>printh</code>, <code>stat(1)</code>, Ctrl-P</td><td><code>print()</code>, debugger, monitores de rendimiento</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="why" style="border-left-color: var(--green)">
+      <h4>Por qué merece la pena saber los dos</h4>
+      <ul>
+        <li><strong>PICO-8 enseña el mecanismo:</strong> sin <code>move_and_slide()</code> ni luces, entiendes por qué normalizas una diagonal, por qué separas ejes al colisionar o qué es un remapeo de paleta. Ese conocimiento se traslada a cualquier motor.</li>
+        <li><strong>Godot enseña la herramienta:</strong> luces con sombras, física robusta, shaders, animación por curvas, escenas y UI. Lo que en PICO-8 es un truco, aquí es un nodo con propiedades.</li>
+        <li><strong>El vocabulario es el mismo:</strong> velocidad, delta, colisión por ejes, flanco de subida, buffer, coyote time, easing, capas. Cambia la API, no la idea.</li>
+      </ul>
+    </div>
+  </article>
+
+  <!-- ======================= cheat-commands ======================= -->
+  <article class="recipe zine" id="cheat-commands" style="--accent: var(--green)">
+    <div class="recipe-head">
+      <div class="recipe-title-row"><span class="tag plain">Atajos</span><h3>Comandos y atajos que más se usan</h3></div>
+      <p class="recipe-lead">Lo justo para no perder tiempo buscando en los menús.</p>
+    </div>
+    <div class="grid-cards" style="grid-template-columns: repeat(auto-fit, minmax(310px, 1fr))">
+      <div class="card">
+        <div class="card-kicker" style="color:var(--pico)">PICO-8</div>
+        <div class="table-wrap" style="margin:6px 0 0;border:0">
+          <table>
+            <tbody>
+              <tr><td><kbd>Ctrl</kbd>+<kbd>R</kbd></td><td>Ejecutar / reiniciar el cart</td></tr>
+              <tr><td><kbd>Ctrl</kbd>+<kbd>S</kbd></td><td>Guardado rápido del cart abierto</td></tr>
+              <tr><td><kbd>Esc</kbd></td><td>Parar / saltar entre consola y editor</td></tr>
+              <tr><td><kbd>Enter</kbd> / <kbd>P</kbd></td><td>Menú de pausa mientras se juega</td></tr>
+              <tr><td><kbd>F2</kbd> … <kbd>F5</kbd></td><td>Editores: sprites, mapa, SFX, música</td></tr>
+              <tr><td><kbd>Ctrl</kbd>+<kbd>P</kbd></td><td>Medidor de CPU</td></tr>
+              <tr><td><kbd>Ctrl</kbd>+<kbd>M</kbd></td><td>Silenciar / reactivar sonido</td></tr>
+              <tr><td><kbd>Ctrl</kbd>+<kbd>7</kbd> / <kbd>Ctrl</kbd>+<kbd>8</kbd> / <kbd>Ctrl</kbd>+<kbd>9</kbd></td><td>Capturar etiqueta / grabar GIF / guardar GIF</td></tr>
+              <tr><td><kbd>Alt</kbd>+<kbd>Enter</kbd></td><td>Pantalla completa</td></tr>
+              <tr><td><kbd>Ctrl</kbd>+<kbd>Q</kbd></td><td>Salir rápido (Mac/Linux; en Windows Alt+F4)</td></tr>
+              <tr><td><code>RUN</code> · <code>LOAD x</code> · <code>SAVE x</code></td><td>Ejecutar, cargar y guardar cartuchos</td></tr>
+              <tr><td><code>INFO</code></td><td>Tokens y tamaño comprimido del cart</td></tr>
+              <tr><td><code>FOLDER</code></td><td>Abrir la carpeta de carts en el sistema</td></tr>
+              <tr><td><code>INSTALL_DEMOS</code></td><td>Instalar los carts de ejemplo (JELPI, CAST, COLLIDE…)</td></tr>
+              <tr><td><code>RESET</code></td><td>Resetear el estado de dibujo si algo se ve raro</td></tr>
+              <tr><td><code>EXPORT x.html</code></td><td>Exportar como aplicación web</td></tr>
+              <tr><td><code>SAVE x.png</code></td><td>Guardar como cartucho imagen (.p8.png)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-kicker" style="color:var(--godot)">Godot 4 (editor)</div>
+        <div class="table-wrap" style="margin:6px 0 0;border:0">
+          <table>
+            <tbody>
+              <tr><td><kbd>F5</kbd></td><td>Ejecutar el proyecto</td></tr>
+              <tr><td><kbd>F6</kbd></td><td>Ejecutar la escena actual</td></tr>
+              <tr><td><kbd>F8</kbd></td><td>Detener la ejecución</td></tr>
+              <tr><td><kbd>F1</kbd></td><td>Buscar en la ayuda / documentación</td></tr>
+              <tr><td><kbd>F2</kbd></td><td>Renombrar el nodo seleccionado</td></tr>
+              <tr><td><kbd>Ctrl</kbd>+<kbd>S</kbd></td><td>Guardar la escena actual</td></tr>
+              <tr><td>Arrastrar nodo al script</td><td>Crear <code>@onready</code> / conexión de señal</td></tr>
+              <tr><td>Señales (nodo)</td><td>Conectar <code>body_entered</code>, <code>pressed</code>, etc.</td></tr>
+              <tr><td>Project Settings → Input Map</td><td>Definir acciones (<code>left</code>, <code>jump</code>…)</td></tr>
+              <tr><td>Project Settings → Physics → 2D</td><td>Gravedad (980) y ticks (60 Hz)</td></tr>
+              <tr><td>Inspector → CanvasItem → Material</td><td>Asignar <code>ShaderMaterial</code> a un Sprite2D</td></tr>
+              <tr><td>Sprite2D → Create LightOccluder2D Sibling</td><td>Generar el oclusor de una pared</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <div class="callout tip">
+      <span class="ct">Truco de eficiencia</span>
+      <p>En PICO-8, empieza cada prototipo con <code>INSTALL_DEMOS</code> y mira <code>COLLIDE.P8</code> o <code>JELPI.P8</code> antes de reinventar una colisión. En Godot, crea las acciones en el Input Map <em>antes</em> de escribir el script: cambiar luego «left/right» por «move_left/move_right» en cinco scripts es trabajo tonto.</p>
+    </div>
+  </article>
+
+  <!-- ======================= fuentes ======================= -->
+  <article class="recipe zine" id="fuentes" style="--accent: var(--green)">
+    <div class="recipe-head">
+      <div class="recipe-title-row"><span class="tag plain">Fuentes</span><h3>De dónde sale todo esto</h3></div>
+      <p class="recipe-lead">Tres fuentes primarias, consultadas el 25 de diciembre de 2026. Los resúmenes son nuestros; los textos originales pertenecen a sus autores.</p>
+    </div>
+    <div class="grid-cards" style="grid-template-columns: repeat(auto-fit, minmax(260px, 1fr))">
+      <div class="card">
+        <div class="card-kicker" style="color:var(--pico)">PICO-8 · Lexaloffle</div>
+        <h3>PICO-8 User Manual v0.2.7</h3>
+        <p>Joseph White (zep), © Lexaloffle Games LLP. <a href="https://www.lexaloffle.com/dl/docs/pico-8_manual.html">lexaloffle.com/dl/docs/pico-8_manual.html</a>. Secciones usadas: programa y bucle (§5), `PAL`/`PALT`/`FILLP` (§6.2), entrada (§6.4, §6.13), audio (§6.5), mapa (§6.6), matemáticas (§6.8), tablas (§6.3), quirks y CPU (§5).</p>
+        <p><strong>Comprobación de rigor:</strong> el manual v0.2.7 no documenta <code>mouse()</code>, <code>_btn</code>, la matriz de teclado <code>0x5f00</code> ni <code>ipairs</code>; esas ausencias se señalan en <a href="pico8.html#p8-gotchas">gotchas</a> en vez de rellenarlas de memoria.</p>
+      </div>
+      <div class="card">
+        <div class="card-kicker" style="color:var(--godot)">Godot · docs oficiales</div>
+        <h3>godot-docs (rama master)</h3>
+        <p>Tutoriales y referencia de clases. <a href="https://github.com/godotengine/godot-docs/tree/master/tutorials">github.com/godotengine/godot-docs/tree/master/tutorials</a>. Usados: <code>2d/2d_movement</code>, <code>2d/2d_lights_and_shadows</code>, <code>physics/using_character_body_2d</code>, <code>physics/ray-casting</code>, <code>physics/using_area_2d</code>, <code>inputs/input_examples</code>, <code>shaders/your_first_shader/your_first_2d_shader</code>, <code>shaders/shader_reference/canvas_item_shader</code>, <code>animation/introduction</code>, <code>scripting/idle_and_physics_processing</code> y las clases <code>CharacterBody2D</code>, <code>Light2D</code>, <code>PointLight2D</code>, <code>Camera2D</code>, <code>Tween</code>, <code>ShaderMaterial</code>, <code>InputMap</code>.</p>
+        <p><strong>Aclaraciones:</strong> los modos de <code>Light2D</code> son <code>ADD</code>, <code>SUB</code> y <code>MIX</code> (no existe <code>MULTIPLY</code>); el código GDScript 4 fue validado con Godot 4.8 headless y los shaders se compilaron en un proyecto temporal.</p>
+      </div>
+      <div class="card">
+        <div class="card-kicker" style="color:var(--zine)">Zine · MBoffin</div>
+        <h3>Game Development with PICO-8 — Issue 1</h3>
+        <p>Dylan Bennett (MBoffin), 2017, 72 páginas. <a href="https://mboffin.itch.io/gamedev-with-pico-8-issue1">mboffin.itch.io/gamedev-with-pico-8-issue1</a> (name your own price). PDF + <code>zine01_code_samples.zip</code> (25 carts) descargados del flujo gratuito de itch.io y decodificados a Lua.</p>
+        <p><strong>Alcance real del zine:</strong> cubre bucle, coordenadas, input, Cave Diver, Lunar Lander, tablas, partículas, estados, corrutinas, sonido y publicación. <em>No</em> cubre tilemaps como tutorial, cámara, depuración ni disparos: las recetas que los tratan en este manual son complementarias y no se atribuyen al zine.</p>
+      </div>
+    </div>
+    <div class="callout info" style="margin-top:16px">
+      <span class="ct">Sobre las demos y el código descargable</span>
+      <p>Las demos de PICO-8 reimplementan en JavaScript los mismos algoritmos que muestran los fragmentos Lua, a 128×128 y 30 fps con la paleta oficial, para que puedas tocarlos aquí mismo. Los botones <strong>Descargar .p8</strong> generan un cartucho real con ese Lua (y la hoja de sprites generada en la receta de animación); se abre en PICO-8 con <code>LOAD nombre</code>. Las demos de Godot son simulaciones en canvas del comportamiento del motor; el GDScript y los shaders adjuntos son los que se pegarían en Godot 4. La ruta de skills guarda el progreso solo en tu navegador.</p>
+    </div>
+    <div class="callout tip">
+      <span class="ct">Siguiente paso</span>
+      <p>Elige una receta que no hayas hecho nunca (por ejemplo <a href="godot.html#gd-lighting">luz 2D</a> o <a href="pico8.html#p8-fillp">tramas</a>), reprodúcela en el motor real y cámbiale una regla. Cuando algo te sorprenda, vuelve al bloque «Por qué se hace así»: está escrito para exactamente ese momento.</p>
+    </div>
+  </article>
+</section>

@@ -1,0 +1,481 @@
+<section class="page-hero" id="luz" style="--page-accent: var(--luz)">
+  <div class="crumb"><a href="index.html">Guía</a> / Fundamentos · técnicas</div>
+  <h1>Técnicas de iluminación</h1>
+  <p class="lead">La luz es lo que convierte una escena plana en un lugar. En 2D no necesitas un motor de rayos: necesitas un <strong>modelo</strong> (albedo × ambiente + luces aditivas), saber <strong>ocluir</strong> (sombras), saber <strong>recolorear</strong> (paletas y dithering) y conocer los atajos que dan el 90% del resultado con el 10% del coste. Tres laboratorios para verlo y tocarlo, código Godot y PICO-8, y un catálogo de técnicas.</p>
+  <div class="steps-pill">
+    <span><b>3</b> labs interactivos</span><span><b>albedo × luz</b></span><span><b>sombras por oclusores</b></span><span><b>normal maps</b></span><span><b>dither 4×4</b></span><span><b>paleta + fillp</b></span><span><b>ADD/SUB/MIX</b></span>
+  </div>
+</section>
+
+<div class="callout info">
+  <span class="ct">Cómo leer y qué es real</span>
+  <p>Los labs de esta página son <strong>simulaciones en canvas (JavaScript)</strong> del modelo descrito, para que veas cada término de la fórmula y toques los parámetros. El código de los paneles es el que usarías en <strong>Godot 4</strong> (GDScript/shaders) o <strong>PICO-8</strong> (Lua), no el JavaScript del lab. La implementación real del motor en 2D vive en <a href="godot.html#gd-lighting">Godot · luz 2D</a>; los trucos sin luces están en <a href="pico8.html#p8-pal">paleta de pantalla</a> y <a href="pico8.html#p8-fillp">fillp</a>.</p>
+</div>
+
+<!-- ===================================================== luz-modelo -->
+<article class="recipe luz" id="luz-modelo">
+  <div class="recipe-head">
+    <div class="recipe-title-row"><span class="tag luz">Modelo</span><h3>Cómo se ilumina una escena 2D</h3></div>
+    <p class="recipe-lead">La ecuación que usan casi todos los motores 2D (y la que implementa el primer lab): color final = <strong>albedo</strong> × <strong>ambiente</strong> + <strong>Σ luces</strong>. Si entiendes esos tres términos, cualquier ajuste de luz deja de ser magia.</p>
+  </div>
+  <div class="recipe-body text">
+    <div class="prose">
+      <h4>Los cuatro términos</h4>
+      <ul>
+        <li><strong>Albedo</strong>: el color «propio» de la superficie (la pared, la alfombra, el personaje). Es lo que dibujas sin pensar en luz.</li>
+        <li><strong>Ambiente</strong>: la luz base que hay en todas partes (luna, cielo, relleno). En Godot 2D es un <code>CanvasModulate</code> con un color oscuro; multiplica la escena entera.</li>
+        <li><strong>Luces</strong>: fuentes puntuales/direccionales con una caída por distancia (<em>falloff</em>) y un color. En Godot 2D son <code>PointLight2D</code>/<code>DirectionalLight2D</code> con <code>blend_mode = ADD</code> por defecto.</li>
+        <li><strong>Oclusión</strong>: lo que bloquea la luz entre el píxel y la fuente. Sin ella, la luz atraviesa paredes y todo parece una pegatina.</li>
+      </ul>
+      <h4>La fórmula (por píxel)</h4>
+      <p><code>L = ambiente + Σ (energía · falloff(distancia) · sombra)</code><br><code>color = albedo · L</code></p>
+      <p>En la práctica se añade un poco de luz «plana» (<code>+ luz · 0.1</code>) y un suavizado/<em>tonemap</em> para que las zonas iluminadas no se quemen en blanco. Nada más.</p>
+      <h4>Caída por distancia</h4>
+      <p>Un <em>falloff</em> estándar es <code>(1 − d/r)²</code> o una curva suave como <code>t² · (3 − 2t)</code> con <code>t = 1 − d/r</code>. En Godot lo dibuja una <code>GradientTexture2D</code> radial: el motor no calcula la curva, la textura la define. Cambia la textura y cambias el estilo de la luz.</p>
+      <h4>Aditivo vs multiplicativo</h4>
+      <p>Una luz aditiva (<code>ADD</code>) suma color: rápidamente satura a blanco si apilas muchas. Una luz multiplicativa (que <em>no</em> existe como modo en <code>Light2D</code> de Godot: hay <code>ADD</code>, <code>SUB</code> y <code>MIX</code>) oscurecería; para eso se usa el ambiente (<code>CanvasModulate</code>) o un <code>Sprite2D</code> con material de mezcla <em>mul</em>.</p>
+    </div>
+    <div class="code-panel" data-lang="gd" data-file="escena_luz.gd">
+<pre><code># Escena mínima de luz 2D en Godot 4
+# Main (Node2D)
+# ├── CanvasModulate           # color = Color(0.16, 0.20, 0.36)  (ambiente nocturno)
+# ├── Fondo (Sprite2D/TileMapLayer)  # el fondo del viewport NO se ilumina
+# ├── Antorcha (PointLight2D)  # textura = gradiente radial blanco -> transparente
+# │   ├── LightOccluder2D (muros)  # OccluderPolygon2D por pared
+# └── UI (CanvasLayer)         # fuera del canvas: no le afecta la luz
+
+extends Node2D
+
+func _ready() -> void:
+    var ambient := CanvasModulate.new()
+    ambient.color = Color(0.16, 0.20, 0.36)
+    add_child(ambient)
+
+    var light := PointLight2D.new()
+    light.position = Vector2(120, 90)
+    light.energy = 1.4
+    light.color = Color(1.0, 0.78, 0.48)
+    light.texture = _radial_texture()
+    light.texture_scale = 3.0        # radio en px = textura (64) * scale
+    light.shadow_enabled = true
+    light.shadow_filter = Light2D.SHADOW_FILTER_PCF5  # NONE para pixel art
+    add_child(light)
+
+func _radial_texture() -> GradientTexture2D:
+    var g := Gradient.new()
+    g.set_color(0, Color(1, 1, 1, 1))
+    g.set_color(1, Color(1, 1, 1, 0))
+    g.add_point(0.55, Color(1, 1, 1, 0.55))
+    var tex := GradientTexture2D.new()
+    tex.gradient = g
+    tex.fill = GradientTexture2D.FILL_RADIAL
+    tex.fill_from = Vector2(0.5, 0.5)
+    tex.fill_to = Vector2(1.0, 0.5)
+    tex.width = 128
+    tex.height = 128
+    return tex</code></pre>
+    </div>
+  </div>
+  <div class="why">
+    <h4>Por qué se hace así</h4>
+    <ul>
+      <li><strong>El ambiente es un nodo, no un fondo.</strong> <code>CanvasModulate</code> tiñe todo el canvas; el color de fondo del viewport no se ve afectado, así que el «suelo» tiene que ser un <code>Sprite2D</code> o <code>TileMapLayer</code>. Si te olvidas, verás un agujero negro donde debería estar el escenario.</li>
+      <li><strong>La luz es aditiva y se satura.</strong> Sumar luces sobre un albedo claro da blanco puro. Baja la energía, usa colores saturados y deja que el contraste lo dé el ambiente.</li>
+      <li><strong>La sombra es binaria.</strong> Occlusiones con rayos/polígonos: un píxel está o no está tapado. Todo lo demás (suavizado de bordes) es un filtro posterior (<code>shadow_filter</code>) o un truco de arte.</li>
+      <li><strong>En 2D la luz se añade como una capa o pase sobre el albedo.</strong> Primero dibujas albedo; luego el motor oscurece con el ambiente y suma luces. Por eso cambiar el color de una pared no cambia su luz.</li>
+    </ul>
+  </div>
+</article>
+
+<!-- ===================================================== luz-lab -->
+<article class="recipe luz" id="luz-lab">
+  <div class="recipe-head">
+    <div class="recipe-title-row"><span class="tag luz">Lab 1</span><span class="tag demo">▶ demo</span><h3>Luz 2D: ambiente, radio, energía y sombras</h3></div>
+    <p class="recipe-lead">Mueve la antorcha por una habitación con cajas y pilares. Activa y desactiva <em>ambiente</em>, <em>luz</em> y <em>sombras</em>, sube la energía y observa el momento en que el ADD satura a blanco. El lab calcula la fórmula completo a baja resolución y la escala: exactamente la idea de un <em>lightmap</em>.</p>
+  </div>
+  <div class="recipe-body">
+    <div class="demo" data-demo="luz-lab">
+        <div class="screen">
+          <canvas></canvas>
+        </div>
+      <div class="demo-hint"><kbd>WASD</kbd>/<kbd>flechas</kbd> mueven la luz (o arrastra con el ratón). Prueba <strong>shadows ON/OFF</strong> y baja <strong>ambiente</strong> a 0 para ver solo el cono de luz.</div>
+      <div class="demo-bar">
+        <label>Ambiente <input type="range" data-param="ambient" min="0" max="1" step="0.01" value="0.25"></label>
+        <label>Energía <input type="range" data-param="energy" min="0.4" max="2.5" step="0.05" value="1.4"></label>
+        <label>Radio <input type="range" data-param="radius" min="40" max="150" step="1" value="110"></label>
+        <label><input type="checkbox" data-param="shadows" checked> Sombras</label>
+        <label>Color
+          <select data-param="color">
+            <option value="warm">cálido</option><option value="cool">frío</option><option value="green">verde</option>
+          </select>
+        </label>
+      </div>
+      <div class="pad" aria-hidden="true">
+        <div class="pad-dpad">
+          <button type="button" class="u" data-key="ArrowUp">▲</button>
+          <button type="button" class="l" data-key="ArrowLeft">◀</button>
+          <div class="mid"></div>
+          <button type="button" class="r" data-key="ArrowRight">▶</button>
+          <button type="button" class="d" data-key="ArrowDown">▼</button>
+        </div>
+        <span></span>
+      </div>
+    </div>
+    <div class="code-panel" data-lang="gd" data-file="antorcha.gd">
+<pre><code>extends PointLight2D
+## Antorcha que parpadea. Genera su propia textura radial (sin imágenes externas).
+## Necesita un CanvasModulate en el mismo canvas para que el ambiente sea oscuro
+## y, para sombras, LightOccluder2D con OccluderPolygon2D en las paredes.
+
+@export var base_energy: float = 1.4
+@export var flicker_amount: float = 0.18
+@export var flicker_speed: float = 10.0
+
+var _time: float = 0.0
+
+func _ready() -> void:
+    var gradient := Gradient.new()
+    gradient.set_color(0, Color(1.0, 1.0, 1.0, 1.0))
+    gradient.set_color(1, Color(1.0, 1.0, 1.0, 0.0))
+    gradient.add_point(0.55, Color(1.0, 1.0, 1.0, 0.75))
+
+    var tex := GradientTexture2D.new()
+    tex.gradient = gradient
+    tex.fill = GradientTexture2D.FILL_RADIAL
+    tex.fill_from = Vector2(0.5, 0.5)
+    tex.fill_to = Vector2(1.0, 0.5)
+    tex.width = 128
+    tex.height = 128
+
+    texture = tex
+    texture_scale = 2.4              # radio = 128 * 2.4 px / 2 (aprox.)
+    energy = base_energy
+    color = Color(1.0, 0.78, 0.48)
+    blend_mode = Light2D.BLEND_MODE_ADD
+    shadow_enabled = true
+    shadow_filter = Light2D.SHADOW_FILTER_PCF5
+    shadow_color = Color(0.0, 0.0, 0.0, 0.55)
+
+func _process(delta: float) -> void:
+    _time += delta
+    # Dos senos de frecuencia no múltiplo: parpadeo orgánico y reproducible
+    var n := 0.6 * sin(_time * flicker_speed) + 0.4 * sin(_time * flicker_speed * 2.3 + 1.7)
+    energy = base_energy + n * flicker_amount</code></pre>
+    </div>
+  </div>
+  <div class="why">
+    <h4>Por qué se hace así</h4>
+    <ul>
+      <li><strong>La textura radial es la curva de caída.</strong> Un <code>GradientTexture2D</code> radial blanco→transparente ya contiene el <em>falloff</em>; <code>energy</code> lo escala y <code>texture_scale</code> cambia el radio. No hay que tocar shaders para cambiar el alcance.</li>
+      <li><strong>Ambiente y luz son independientes.</strong> Si bajas el ambiente a 0 y la luz sigue visible, la escena es una cueva; sube el ambiente y pasa a ser una habitación de día con una vela. Esa separación es la que te da control artístico.</li>
+      <li><strong>Las sombras necesitan geometría.</strong> Un <code>LightOccluder2D</code> con un <code>OccluderPolygon2D</code> por pared; la luz proyecta sombras desde sus bordes. En el lab, cada píxel dentro del radio consulta si el segmento al foco toca una caja: misma idea, coste O(píxeles·muros).</li>
+      <li><strong>Parpadeo determinista:</strong> dos senos con frecuencias no múltiplos y un desfase; no <code>randf()</code> cada frame (vibra feo y no se repite).</li>
+      <li><strong>Coste:</strong> las luces 2D con sombras son relleno de pantalla; en móvil o many-lights baja <code>shadow_filter</code> a <code>SHADOW_FILTER_NONE</code>, reduce el radio o cambia a sprites aditivos sin sombra.</li>
+      <li><strong>Resolución del lightmap:</strong> el lab calcula a 180×110 y escala ×2. Un lightmap de baja resolución y suavizado da sombras orgánicas y cuesta 4× menos que a resolución completa.</li>
+    </ul>
+  </div>
+</article>
+
+<!-- ===================================================== luz-normal -->
+<article class="recipe luz" id="luz-normal">
+  <div class="recipe-head">
+    <div class="recipe-title-row"><span class="tag luz">Lab 2</span><span class="tag demo">▶ demo</span><h3>Normal maps: relieve falso en una pared plana</h3></div>
+    <p class="recipe-lead">La pared es un rectángulo 2D. Lo que ves es un <strong>mapa de normales</strong> procedural: cada píxel guarda hacia dónde «mira» la superficie y la luz se calcula con Lambert (<code>N·L</code>) y un brillo especular. Mueve el ratón y cambia la profundidad: la luz empieza a dar volumen.</p>
+  </div>
+  <div class="recipe-body">
+    <div class="demo" data-demo="luz-normal">
+      <div class="screen"><canvas></canvas></div>
+      <div class="demo-hint">Mueve el ratón sobre el lienzo para mover la luz. El recuadro inferior derecho muestra el <strong>normal map</strong> que el lab genera (x,y,z → RGB). Sube <strong>profundidad</strong> y <strong>especular</strong> para exagerar el relieve.</div>
+      <div class="demo-bar">
+        <label>Profundidad <input type="range" data-param="depth" min="1" max="12" step="0.5" value="5"></label>
+        <label>Ambiente <input type="range" data-param="ambient" min="0" max="0.6" step="0.01" value="0.14"></label>
+        <label>Especular <input type="range" data-param="spec" min="0" max="1" step="0.02" value="0.45"></label>
+        <label>Radio <input type="range" data-param="radius" min="50" max="220" step="2" value="150"></label>
+      </div>
+    </div>
+    <div class="code-panel" data-lang="glsl" data-file="relieve.gdshader">
+<pre><code>shader_type canvas_item;
+// Relieve procedural con mapa de normales calculado a partir de una altura.
+// En un sprite real usarías CanvasTexture.normal_texture + Light2D.height;
+// aquí se calcula todo en el fragment para ver la matemática.
+
+uniform float depth : hint_range(0.0, 12.0) = 5.0;
+uniform float ambient : hint_range(0.0, 1.0) = 0.14;
+uniform float specular : hint_range(0.0, 1.0) = 0.45;
+uniform vec2 light_pos = vec2(0.5, 0.45);   // en UV
+uniform float light_z = 0.22;               // altura de la luz en UV
+
+float height(vec2 uv) {
+    vec2 p = uv * vec2(9.0, 5.5);
+    p.x += mod(floor(p.y), 2.0) * 0.5;      // ladrillos alternados
+    vec2 f = fract(p);
+    float edge = min(min(f.x, 1.0 - f.x), min(f.y, 1.0 - f.y));
+    return 0.2 + 0.55 * smoothstep(0.0, 0.12, edge);   // mortero y bisel
+}
+
+vec3 normal_at(vec2 uv) {
+    vec2 e = vec2(0.0015, 0.0);
+    float hx = height(uv + e.xy) - height(uv - e.xy);
+    float hy = height(uv + e.yx) - height(uv - e.yx);
+    return normalize(vec3(-hx * depth, -hy * depth, 1.0));
+}
+
+void fragment() {
+    vec2 uv = UV;
+    vec3 n = normal_at(uv);
+    vec3 albedo = texture(TEXTURE, uv).rgb;     // ladrillo dibujado en el sprite
+
+    vec2 d = light_pos - uv;
+    float dist = length(d);
+    float atten = pow(clamp(1.0 - dist / 0.55, 0.0, 1.0), 2.0);
+    vec3 L = normalize(vec3(d, light_z));
+    float ndl = max(dot(n, L), 0.0);
+
+    vec3 H = normalize(L + vec3(0.0, 0.0, 1.0)); // half-vector (vista +Z)
+    float sp = pow(max(dot(n, H), 0.0), 26.0) * specular * atten;
+
+    vec3 lit = albedo * (ambient + ndl * atten * 1.55) + vec3(1.0, 0.94, 0.84) * sp;
+    COLOR = vec4(lit, 1.0);
+}</code></pre>
+    </div>
+  </div>
+  <div class="why">
+    <h4>Por qué se hace así</h4>
+    <ul>
+      <li><strong>La normal es la derivada de la altura.</strong> Si subes el píxel de la izquierda más que el de la derecha, la superficie «mira» hacia la izquierda: <code>n = normalize(-dh/dx, -dh/dy, 1)</code>. El shader hace eso con dos diferencias finitas; en arte, el normal map se pinta o se hornea.</li>
+      <li><strong>Lambert + especular bastan.</strong> Difuso <code>max(N·L, 0)</code> da el volumen; el <em>half-vector</em> <code>normalize(L + V)</code> con <code>pow(…, 26)</code> da el brillo que hace «mojado» o «cerámico» al material. El specular es lo que más vende el relieve.</li>
+      <li><strong>La profundidad es un multiplicador artístico.</strong> <code>depth = 0</code> equivale a una pared plana; <code>depth = 12</code> exagera. No hay valor «físico»: se elige a ojo.</li>
+      <li><strong>En Godot 2D:</strong> el motor puede usar <code>CanvasTexture</code> (con <code>normal_texture</code>) y <code>Light2D.height</code> para iluminar sprites con normales; el shader del panel sirve cuando quieres control total o un efecto procedural.</li>
+      <li><strong>Coste:</strong> 180×110 = ~20k píxeles por frame; a pantalla completa se nota. Limita el shader a la zona iluminada, usa texturas de normal precalculadas o baja resolución.</li>
+    </ul>
+  </div>
+</article>
+
+<!-- ===================================================== luz-dither -->
+<article class="recipe luz" id="luz-dither">
+  <div class="recipe-head">
+    <div class="recipe-title-row"><span class="tag luz">Lab 3</span><span class="tag demo">▶ demo</span><h3>Dithering y paletas: luz con 4 colores</h3></div>
+    <p class="recipe-lead">Sin alfa, sin degradados y con 4 colores (Game Boy) se puede iluminar una escena entera. La clave es el <strong>dithering ordenado</strong>: en lugar de un valor continuo, comparas la luz con una matriz de Bayer 4×4 y decides entre dos colores de la paleta. Es el mismo truco que <code>fillp</code> en PICO-8, generalizado.</p>
+  </div>
+  <div class="recipe-body">
+    <div class="demo" data-demo="luz-dither">
+      <div class="screen"><canvas></canvas></div>
+      <div class="demo-hint">Mueve el ratón para la antorcha. Cambia la <strong>hora</strong> (día → atardecer → noche), la <strong>paleta</strong> y desactiva el <strong>dither</strong> para comparar: los bordes del halo se vuelven escalones duros.</div>
+      <div class="demo-bar">
+        <label>Hora <input type="range" data-param="time" min="0" max="1" step="0.01" value="0.55"></label>
+        <label>Radio <input type="range" data-param="radius" min="20" max="120" step="1" value="70"></label>
+        <label>Ambiente <input type="range" data-param="ambient" min="0" max="0.6" step="0.01" value="0.2"></label>
+        <label><input type="checkbox" data-param="dither" checked> Dither</label>
+        <label>Paleta
+          <select data-param="palette">
+            <option value="gameboy">Game Boy · 4</option><option value="pico">PICO-8 · 8</option><option value="sepia">Sepia · 4</option>
+          </select>
+        </label>
+      </div>
+    </div>
+    <div class="code-panel" data-lang="glsl" data-file="retro_dither.gdshader">
+<pre><code>shader_type canvas_item;
+// Dither ordenado 4x4 (Bayer) contra una paleta fija.
+// Un sprite con la escena "a color" se reduce a la paleta del juego.
+
+// En Godot los uniforms array NO pueden tener valor por defecto: la paleta
+// va como const (cámbiala por la de tu juego o pásala con set_shader_parameter
+// usando un uniform sin inicializar).
+const vec3 PALETTE[4] = vec3[4](
+    vec3(0.059, 0.220, 0.059),   // #0f380f
+    vec3(0.188, 0.384, 0.188),   // #306230
+    vec3(0.545, 0.675, 0.059),   // #8bac0f
+    vec3(0.608, 0.737, 0.059)    // #9bbc0f
+);
+uniform float dither_strength : hint_range(0.0, 64.0) = 22.0;
+
+const float BAYER[16] = float[16](
+     0.0,  8.0,  2.0, 10.0,
+    12.0,  4.0, 14.0,  6.0,
+     3.0, 11.0,  1.0,  9.0,
+    15.0,  7.0, 13.0,  5.0
+);
+
+void fragment() {
+    vec3 c = texture(TEXTURE, UV).rgb * COLOR.rgb;   // color de la escena
+    ivec2 p = ivec2(mod(FRAGCOORD.xy, 4.0));
+    float threshold = (BAYER[p.y * 4 + p.x] + 0.5) / 16.0 - 0.5;
+    c += vec3(threshold * dither_strength / 255.0);  // desplaza el color antes de buscar
+
+    float best = 1e9;
+    vec3 chosen = PALETTE[0];
+    for (int i = 0; i < 4; i++) {
+        float d = distance(c, PALETTE[i]);
+        if (d < best) { best = d; chosen = PALETTE[i]; }
+    }
+    COLOR = vec4(chosen, 1.0);
+}</code></pre>
+    </div>
+  </div>
+  <div class="why">
+    <h4>Por qué se hace así</h4>
+    <ul>
+      <li><strong>Bayer 4×4 es una matriz de umbrales.</strong> Ordena 16 niveles de 0..15 en una cuadrícula 4×4. Al añadir <code>(bayer/16 − 0.5) · fuerza</code> antes de buscar el color más cercano, un degradado se convierte en un patrón de puntos estable (no parpadea con la cámara).</li>
+      <li><strong>Ordenación 2×2 → 4×4 → 8×8:</strong> menos resolución y menos colores admiten tramas más gruesas. La matriz de 2×2 da 4 niveles, la de 4×4 da 16; suavidad a costa de textura visible.</li>
+      <li><strong>No es lo mismo que «posterizar».</strong> Sin dither, la luz se corta en bandas (escalones); con dither, las bandas se mezclan visualmente a distancia. En el lab se ve al desmarcar la casilla.</li>
+      <li><strong>PICO-8 lo hace con hardware:</strong> <code>fillp(0x33cc)</code> es un patrón 4×4 de damero entre dos colores; <code>pal(tabla, 1)</code> recolorea todo el frame por paleta. El fundido y la noche salen de ahí, no de un shader.</li>
+      <li><strong>Coste:</strong> la búsqueda de paleta es O(colores). Con 4-8 colores es trivial; con 64 colores se precalcula una LUT o se cuantiza por canal. El lab corre a 30 fps y 180×110.</li>
+    </ul>
+  </div>
+  <div class="callout tip">
+    <span class="ct">PICO-8: el mismo efecto sin shader</span>
+    <p>Para luz retro en PICO-8 usa <code>pal(tabla,1)</code> como post-proceso de pantalla y <code>fillp()</code> para halos y sombras: capas de círculos cada vez más densos (p25 → p50 → p75 → sólido). Código y demo en <a href="pico8.html#p8-pal">Luz 1: paleta de pantalla</a> y <a href="pico8.html#p8-fillp">Luz 2: tramas y dithering</a>.</p>
+  </div>
+</article>
+
+<!-- ===================================================== luz-sombras -->
+<article class="recipe luz" id="luz-sombras">
+  <div class="recipe-head">
+    <div class="recipe-title-row"><span class="tag luz">Pipeline</span><h3>Sombras, glow, blend modes y luz como gameplay</h3></div>
+    <p class="recipe-lead">La luz en 2D es una capa de composición. Ordena las capas, elige el modo de mezcla y decide qué partes de la luz son «decorado» y cuáles son <strong>reglas de juego</strong> (visión, sigilo, oscuridad).</p>
+  </div>
+  <div class="loop-flow">
+    <div class="step"><b>1</b>Albedo (sprites, tiles)</div><span class="arr">→</span>
+    <div class="step"><b>2</b>Ambiente (CanvasModulate)</div><span class="arr">→</span>
+    <div class="step"><b>3</b>Luces (ADD) + oclusores</div><span class="arr">→</span>
+    <div class="step"><b>4</b>Emisivos / glow</div><span class="arr">→</span>
+    <div class="step"><b>5</b>UI (CanvasLayer, sin luz)</div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Pieza</th><th>Qué hace</th><th>Godot 4 (2D)</th><th>PICO-8 / retro</th><th>Cuidado</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Ambiente</strong></td><td>Multiplica todo el canvas por un color base</td><td><code>CanvasModulate.color</code></td><td><code>pal(tabla,1)</code> (paleta de pantalla)</td><td>No afecta a <code>CanvasLayer</code> (UI) ni al color de fondo del viewport</td></tr>
+        <tr><td><strong>Luz puntual</strong></td><td>Suma un halo radial con caída</td><td><code>PointLight2D</code> + textura radial; <code>energy</code>, <code>texture_scale</code></td><td>Remapeo de paleta + <code>fillp</code></td><td>Se satura a blanco al sumar varias; cuesta relleno de pantalla</td></tr>
+        <tr><td><strong>Luz direccional</strong></td><td>Sol/luna con ángulo constante</td><td><code>DirectionalLight2D</code></td><td>Paleta + trama fija</td><td>No es una «cámara de luz»; no proyecta sombras de forma realista por sí sola</td></tr>
+        <tr><td><strong>Sombras</strong></td><td>Rayos bloqueados por geometría</td><td><code>LightOccluder2D</code> + <code>OccluderPolygon2D</code>; <code>shadow_enabled</code></td><td>Sprites/tramas de sombra pintados; sin oclusión real</td><td>Bordes duros; suaviza con <code>shadow_filter</code> o resolución de lightmap</td></tr>
+        <tr><td><strong>Modos de mezcla</strong></td><td>ADD suma (luces); SUB resta (sombras); MIX mezcla</td><td><code>Light2D.blend_mode</code>: <code>ADD</code> · <code>SUB</code> · <code>MIX</code></td><td>No hay blend: se simula con paletas</td><td>No existe <code>MULTIPLY</code> en <code>Light2D</code>; usa el ambiente</td></tr>
+        <tr><td><strong>Glow / bloom</strong></td><td>Los píxeles muy brillantes «sangran»</td><td>WorldEnvironment + glow con <code>rendering/viewport/hdr_2d = true</code></td><td>Capas aditivas de sprite / <code>fillp</code></td><td>No disponible en el renderer Compatibility; coste de GPU</td></tr>
+        <tr><td><strong>Emisivos</strong></td><td>Objetos que «brillan» por sí mismos</td><td>Sprite con material de mezcla ADD o shader con <code>COLOR.rgb +=</code></td><td>Color claro fijo + halo <code>fillp</code></td><td>Contrasta con la luz real: un emisivo no se oscurece con el ambiente</td></tr>
+        <tr><td><strong>Pixel snapping</strong></td><td>Mantener luces a la rejilla del pixel art</td><td>Shader sobre el objeto iluminado que redondea <code>LIGHT_VERTEX</code> y <code>SHADOW_VERTEX</code></td><td>Nativo: todo es 128×128</td><td>Redondear <code>LIGHT_VERTEX</code> da aspecto retro; el resto del motor sigue suave</td></tr>
+        <tr><td><strong>Luz de gameplay</strong></td><td>Visibilidad, sigilo, antorchas que se apagan</td><td>Área de luz + <code>RayCast2D</code>/<code>intersect_ray</code> para línea de visión</td><td>Comparar columnas/píxeles del mapa</td><td>Separa la luz «visual» de la «de reglas»: pueden ser sistemas distintos</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="recipe-body text" style="margin-top:14px">
+    <div class="prose">
+      <h4>Pipeline de capas recomendado</h4>
+      <ol>
+        <li><strong>Fondo y mundo</strong> con albedo y sin luz.</li>
+        <li><strong>Ambiente</strong> (<code>CanvasModulate</code>) con un color frío oscuro.</li>
+        <li><strong>Luces</strong>: primero la principal (jugador/antorcha), luego secundarias (ventanas, estrellas), con <code>energy</code> decreciente.</li>
+        <li><strong>Oclusores</strong> solo en muros y objetos que deben bloquear.</li>
+        <li><strong>Emisivos y partículas</strong> encima; el glow si el presupuesto lo permite.</li>
+        <li><strong>UI</strong> en un <code>CanvasLayer</code> para que ni el ambiente ni la luz la toquen.</li>
+      </ol>
+      <h4>Shader de snapping para pixel art</h4>
+      <p>Ponlo como material del objeto iluminado: redondea la posición de la luz y de la sombra a la rejilla de píxeles, sin tocar el resto de la pantalla.</p>
+    </div>
+    <div class="code-panel" data-lang="glsl" data-file="pixel_snap.gdshader">
+<pre><code>shader_type canvas_item;
+// Fuerza la luz y las sombras a la rejilla de píxeles (pixel art).
+uniform float pixel_size = 4.0;
+
+void fragment() {
+    LIGHT_VERTEX.xy = floor(LIGHT_VERTEX.xy / pixel_size) * pixel_size;
+    SHADOW_VERTEX = floor(SHADOW_VERTEX / pixel_size) * pixel_size;
+    COLOR = texture(TEXTURE, UV);
+}</code></pre>
+    </div>
+  </div>
+  <div class="why">
+    <h4>Por qué se hace así</h4>
+    <ul>
+      <li><strong>La UI no debe iluminarse.</strong> Un <code>CanvasLayer</code> es otro canvas: <code>CanvasModulate</code> y las luces no lo alcanzan. Si tu HUD se vuelve ilegible de noche, es que está en el canvas del mundo.</li>
+      <li><strong>Sombras «baratas» primero:</strong> una sombra pintada (un sprite con trama o un polígono oscuro semitransparente) cuesta casi nada y en pixel art suele verse mejor que una sombra geométrica. Usa oclusores cuando la luz se mueve o el escenario es dinámico.</li>
+      <li><strong>El blend define el género visual:</strong> ADD = magia, neón, antorchas; SUB = oscuridad que recorta; MIX = interiores suaves. Mezclar ADD y SUB en la misma escena requiere bajar energía o trabajar con HDR/tonemap para no quemar.</li>
+      <li><strong>Glow no es luz.</strong> El bloom es un post-proceso de los píxeles brillantes; úsalo para el «aire» de lámparas y balas mágicas, no para iluminar el suelo. En <code>Compatibility</code> no está disponible.</li>
+      <li><strong>El mismo diseño puede jugarse:</strong> si la luz define lo que ves (Cave Diver, sigilo, antorchas limitadas), se convierte en mecánica. Trátala como parte del <a href="loops.html">loop</a>, no solo como decorado.</li>
+    </ul>
+  </div>
+</article>
+
+<!-- ===================================================== luz-tecnicas -->
+<article class="recipe luz" id="luz-tecnicas">
+  <div class="recipe-head">
+    <div class="recipe-title-row"><span class="tag luz">Catálogo</span><h3>Catálogo de técnicas de iluminación</h3></div>
+    <p class="recipe-lead">Elige por presupuesto y por estilo. Todas se combinan; casi ninguna es obligatoria.</p>
+  </div>
+  <div class="table-wrap">
+    <table class="mini-table">
+      <thead><tr><th>Técnica</th><th>Cuándo usarla</th><th>Coste</th><th>Dónde verla</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Paleta de pantalla</strong></td><td>Hora del día, atardecer, flash de daño, fundidos, PICO-8 o retro con paleta fija</td><td>Muy bajo (lookup)</td><td><a href="pico8.html#p8-pal">PICO-8 · PAL</a> · <a href="godot.html#gd-shaders">shader de flash</a></td></tr>
+        <tr><td><strong>Ambiente + luz aditiva</strong></td><td>Interiores, mazmorras, noche, cualquier 2D con luces</td><td>Bajo-medio</td><td>Lab 1 · <a href="godot.html#gd-lighting">Godot luz 2D</a></td></tr>
+        <tr><td><strong>Oclusores y sombras</strong></td><td>Luz que debe ser bloqueada por paredes/columnas</td><td>Medio (relleno por sombra)</td><td>Lab 1 · <a href="godot.html#gd-lighting">Godot luces y sombras</a></td></tr>
+        <tr><td><strong>Normal maps</strong></td><td>Relieve en sprites/tiles (ladrillos, corteza, tela, agua)</td><td>Medio (shader + normal)</td><td>Lab 2</td></tr>
+        <tr><td><strong>Dithering / paleta</strong></td><td>Estilo Game Boy / PICO-8, limitar colores, transiciones suaves sin alfa</td><td>Bajo-medio</td><td>Lab 3 · <a href="pico8.html#p8-fillp">fillp</a></td></tr>
+        <tr><td><strong>Glow / bloom</strong></td><td>Neón, magia, lámparas, balas (mundo con HDR)</td><td>Medio-alto (GPU)</td><td><a href="godot.html#gd-shaders">Shaders</a></td></tr>
+        <tr><td><strong>Emisivos aditivos</strong></td><td>Chispas, ojos de monstruo, luciérnagas sin shader</td><td>Bajo</td><td>Lab 1 (llama) · Godot <code>CanvasItemMaterial</code> blend Add</td></tr>
+        <tr><td><strong>Snap de pixel art</strong></td><td>Luces suaves pero píxeles nítidos</td><td>Bajo</td><td>Sección sombras</td></tr>
+        <tr><td><strong>Sombra pintada</strong></td><td>Estático, pixel art, sin presupuesto de sombras</td><td>Muy bajo</td><td><a href="pico8.html#p8-fillp">fillp / sprites</a></td></tr>
+        <tr><td><strong>Linterna / cono de visión</strong></td><td>Sigilo, terror, cuevas</td><td>Medio (raycast + luz)</td><td><a href="fisica.html#fisica-colisiones">Raycasts</a> + Lab 1</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="why">
+    <h4>Por qué esta tabla importa</h4>
+    <ul>
+      <li><strong>La luz se diseña desde la legibilidad:</strong> primero que el jugador distinga lo que importa (sí mismo, peligros, salida), luego la atmósfera. Un nivel precioso donde no ves al enemigo es un error de luz.</li>
+      <li><strong>Las técnicas retro no son inferiores:</strong> en una resolución pequeña, dithering y paleta dan coherencia visual sin coste y sin «look de motor».</li>
+      <li><strong>Combina poco:</strong> normalmente necesitas ambiente + 1 sistema de luces + 1 recurso (sombras o paleta). Añadir glow, normal maps y sombras dinámicas a la vez es señal de que el presupuesto se va a ir en luces.</li>
+    </ul>
+  </div>
+</article>
+
+<!-- ===================================================== luz-gotchas -->
+<article class="recipe luz" id="luz-gotchas">
+  <div class="recipe-head">
+    <div class="recipe-title-row"><span class="tag luz">Trampas</span><h3>Errores frecuentes y rendimiento</h3></div>
+    <p class="recipe-lead">Lo que rompe las luces o se come el frame budget.</p>
+  </div>
+  <div class="recipe-body text">
+    <div class="prose">
+      <h4>Los 8 fallos clásicos</h4>
+      <ol>
+        <li><strong>UI iluminada:</strong> el HUD está en el canvas del mundo. Muévelo a <code>CanvasLayer</code>.</li>
+        <li><strong>Fondo invisible:</strong> el color de fondo del viewport no recibe <code>CanvasModulate</code>; pon un sprite/tilemap.</li>
+        <li><strong>Todo blanco:</strong> demasiadas luces ADD o <code>energy</code> alta. Baja energía, satura los colores y trabaja con el ambiente.</li>
+        <li><strong>La luz atraviesa paredes:</strong> falta <code>LightOccluder2D</code> (o el polígono está vacío / mal orientado).</li>
+        <li><strong><code>shadow_filter</code> caro:</strong> PCF13 en muchas luces y móvil no se sostiene. <code>SHADOW_FILTER_NONE</code> para pixel art.</li>
+        <li><strong>Pixel art «borroso»:</strong> luces a resolución completa del mundo reducida por el viewport. Snap de <code>LIGHT_VERTEX</code> o renderiza el mundo a baja resolución.</li>
+        <li><strong>Normal maps invertidos:</strong> la luz parece venir del lado contrario (signo de la derivada o convención de ejes Y). Comprueba con una esfera/test que N apunte fuera.</li>
+        <li><strong>Depender del color*:</strong> cambiar la luz no debe cambiar las reglas. Separa la luz visual de la lógica (raycasts, radios de detección).</li>
+      </ol>
+      <h4>Presupuesto</h4>
+      <ul>
+        <li>1 luz principal + 2-4 secundarias visibles a la vez suele bastar. Las lejanas, sin sombra.</li>
+        <li>Lightmaps a media resolución (como el Lab 1) = 4× menos píxeles y mejor rendimiento.</li>
+        <li>En PICO-8, la paleta de pantalla y <code>fillp</code> cuestan muy poco; úsalos como capa de salida.</li>
+      </ul>
+      <h4>Verificación</h4>
+      <p>Prueba la escena en blanco y negro (desatura el dibujo o mira una captura en gris): si ahí no se distingue el camino, la luz está tapando un problema de composición. Mide en el móvil más lento que tengas antes de añadir sombras a todo.</p>
+    </div>
+    <div class="code-panel" data-lang="text" data-file="checklist-luz.txt">
+<pre><code>[ ] El HUD está en CanvasLayer y no se oscurece.
+[ ] El suelo/fondo es un Sprite2D o TileMapLayer (no el color del viewport).
+[ ] Ambiente + luz se pueden activar por separado y la escena sigue legible.
+[ ] Cada pared que debe bloquear tiene LightOccluder2D con polígono.
+[ ] shadow_filter es NONE en pixel art y se probó en móvil.
+[ ] Energía total sin saturar a blanco; el personaje se distingue de las luces.
+[ ] Normal maps: comprobado que la luz sale del lado correcto.
+[ ] Paleta/dither (si aplica) probado con la escena en movimiento.
+[ ] Reglas de juego no dependen del color dibujado (raycasts o área aparte).
+[ ] Presupuesto: máximo de luces dinámicas visibles documentado.</code></pre>
+    </div>
+  </div>
+  <div class="callout tip">
+    <span class="ct">Siguiente paso</span>
+    <p>Lleva el lab a un motor real: monta la escena de <a href="godot.html#gd-lighting">Godot · Luz 2D y sombras</a> o reproduce <a href="pico8.html#p8-fillp">fillp</a>. Después diseña una escena con un objetivo de gameplay que dependa de la luz (una llave en la oscuridad, un guardia con linterna) y pruébala con alguien que no conozca el nivel.</p>
+  </div>
+</article>
+
+<div class="callout info">
+  <span class="ct">Fuentes de esta página</span>
+  <p>Modelo de luz, luces 2D, sombras y blend modes: <a href="https://docs.godotengine.org/en/stable/tutorials/2d/2d_lights_and_shadows.html">Godot Docs · 2D lights and shadows</a>, <a href="https://docs.godotengine.org/en/stable/classes/class_light2d.html">Light2D</a> y <a href="https://docs.godotengine.org/en/stable/classes/class_pointlight2d.html">PointLight2D</a>. Shaders: <a href="https://docs.godotengine.org/en/stable/tutorials/shaders/your_first_shader/your_first_2d_shader.html">Your first 2D shader</a>, <a href="https://docs.godotengine.org/en/stable/tutorials/shaders/shader_reference/canvas_item_shader.html">canvas_item shader reference</a> y <a href="https://docs.godotengine.org/en/stable/tutorials/shaders/shader_reference/shading_language.html">shading language</a>. Iluminación clásica (Lambert, half-vector, normal maps): <a href="https://learnopengl.com/Lighting/Basic-Lighting">LearnOpenGL · Basic Lighting</a>. Técnicas retro (paleta de pantalla, <code>fillp</code>, <code>palt</code>): <a href="https://www.lexaloffle.com/dl/docs/pico-8_manual.html">Manual de PICO-8 v0.2.7</a> y las recetas <a href="pico8.html#p8-pal">PAL</a> / <a href="pico8.html#p8-fillp">FILLP</a>. Los labs y sus fórmulas son implementación propia para esta guía.</p>
+</div>

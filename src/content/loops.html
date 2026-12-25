@@ -1,0 +1,452 @@
+<section class="page-hero" id="loops" style="--page-accent: var(--loop)">
+  <div class="crumb"><a href="index.html">Guía</a> / Fundamentos · diseño</div>
+  <h1>Gameplay loops</h1>
+  <p class="lead">Un juego es un bucle que el jugador quiere repetir. El <strong>core loop</strong> es la vuelta corta (acción → feedback → recompensa → cambio de estado), y alrededor de él se anidan bucles de sesión, de progresión y sociales. Si entiendes ese bucle y sabes dónde duele, puedes diseñar, diagnosticar y arreglar juegos. Aquí tienes la anatomía, un explorador por géneros, un <strong>simulador jugable</strong> y curvas de pacing.</p>
+  <div class="steps-pill">
+    <span><b>2</b> labs interactivos</span><span><b>6</b> géneros navegables</span><span><b>core loop</b> → <b>meta loop</b></span><span><b>curvas de pacing</b></span><span><b>7</b> antipatrones</span>
+  </div>
+</section>
+
+<!-- ===================================================== loops-anatomia -->
+<article class="recipe loop" id="loops-anatomia">
+  <div class="recipe-head">
+    <div class="recipe-title-row"><span class="tag loop">Anatomía</span><h3>Qué es un loop (y qué no)</h3></div>
+    <p class="recipe-lead">La palabra «loop» se usa para dos cosas distintas. Conviene no mezclarlas: el <strong>engine loop</strong> es el bucle de código que procesa input, actualiza y renderiza; el <strong>core loop</strong> es el ciclo de acciones significativas que el jugador repite. Aquí hablamos del segundo, pero el primero es lo que lo hace posible.</p>
+  </div>
+  <div class="recipe-body text">
+    <div class="prose">
+      <h4>Las dos acepciones</h4>
+      <ul>
+        <li><strong>Game loop / engine loop (programación):</strong> «Un game loop corre continuamente durante el juego. En cada vuelta procesa input sin bloquear, actualiza el estado y renderiza; mide el tiempo para controlar el ritmo» (<a href="https://gameprogrammingpatterns.com/game-loop.html">Robert Nystrom, <em>Game Programming Patterns</em></a>). En Godot lo llevan <code>_process</code> y <code>_physics_process</code>; en PICO-8, <code>_update</code> y <code>_draw</code>.</li>
+        <li><strong>Core loop (diseño):</strong> «el ciclo más pequeño de acciones significativas que se repite en un juego» (<a href="https://gamedesign.gg/glossary/core-loop/">GameDesign.gg</a>). Josh Bycer lo define como el sistema principal que el jugador va a estar haciendo (<a href="https://www.gamedeveloper.com/design/the-importance-of-a-well-defined-core-gameplay-loop">Game Developer, 2020</a>) y se mide en <strong>minutos</strong>, no en horas.</li>
+      </ul>
+      <h4>La vuelta mínima</h4>
+      <div class="loop-flow">
+        <div class="step"><b>1 · Acción</b>El jugador hace algo</div><span class="arr">→</span>
+        <div class="step"><b>2 · Feedback</b>El juego responde ya</div><span class="arr">→</span>
+        <div class="step"><b>3 · Recompensa</b>Recurso, punto, avance</div><span class="arr">→</span>
+        <div class="step"><b>4 · Inversión</b>Gastar para mejorar</div><span class="arr">→</span>
+        <div class="step"><b>5 · Progresión</b>Nuevo estado / opción</div>
+      </div>
+      <p>No todos los juegos tienen los cinco pasos con recursos: en un puzzle, la «recompensa» es entender la regla y la «progresión» es una habitación nueva. Lo que no puede faltar es <strong>acción + feedback + una razón para volver a actuar</strong>.</p>
+      <h4>Loops anidados</h4>
+      <p>Daniel Cook lo describió como fractal: sus loops aparecen «a múltiples niveles y frecuencias» a lo largo de un juego, y los anidados se alimentan entre sí (<a href="https://lostgarden.com/2012/04/30/loops-and-arcs/">Loops and Arcs, 2012</a>).</p>
+      <div class="table-wrap">
+        <table class="mini-table">
+          <thead><tr><th>Capa</th><th>Duración</th><th>Pregunta del jugador</th><th>Ejemplo (Lunar Lander del zine)</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Momento a momento</strong></td><td>1-10 s</td><td>¿Qué hago ahora?</td><td>Pulsar empuje para frenar la caída</td></tr>
+            <tr><td><strong>Core loop</strong></td><td>10 s - 2 min</td><td>¿Cómo gano esta vuelta?</td><td>Aterrizar suave en la plataforma → YOU WIN</td></tr>
+            <tr><td><strong>Sesión</strong></td><td>5-30 min</td><td>¿Qué hago hoy?</td><td>Probar una nave, otro terreno, mejorar el timing</td></tr>
+            <tr><td><strong>Meta / progresión</strong></td><td>días-semanas</td><td>¿Por qué vuelvo mañana?</td><td>Dominar el control, desbloquear variantes, marcas personales</td></tr>
+            <tr><td><strong>Social / colección</strong></td><td>semanas-meses</td><td>¿Por qué lo comparto?</td><td>Publicar el cart en la BBS, comparar puntuaciones (si existe)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h4>Loops vs arcos</h4>
+      <p>Cook diferencia <strong>loop</strong> (se repite y entrega valor al ejercitarse) y <strong>arc</strong>, que define como «un loop roto del que sales inmediatamente» (<em>“an arc is a broken loop you exit immediately”</em>; p. ej. una cinemática o un nivel narrativo). Un juego necesita los dos: loops para la maestría y el valor recurrente; arcos para la sorpresa y la información pre-procesada. Si todo es loop, se vuelve rutina; si todo es arco, no hay juego.</p>
+      <h4>Core loop ≠ feedback loop</h4>
+      <p>Un <strong>feedback loop</strong> es la regla por la que la salida de un ciclo cambia su propia entrada: positivo (amplifica ventaja: «el que va delante consigue más») o negativo (la frena: «el que va detrás recibe ayudas»). Machinations lo resume así: el core loop es el ciclo de acciones que el jugador repite; el feedback loop describe cómo tu salida cambia tu entrada. El <a href="mecanicas.html#mec-push">riesgo-recompensa</a> y el <a href="incrementales.html#inc-patrones">crecimiento exponencial</a> son feedback loops dentro de un loop.</p>
+    </div>
+    <div class="code-panel" data-lang="js" data-file="core-loop.js">
+<pre><code>// El core loop como bucle de código (independiente del motor)
+// NO es el engine loop: es la lógica de la acción repetible del juego.
+
+function tick(game, dt) {
+  // 1. ENTRADA → acción significativa
+  const action = game.readIntent();        // "saltar", "disparar", "comprar"
+  const result = game.rules.apply(action); // 2. SIMULACIÓN determinista
+
+  // 3. FEEDBACK inmediato: el jugador debe saber QUÉ pasó
+  if (result.changed) {
+    game.present(result);                  // animación, sonido, partícula
+  }
+
+  // 4. RECOMPENSA → 5. INVERSIÓN → PROGRESIÓN
+  if (result.earned > 0) {
+    game.wallet.add(result.earned);
+    game.progress.record(result.earned);   // contadores, logros, desbloqueos
+  }
+  if (action.type === "buy" && game.wallet.canAfford(action.cost)) {
+    game.wallet.spend(action.cost);
+    game.progress.upgrade(action.kind);    // cambia el estado de cara al futuro
+  }
+
+  // 6. ¿Por qué volver a actuar? El nuevo estado debe abrir una decisión
+  //    (otro enemigo, otra mejora, otra habitación). Si no, el loop se agota.
+  game.clock.advance(dt);
+}</code></pre>
+    </div>
+  </div>
+  <div class="why">
+    <h4>Por qué se hace así</h4>
+    <ul>
+      <li><strong>El loop es un argumento:</strong> acción → consecuencia → recompensa → nueva decisión. Si una de esas flechas falta, el jugador no vuelve.</li>
+      <li><strong>La recompensa debe cambiar el estado futuro,</strong> no solo el marcador. Puntos que no compran nada o dinero que no abre opciones son «número que sube» sin loop.</li>
+      <li><strong>Los loops anidados explican la retención:</strong> el momento-a-momento da diversión; la sesión da un objetivo; la meta da una razón para volver. Si la meta es débil, el juego es bueno 10 minutos y se olvida.</li>
+      <li><strong>El diseño no se mide en horas de contenido,</strong> se mide en «una vuelta más». Si tu loop es divertido 30 segundos, multiplica contenido; si no, añadir contenido no arregla nada.</li>
+      <li><strong>Referencia de lectura:</strong> Cook (<a href="https://lostgarden.com/2021/03/13/the-chemistry-of-game-design-2/">Chemistry of Game Design</a>) explica el loop de interacción de 5 pasos (decisión → acción → simulación → feedback → modelado) y cómo un loop bien enseñado se encadena con el siguiente; también habla del <em>grind</em> como un loop ya dominado sin valor nuevo.</li>
+    </ul>
+  </div>
+</article>
+
+<!-- ===================================================== loops-explorer -->
+<article class="recipe loop" id="loops-explorer">
+  <div class="recipe-head">
+    <div class="recipe-title-row"><span class="tag loop">Explorador</span><h3>Loops anidados por género</h3></div>
+    <p class="recipe-lead">Elige un género para ver sus tres capas de loop, el ejemplo canónico y la pregunta de diseño que más lo rompe. Es una guía de lectura, no una plantilla cerrada: casi todo juego mezcla dos o tres géneros.</p>
+  </div>
+  <div class="tabs" data-tabs>
+    <div class="tab-bar" role="tablist" aria-label="Géneros">
+      <button type="button" class="tab-btn active" role="tab" data-tab="arcade" aria-selected="true">Arcade</button>
+      <button type="button" class="tab-btn" role="tab" data-tab="plataformas" aria-selected="false">Plataformas / aventura</button>
+      <button type="button" class="tab-btn" role="tab" data-tab="roguelike" aria-selected="false">Roguelike / roguelite</button>
+      <button type="button" class="tab-btn" role="tab" data-tab="incremental" aria-selected="false">Incremental / idle</button>
+      <button type="button" class="tab-btn" role="tab" data-tab="rpg" aria-selected="false">RPG / narrativa</button>
+      <button type="button" class="tab-btn" role="tab" data-tab="puzzle" aria-selected="false">Puzzle</button>
+    </div>
+
+    <div class="tab-panel active" data-panel="arcade">
+      <p><strong>Ejemplos:</strong> Space Invaders, Tetris, Lunar Lander, shmups en general.</p>
+      <div class="loop-flow">
+        <div class="step"><b>Momento</b>mover/esquivar</div><span class="arr">→</span>
+        <div class="step"><b>Core</b>ronda → puntuación → muerte</div><span class="arr">→</span>
+        <div class="step"><b>Sesión</b>superar tu marca</div><span class="arr">→</span>
+        <div class="step"><b>Meta</b>dominar patrones</div>
+      </div>
+      <div class="table-wrap"><table class="mini-table"><tbody>
+        <tr><th>Recompensa</th><td>Puntuación inmediata + puntuación máxima personal.</td></tr>
+        <tr><th>Riesgo de diseño</th><td>Que la primera ronda no sea divertida; recompensar solo «aguantar» en vez de leer patrones.</td></tr>
+        <tr><th>Pregunta clave</th><td>¿El jugador mejora porque aprende, o porque la máquina le da más vidas?</td></tr>
+      </tbody></table></div>
+    </div>
+
+    <div class="tab-panel" data-panel="plataformas">
+      <p><strong>Ejemplos:</strong> Super Mario Bros., Celeste, Metroidvanias.</p>
+      <div class="loop-flow">
+        <div class="step"><b>Momento</b>saltar, correr, atacar</div><span class="arr">→</span>
+        <div class="step"><b>Core</b>sala → obstáculo → checkpoint</div><span class="arr">→</span>
+        <div class="step"><b>Sesión</b>zona → habilidad → nueva ruta</div><span class="arr">→</span>
+        <div class="step"><b>Meta</b>exploración / 100%</div>
+      </div>
+      <div class="table-wrap"><table class="mini-table"><tbody>
+        <tr><th>Recompensa</th><td>Paso seguro (checkpoint), objeto, nueva habilidad que abre el mapa.</td></tr>
+        <tr><th>Riesgo de diseño</th><td>Castigar con mucho retroceso; checkpoints o asistencias mal calibradas (ver <a href="movimiento.html#mov-lab">movimiento</a>).</td></tr>
+        <tr><th>Pregunta clave</th><td>¿Cada sala enseña algo nuevo o solo repite un obstáculo?</td></tr>
+      </tbody></table></div>
+    </div>
+
+    <div class="tab-panel" data-panel="roguelike">
+      <p><strong>Ejemplos:</strong> The Binding of Isaac, Hades, Slay the Spire, Spelunky.</p>
+      <div class="loop-flow">
+        <div class="step"><b>Momento</b>habitación → decisión</div><span class="arr">→</span>
+        <div class="step"><b>Run</b>build → jefe → muerte/victoria</div><span class="arr">→</span>
+        <div class="step"><b>Meta</b>desbloqueos y maestría</div><span class="arr">→</span>
+        <div class="step"><b>Nueva run</b>más opciones</div>
+      </div>
+      <div class="table-wrap"><table class="mini-table"><tbody>
+        <tr><th>Recompensa</th><td>Sinergias dentro de la run + progresión permanente (personajes, cartas, recuerdos).</td></tr>
+        <tr><th>Riesgo de diseño</th><td>Que la muerte se sienta pérdida pura (poca meta) o que la meta dé la victoria sin habilidad (pay-to-win).</td></tr>
+        <tr><th>Pregunta clave</th><td>¿Cada muerte enseña y cada run se siente distinta?</td></tr>
+      </tbody></table></div>
+    </div>
+
+    <div class="tab-panel" data-panel="incremental">
+      <p><strong>Ejemplos:</strong> Cookie Clicker, Universal Paperclips, Melvor Idle (ver <a href="incrementales.html#inc-top10">Top 10</a>).</p>
+      <div class="loop-flow">
+        <div class="step"><b>Momento</b>clic / esperar</div><span class="arr">→</span>
+        <div class="step"><b>Core</b>comprar generador → más ritmo</div><span class="arr">→</span>
+        <div class="step"><b>Run</b>prestigio → multiplicador</div><span class="arr">→</span>
+        <div class="step"><b>Meta</b>capas (Infinity → Eternity…)</div>
+      </div>
+      <div class="table-wrap"><table class="mini-table"><tbody>
+        <tr><th>Recompensa</th><td>Números que suben más rápido, automatización y moneda de prestigio.</td></tr>
+        <tr><th>Riesgo de diseño</th><td>Convertirse en esperar sin decidir; costes tan altos que el jugador cierra y no vuelve.</td></tr>
+        <tr><th>Pregunta clave</th><td>¿Qué decisión toma el jugador cada vez que vuelve?</td></tr>
+      </tbody></table></div>
+    </div>
+
+    <div class="tab-panel" data-panel="rpg">
+      <p><strong>Ejemplos:</strong> Final Fantasy, Mass Effect, Disco Elysium, Pokémon.</p>
+      <div class="loop-flow">
+        <div class="step"><b>Momento</b>elegir acción/habilidad</div><span class="arr">→</span>
+        <div class="step"><b>Core</b>combate / diálogo → recompensa</div><span class="arr">→</span>
+        <div class="step"><b>Sesión</b>capítulo → decisión → consecuencia</div><span class="arr">→</span>
+        <div class="step"><b>Meta</b>build + relación + final</div>
+      </div>
+      <div class="table-wrap"><table class="mini-table"><tbody>
+        <tr><th>Recompensa</th><td>XP, equipo, información y cambios persistentes en el mundo.</td></tr>
+        <tr><th>Riesgo de diseño</th><td>Combates repetitivos que no cambian; decisiones sin consecuencia visible.</td></tr>
+        <tr><th>Pregunta clave</th><td>¿El jugador está tomando decisiones o eligiendo el ataque más fuerte?</td></tr>
+      </tbody></table></div>
+    </div>
+
+    <div class="tab-panel" data-panel="puzzle">
+      <p><strong>Ejemplos:</strong> Tetris, Portal, Baba Is You, Sudoku.</p>
+      <div class="loop-flow">
+        <div class="step"><b>Momento</b>observar → hipótesis</div><span class="arr">→</span>
+        <div class="step"><b>Core</b>probar → entender → resolver</div><span class="arr">→</span>
+        <div class="step"><b>Sesión</b>serie → nuevo concepto</div><span class="arr">→</span>
+        <div class="step"><b>Meta</b>maestría / «aha»</div>
+      </div>
+      <div class="table-wrap"><table class="mini-table"><tbody>
+        <tr><th>Recompensa</th><td>Comprensión: el «clic» mental que reconfigura el modelo.</td></tr>
+        <tr><th>Riesgo de diseño</th><td>Explicar de más (quitar el descubrimiento) o repetir el mismo truco con otro color.</td></tr>
+        <tr><th>Pregunta clave</th><td>¿El puzzle enseña una regla nueva o solo exige paciencia?</td></tr>
+      </tbody></table></div>
+    </div>
+  </div>
+  <div class="why">
+    <h4>Por qué se hace así</h4>
+    <ul>
+      <li><strong>El mismo verbo, distinto envoltorio:</strong> todos los géneros comparten «acción → feedback → recompensa → nueva decisión». Cambian la escala, la recompensa y quién controla el ritmo.</li>
+      <li><strong>La meta es la capa que se olvida:</strong> un arcade con puntuaciones tiene meta; un puzzle tiene maestría; un incremental tiene capas. Sin meta, el jugador no sabe por qué volver.</li>
+      <li><strong>Cook distingue loop de arco:</strong> un arco (jefe, cinemática, nivel) también es válido, pero no sustituye al loop: sirve para entregar información y clímax, no para la repetición.</li>
+    </ul>
+  </div>
+</article>
+
+<!-- ===================================================== loops-tuner -->
+<article class="recipe loop" id="loops-tuner">
+  <div class="recipe-head">
+    <div class="recipe-title-row"><span class="tag loop">Lab 1</span><span class="tag demo">▶ demo</span><h3>Simulador de core loop: acción → recompensa → inversión → mejora</h3></div>
+    <p class="recipe-lead">Un minería de oro en miniatura que representa un loop completo. <strong>Minar</strong> da oro (recompensa) → <strong>comprar una mejora</strong> (inversión) → suben el oro por clic y por segundo (mejora). El diagrama de arriba se ilumina en cada fase. Mueve <strong>recompensa</strong> y <strong>crecimiento del coste</strong>: mira cuánto tarda en dejar de merecer la pena comprar.</p>
+  </div>
+  <div class="recipe-body">
+    <div class="demo" data-demo="loop-tuner">
+        <div class="screen">
+          <canvas></canvas>
+        </div>
+      <div class="demo-hint">Clic / <kbd>Z</kbd>/<kbd>Space</kbd> mina · <kbd>X</kbd> compra mejora · <kbd>R</kbd> reinicia. La tarjeta verde indica que puedes pagar. Prueba <strong>recompensa 1</strong> vs <strong>8</strong>, y <strong>crecimiento 1.10</strong> vs <strong>1.50</strong>.</div>
+      <div class="demo-bar">
+        <label>Recompensa/clic <input type="range" data-param="reward" min="1" max="8" step="1" value="2"></label>
+        <label>Crecimiento del coste <input type="range" data-param="growth" min="1.05" max="1.6" step="0.01" value="1.15"></label>
+        <label><input type="checkbox" data-param="auto"> Auto-clic (1/s)</label>
+        <button type="button" class="btn" data-param="mine">Minar</button>
+        <button type="button" class="btn" data-param="buy">Comprar mejora</button>
+        <button type="button" class="btn" data-param="reset">Reiniciar</button>
+      </div>
+    </div>
+    <div class="code-panel" data-lang="js" data-file="loop-tuner.js">
+<pre><code>// Core loop mínimo: oro por clic + generador pasivo + mejora con coste geométrico
+const state = { ore: 0, level: 0, cost: 10, perClick: 2, perSec: 0 };
+const growth = 1.15;              // cada mejora cuesta 15% más que la anterior
+const reward = 2;                 // oro base por clic
+let phase = null, phaseUntil = 0; // fase iluminada en el diagrama (feedback)
+function pulsePhase(p) { phase = p; phaseUntil = performance.now() + 600; }
+
+function recalc() {
+  state.perClick = reward + state.level;              // +1 por clic por nivel
+  state.perSec = state.level * reward * 0.6;          // ingreso pasivo por nivel
+  state.cost = 10 * Math.pow(growth, state.level);    // 10, 11.5, 13.2, 15.2...
+}
+
+function mine() {                  // ACCIÓN → RECOMPENSA
+  state.ore += state.perClick;
+  pulsePhase("recompensa");
+}
+
+function buy() {                   // INVERSIÓN → MEJORA
+  if (state.ore &lt; state.cost) return false;
+  state.ore -= state.cost;
+  state.level++;
+  recalc();
+  pulsePhase("mejora");
+  return true;
+}
+
+function update(dt) {              // ingreso pasivo y automação
+  state.ore += state.perSec * dt;
+  // El loop sigue sin el jugador: el oro pasivo se acumula
+}
+
+// ¿Por qué funciona? Cada vuelta da un poco más de oro y cuesta un poco más.
+// Cuando coste &gt; beneficio esperado en un tiempo razonable, el loop se agota:
+// ahí toca un nuevo tipo de mejora, un prestigio o un objetivo distinto.</code></pre>
+    </div>
+  </div>
+  <div class="why">
+    <h4>Por qué se hace así</h4>
+    <ul>
+      <li><strong>Las cuatro fases están separadas en el código:</strong> <code>mine()</code> es la acción+recompensa; <code>buy()</code> es la inversión; <code>recalc()</code> es la progresión. Si lo metes todo en una función, no puedes cambiar una parte sin romper las demás.</li>
+      <li><strong>Coste geométrico vs beneficio lineal:</strong> cada nivel cuesta <code>1.15^n</code> y produce <code>+constante</code>. El tiempo para recuperar la inversión crece; por eso los incrementales necesitan «saltos» (nuevos generadores, multiplicadores, prestigio).</li>
+      <li><strong>El feedback debe ser inmediato:</strong> el «+2» flotante, la barra de oro y el resaltado de la fase son el feedback del loop. Sin eso, el jugador no sabe qué ha pasado.</li>
+      <li><strong>Prueba con growth 1.5:</strong> tras 5-6 compras el coste se dispara y la espera se vuelve aburrida. Es el mismo problema que la economía de un juego de gestión: el coste crece más rápido que la sensación de progreso.</li>
+      <li><strong>El diagrama superior es el modelo del juego,</strong> no decoración: cada pulsación ilumina la fase que toca. Dibujar tu loop en una pizarra es la forma más rápida de detectar una flecha que falta.</li>
+    </ul>
+  </div>
+</article>
+
+<!-- ===================================================== loops-pacing -->
+<article class="recipe loop" id="loops-pacing">
+  <div class="recipe-head">
+    <div class="recipe-title-row"><span class="tag loop">Lab 2</span><span class="tag demo">▶ demo</span><h3>Pacing y retención: la curva de «una vuelta más»</h3></div>
+    <p class="recipe-lead">Cada género tiene una forma de interés a lo largo del tiempo. <strong>Arcade</strong> arranca alto y vive de picos cortos; <strong>plataformas</strong> sube con descubrimientos; <strong>roguelike</strong> hace dientes de sierra con base creciente; <strong>incremental</strong> explota pronto y luego tiene mesetas con picos; <strong>RPG</strong> sube lento con hitos. Mueve el <strong>hook</strong> (qué rápido llega la primera recompensa) y cambia de género para comparar. Son curvas conceptuales, no datos medidos.</p>
+  </div>
+  <div class="recipe-body">
+    <div class="demo" data-demo="loop-curve">
+      <div class="screen"><canvas></canvas></div>
+      <div class="demo-hint"><strong>Interpretación:</strong> <span data-curve-note>Picos cortos y reinicio inmediato: el enganche está en la repetición rápida y la puntuación.</span> Sube el hook para adelantar la primera recompensa; bájalo para ver «arranque lento».</div>
+      <div class="demo-bar">
+        <label>Género
+          <select data-param="genre">
+            <option value="arcade">Arcade / acción</option>
+            <option value="plataformas">Plataformas / aventura</option>
+            <option value="roguelike">Roguelike / roguelite</option>
+            <option value="incremental">Incremental / idle</option>
+            <option value="rpg">RPG / narrativa</option>
+          </select>
+        </label>
+        <label>Hook (rapidez del 1.er premio) <input type="range" data-param="hook" min="0" max="1" step="0.01" value="0.5"></label>
+      </div>
+    </div>
+    <div class="code-panel" data-lang="js" data-file="pacing.js">
+<pre><code>// Curva conceptual de «enganche percibido» por género (0..60 min)
+// y(t) = base + amplitud * (1 - e^(-t/tau)) + picos - dientes + hook
+// No son datos de jugadores: son modelos para discutir el ritmo.
+
+const curves = {
+  arcade: (t, hook) =&gt; {
+    const spike = 16 * Math.exp(-((t % 4) - 1.2) ** 2 / 2.2);
+    return 66 + 12 * (1 - Math.exp(-t / 2)) + spike - t * 0.25
+      + (hook - 0.5) * 26 * Math.exp(-t / 12);
+  },
+  plataformas: (t, hook) =&gt;
+    22 + 68 * (1 - Math.exp(-t / 18)) + (hook - 0.5) * 26 * Math.exp(-t / 14),
+  roguelike: (t, hook) =&gt; {
+    const run = (t % 9) / 9;
+    const saw = Math.sin(run * Math.PI) * 18;            // dientes de sierra
+    const meta = 34 + 42 * (1 - Math.exp(-t / 26));        // base creciente
+    return meta + saw - 10 + (hook - 0.5) * 22 * Math.exp(-t / 16);
+  },
+  incremental: (t, hook) =&gt; {
+    const early = 46 * (1 - Math.exp(-t / 0.8));           // recompensa inmediata
+    const grind = -22 * (1 - Math.exp(-t / 10)) * (t &gt; 4 ? 1 : 0.3);
+    const prestige = 18 * Math.sin(Math.max(0, t - 12) * 0.25) * (t &gt; 12 ? 1 : 0);
+    const spikes = 14 * Math.exp(-((t - 12) ** 2) / 14)
+                 + 14 * Math.exp(-((t - 30) ** 2) / 20);
+    return 38 + early + grind + prestige + spikes
+      + (hook - 0.5) * 26 * Math.exp(-t / 10);
+  },
+  rpg: (t, hook) =&gt; {
+    const beats = 7 * Math.exp(-(((t % 15) - 7) ** 2) / 16);
+    return 18 + 64 * (1 - Math.exp(-t / 20)) + beats
+      + (hook - 0.5) * 24 * Math.exp(-t / 18);
+  }
+};
+
+// En el juego real el pacing se mide: sesiones, embudo de tutorial,
+// tiempo hasta la primera recompensa y abandono por tramos.
+// La curva sirve para preguntar «¿qué pasa en el minuto 5?» antes de programar.</code></pre>
+    </div>
+  </div>
+  <div class="why">
+    <h4>Por qué se hace así</h4>
+    <ul>
+      <li><strong>El hook es una promesa:</strong> cuánto tarda el jugador en recibir una recompensa clara. Si tarda más de ~30-60 s en un juego móvil/casual, gran parte se va antes. En un RPG se acepta más si la historia engancha.</li>
+      <li><strong>Los dientes del roguelike son intencionales:</strong> la muerte es un feedback, no un castigo, siempre que la base (meta) suba. Si vives cada run sin progreso permanente, el diente es puro abandono.</li>
+      <li><strong>La meseta del incremental se combate con eventos y capas:</strong> los picos a 12 y 30 min representan automatización y prestigio; sin ellos, la curva se queda plana y el jugador cierra la pestaña.</li>
+      <li><strong>La monotonía del RPG se combate con hitos:</strong> historia, jefe, giro de trama, nueva build. El contenido es el que sostiene la curva cuando la mecánica ya se ha aprendido.</li>
+      <li><strong>Una curva no es una verdad:</strong> es una herramienta de conversación. Mide con playtests lo que ocurre por minuto (dónde se ríen, dónde abandonan) y ajusta el arranque antes que el final.</li>
+    </ul>
+  </div>
+</article>
+
+<!-- ===================================================== loops-antipatrones -->
+<article class="recipe loop" id="loops-antipatrones">
+  <div class="recipe-head">
+    <div class="recipe-title-row"><span class="tag loop">Diagnóstico</span><h3>Antipatrones: loops que se rompen</h3></div>
+    <p class="recipe-lead">Si un juego «aburre», «se hace pesado» o «engancha pero da mala sensación», probablemente sea uno de estos. Aprende a nombrarlos para arreglarlos.</p>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Antipatrón</th><th>Qué se siente</th><th>Por qué ocurre</th><th>Arreglo típico</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Esperar sin decidir</strong></td><td>«Estoy mirando una barra»</td><td>Timers largos sin elección ni solapamiento de actividades</td><td>Permite hacer otra cosa mientras; reduce el timer; convierte la espera en decisión (ver <a href="incrementales.html#inc-patrones">automatización</a> y <a href="#loops-pacing">pacing</a>)</td></tr>
+        <tr><td><strong>Grind sin decisión</strong></td><td>Repetir lo mismo para subir un número</td><td>El loop ya no enseña nada y no añade opciones</td><td>Nuevo verbo, variante de enemigo, modificación de regla o acortar la repetición</td></tr>
+        <tr><td><strong>Estrategia dominante</strong></td><td>«Solo hay una forma buena de jugar»</td><td>Una opción supera a todas en casi todos los casos</td><td>Costes, contrajuegos, recursos compartidos, sinergias condicionales</td></tr>
+        <tr><td><strong>Decisión falsa</strong></td><td>«Elegir da igual»</td><td>Ramas que convergen, sin información o con una opción obviamente superior</td><td>Consecuencias persistentes; información clara; trade-offs reales (Meier: que no sea aleatoria ni obvia, con información suficiente; ver <a href="#loops-diseno">criterios</a>)</td></tr>
+        <tr><td><strong>Recompensa sin feedback</strong></td><td>«No sé si hice daño»</td><td>El estado cambia pero no se comunica (sonido, animación, número)</td><td>Feedback en cada acción significativa; nunca solo el contador</td></tr>
+        <tr><td><strong>Primer premio tarde</strong></td><td>«Lo dejé en el tutorial»</td><td>Hook lento o tutorial largo antes de la primera decisión interesante</td><td>Enséñalo jugando; primera recompensa en segundos; mueve el tutorial al momento justo</td></tr>
+        <tr><td><strong>Loops y arcos confundidos</strong></td><td>Un juego que no sabes qué quieres que hagas</td><td>Todo narrativa (arco) o todo repetición (loop) sin el otro</td><td>Define explícitamente qué es loop y qué es arco; usa arcos para clímax, no para la base</td></tr>
+        <tr><td><strong>Complejidad sin enseñanza</strong></td><td>«No entiendo qué me mató»</td><td>Se añaden sistemas sin una secuencia que los presente</td><td>Un concepto por nivel/pantalla; introduce, combina y examina</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="why">
+    <h4>Por qué se hace así</h4>
+    <ul>
+      <li><strong>La mayoría de los «juegos aburridos» no tienen pocas mecánicas:</strong> tienen loops largos sin decisiones. Añadir contenido alarga la espera; acortar el ciclo u ofrecer elecciones la convierte en juego.</li>
+      <li><strong>Un loop sano tiene decisiones interesantes:</strong> Sid Meier resumió su enfoque en que los juegos son «una serie de decisiones interesantes»; en su charla de GDC 2012 pedía decisiones no aleatorias ni obvias, con tradeoffs, información suficiente y horizontes de corto y largo plazo (<a href="https://www.gamedeveloper.com/design/gdc-2012-sid-meier-on-how-to-see-games-as-sets-of-interesting-decisions">cobertura de Game Developer</a>).</li>
+      <li><strong>La retención sin decisiones es una trampa:</strong> los patrones de «pity», recompensas variables y castigos por perder la racha pueden enganchar, pero si no hay decisión real el jugador se va con la sensación de haber sido manipulado. Etiqueta estos patrones con honestidad en <a href="mecanicas.html#mec-prob">RNG y pity</a>.</li>
+    </ul>
+  </div>
+</article>
+
+<!-- ===================================================== loops-diseno -->
+<article class="recipe loop" id="loops-diseno">
+  <div class="recipe-head">
+    <div class="recipe-title-row"><span class="tag loop">Método</span><h3>Diseña tu loop en 6 pasos (y una plantilla)</h3></div>
+    <p class="recipe-lead">Un método corto que se aplica a un prototipo de una tarde. Si no puedes rellenar las casillas, el juego todavía no tiene forma.</p>
+  </div>
+  <div class="recipe-body text">
+    <div class="prose">
+      <h4>Los 6 pasos</h4>
+      <ol>
+        <li><strong>Verbo y fantasía:</strong> «El jugador <em>hace X</em> y siente <em>Y</em>». Un verbo concreto (saltar, excavar, apostar, coser) y una fantasía en una frase.</li>
+        <li><strong>Core loop en 4 casillas:</strong> acción → feedback → recompensa → inversión/progresión. Escríbelo en un diagrama como el del <a href="#loops-tuner">simulador</a>.</li>
+        <li><strong>Una decisión interesante por vuelta:</strong> ¿qué elige el jugador? Si no hay ninguna, la vuelta es una barra de progreso. Usa los criterios de Meier (con información, tradeoff, no obvia).</li>
+        <li><strong>Capas anidadas:</strong> sesión (¿qué quiero lograr en 10 min?) y meta (¿por qué vuelvo mañana?). Al menos escribe una frase para cada una.</li>
+        <li><strong>Números de partida:</strong> tiempo a la primera recompensa, duración de una vuelta, coste/beneficio de la primera mejora, acciones por minuto. Ponlos en constantes al principio del código.</li>
+        <li><strong>Prueba y mide:</strong> enseña el prototipo a 3 personas sin explicar. Anota dónde dudan, dónde se ríen, cuándo dejan de jugar. Cambia una cosa y repite.</li>
+      </ol>
+      <h4>Errores de método</h4>
+      <ul>
+        <li><strong>Empezar por el contenido</strong> (niveles, historia) antes de que el loop sea divertido sin ellos. Un loop bueno aguanta con cubos; un loop malo no se salva con arte.</li>
+        <li><strong>Diseñar la economía primero:</strong> los números salen del loop y de los playtests, no al contrario.</li>
+        <li><strong>Optimizar retención sin diversión:</strong> si tu «meta» es que la gente no pueda irse (pity abusivo, FOMO, rachas), estás construyendo otro negocio que además quema jugadores.</li>
+      </ul>
+    </div>
+    <div class="code-panel" data-lang="text" data-file="plantilla-loop.txt">
+<pre><code>===== FICHA DE CORE LOOP =====
+Juego:                 ______________________________
+Verbo principal:       ______________________________
+Fantasía:              ______________________________
+
+1. ACCIÓN              (¿qué hace el jugador? ¿con qué botón?)
+2. FEEDBACK            (¿cómo sabe que pasó? sonido, animación, número)
+3. RECOMPENSA          (¿qué obtiene? recurso, punto, información, acceso)
+4. INVERSIÓN           (¿qué hace con ello? ¿o es una decisión que cambia su estado?)
+5. PROGRESIÓN          (¿qué nueva opción/estado se abre?)
+6. MOTIVO PARA VOLVER  (¿qué pregunta le queda al jugador?)
+
+Decisión interesante de cada vuelta: __________________________
+  Trade-off: __________________  Información disponible: __________
+
+LOOP DE SESIÓN (10 min):  ____________________________________
+META LOOP (días):         ____________________________________
+
+NÚMEROS DE PARTIDA
+  tiempo hasta la 1.ª recompensa: ______ s
+  duración de una vuelta:         ______ s
+  acciones por minuto:            ______
+  primera mejora: coste ______ / beneficio ______ / tiempo de retorno ______ s
+
+PLAYTEST
+  ¿Dónde duda? ______________________  ¿Dónde se ríe? ______________________
+  ¿Cuándo deja de jugar? _____________  Cambio propuesto: __________________</code></pre>
+    </div>
+  </div>
+  <div class="why">
+    <h4>Por qué se hace así</h4>
+    <ul>
+      <li><strong>La ficha obliga a concretar:</strong> el verbo, la recompensa y el motivo para volver. Cualquier casilla vacía indica una parte del diseño que estás dejando al azar.</li>
+      <li><strong>Los números obligan a medir el ritmo:</strong> recordar «tiempo hasta la primera recompensa» evita diseñar 15 minutos de introducción sin darte cuenta.</li>
+      <li><strong>Los playtests sin explicación detectan el problema real:</strong> si tienes que explicar el objetivo, el loop no se comunica; si solo se ríen con tus chistes, están siendo amables.</li>
+    </ul>
+  </div>
+  <div class="callout info">
+    <span class="ct">Fuentes de esta página</span>
+    <p>Robert Nystrom, <a href="https://gameprogrammingpatterns.com/game-loop.html"><em>Game Programming Patterns</em> · Game Loop</a>; Daniel Cook, <a href="https://lostgarden.com/2021/03/13/the-chemistry-of-game-design-2/"><em>The Chemistry of Game Design</em></a> y <a href="https://lostgarden.com/2012/04/30/loops-and-arcs/"><em>Loops and Arcs</em></a>; Josh Bycer, <a href="https://www.gamedeveloper.com/design/the-importance-of-a-well-defined-core-gameplay-loop"><em>The Importance of a Well Defined Core Gameplay Loop</em></a> (Game Developer, 2020); glosario de <a href="https://gamedesign.gg/glossary/">GameDesign.gg</a> (Core Loop, Meta Loop, Risk/Reward); <a href="https://machinations.io/selected-models/feedback-loops">Machinations · feedback loops</a>; Sid Meier en GDC 2012 (<a href="https://www.gamedeveloper.com/design/gdc-2012-sid-meier-on-how-to-see-games-as-sets-of-interesting-decisions">reportaje de Leigh Alexander</a>).</p>
+  </div>
+</article>

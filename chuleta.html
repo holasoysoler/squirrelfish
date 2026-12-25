@@ -1,0 +1,1502 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Tabla de equivalencias PICO-8 ↔ Godot, atajos, comandos y fuentes y créditos de la guía.">
+<meta name="color-scheme" content="dark light">
+<title>Chuleta y fuentes · Guía de Game Dev</title>
+<style>/* ============================================================
+   Manual de Campo · Game Dev con PICO-8 y Godot
+   Estilos base (tema oscuro por defecto, tema claro opcional)
+   ============================================================ */
+
+:root {
+  --bg: #090b14;
+  --bg-2: #0d1020;
+  --panel: #131829;
+  --panel-2: #1a2038;
+  --panel-3: #222a48;
+  --border: #2a3356;
+  --border-soft: #1d2440;
+  --fg: #e9edfb;
+  --muted: #9aa5c6;
+  --dim: #6c7699;
+  --pico: #ff77a8;
+  --pico-2: #ff004d;
+  --godot: #4aa8e0;
+  --zine: #ffd94a;
+  --green: #38d980;
+  --yellow: #ffec27;
+  --red: #ff5c5c;
+  --blue: #29adff;
+  --accent: #ff77a8;
+  --code-bg: #0a0d19;
+  --code-fg: #e6eaf8;
+  --code-border: #232b4a;
+  --radius: 14px;
+  --radius-sm: 9px;
+  --sidebar-w: 278px;
+  --maxw: 1180px;
+  --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "SFMono-Regular", "Cascadia Code", "JetBrains Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+
+html[data-theme="light"] {
+  --bg: #f3f1ea;
+  --bg-2: #ece9e0;
+  --panel: #ffffff;
+  --panel-2: #f2f0e9;
+  --panel-3: #e8e5db;
+  --border: #d6d2c4;
+  --border-soft: #e4e0d4;
+  --fg: #1d2133;
+  --muted: #5a6178;
+  --dim: #858ba0;
+  --code-bg: #0a0d19;
+  --code-fg: #e6eaf8;
+  --code-border: #232b4a;
+  --shadow: 0 10px 30px rgba(30, 30, 50, 0.12);
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; scroll-padding-top: 70px; -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font);
+  font-size: 15.5px;
+  line-height: 1.62;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection { background: rgba(255, 119, 168, 0.35); }
+
+a { color: var(--blue); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+h1, h2, h3, h4 { line-height: 1.2; margin: 0; letter-spacing: -0.01em; }
+p { margin: 0 0 0.8em; }
+ul, ol { margin: 0.3em 0 0.9em; padding-left: 1.3em; }
+li { margin: 0.25em 0; }
+strong { color: var(--fg); }
+code, kbd, samp { font-family: var(--mono); }
+
+.skip {
+  position: absolute; left: -999px; top: 0; z-index: 100;
+  background: var(--accent); color: #101020; padding: 8px 14px; border-radius: 0 0 8px 0;
+}
+.skip:focus { left: 0; }
+
+/* ---------- Barra superior (móvil) ---------- */
+.topbar {
+  display: none;
+  position: sticky; top: 0; z-index: 40;
+  height: 52px; align-items: center; gap: 10px;
+  padding: 0 12px;
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border-soft);
+}
+.topbar-title { font-weight: 700; font-size: 14px; letter-spacing: 0.02em; flex: 1; }
+.topbar-title span { color: var(--accent); }
+.menu-btn, .icon-btn {
+  background: var(--panel); color: var(--fg); border: 1px solid var(--border);
+  border-radius: 9px; width: 36px; height: 36px; font-size: 17px; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.menu-btn:hover, .icon-btn:hover { background: var(--panel-2); }
+
+/* ---------- Layout ---------- */
+.layout { display: flex; min-height: 100vh; }
+
+.sidebar {
+  position: sticky; top: 0; height: 100vh; width: var(--sidebar-w); flex: 0 0 var(--sidebar-w);
+  overflow-y: auto; overscroll-behavior: contain;
+  background: linear-gradient(180deg, var(--bg-2), var(--bg) 70%);
+  border-right: 1px solid var(--border-soft);
+  padding: 22px 16px 40px;
+  z-index: 45;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+.brand { padding: 0 8px 16px; border-bottom: 1px solid var(--border-soft); margin-bottom: 14px; }
+.brand-kicker {
+  font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.18em; color: var(--dim);
+  text-transform: uppercase; margin-bottom: 6px;
+}
+.brand-title { font-size: 19px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; }
+.brand-title em { font-style: normal; color: var(--accent); }
+.brand-sub { font-size: 12px; color: var(--muted); margin-top: 6px; }
+
+.nav { display: flex; flex-direction: column; gap: 2px; }
+.nav-group { margin-top: 16px; }
+.nav-label {
+  display: flex; align-items: center; gap: 7px;
+  font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.14em;
+  text-transform: uppercase; color: var(--dim);
+  padding: 0 10px 6px;
+}
+.nav-label .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); flex: none; }
+.dot.pico { background: var(--pico); }
+.dot.godot { background: var(--godot); }
+.dot.zine { background: var(--zine); }
+.dot.ref { background: var(--green); }
+.dot.home { background: var(--accent); }
+
+.nav a {
+  display: flex; align-items: center; gap: 7px;
+  padding: 5.5px 10px; border-radius: 8px;
+  color: var(--muted); font-size: 13.4px; line-height: 1.3;
+  border-left: 2px solid transparent;
+  transition: background 0.12s, color 0.12s;
+}
+.nav a:hover { background: var(--panel); color: var(--fg); text-decoration: none; }
+.nav a.active { background: var(--panel-2); color: var(--fg); border-left-color: var(--accent); }
+.nav a .play {
+  font-size: 8px; color: var(--accent); flex: none; width: 10px; text-align: center;
+  opacity: 0.9;
+}
+.nav a .num {
+  font-family: var(--mono); font-size: 10px; color: var(--dim); width: 16px; flex: none; text-align: right;
+}
+
+.sidebar-foot {
+  margin-top: 22px; padding: 12px 10px 0; border-top: 1px solid var(--border-soft);
+  font-size: 11.5px; color: var(--dim); line-height: 1.5;
+}
+.sidebar-foot code { color: var(--muted); font-size: 11px; }
+
+.scrim { display: none; }
+
+/* ---------- Main ---------- */
+main {
+  flex: 1; min-width: 0;
+  padding: 34px clamp(18px, 4vw, 56px) 90px;
+  max-width: calc(var(--maxw) + 2 * clamp(18px, 4vw, 56px));
+  margin: 0 auto;
+  width: 100%;
+}
+
+section.chapter { margin-bottom: 54px; scroll-margin-top: 24px; }
+
+.chapter-head { padding: 8px 0 18px; border-bottom: 1px solid var(--border-soft); margin-bottom: 22px; }
+.chapter-kicker {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-family: var(--mono); font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase;
+  margin-bottom: 10px;
+}
+.chapter-kicker.pico { color: var(--pico); }
+.chapter-kicker.godot { color: var(--godot); }
+.chapter-kicker.zine { color: var(--zine); }
+.chapter-kicker.ref { color: var(--green); }
+.chapter-kicker.home { color: var(--accent); }
+.chapter-kicker::before { content: ""; width: 18px; height: 2px; background: currentColor; border-radius: 2px; }
+
+.chapter-head h2 { font-size: clamp(26px, 3.6vw, 36px); letter-spacing: -0.025em; margin-bottom: 10px; }
+.chapter-lead { color: var(--muted); max-width: 76ch; font-size: 15.5px; margin: 0; }
+
+/* ---------- Hero ---------- */
+.hero {
+  position: relative; overflow: hidden;
+  border: 1px solid var(--border); border-radius: 20px;
+  padding: clamp(22px, 4vw, 44px);
+  background:
+    radial-gradient(900px 400px at 85% -10%, rgba(255, 119, 168, 0.16), transparent 60%),
+    radial-gradient(700px 380px at -5% 110%, rgba(41, 173, 255, 0.14), transparent 60%),
+    linear-gradient(180deg, var(--panel), var(--bg-2));
+  margin-bottom: 34px;
+}
+.hero::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0.35;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.09) 1px, transparent 1px);
+  background-size: 14px 14px;
+  mask-image: linear-gradient(180deg, rgba(0,0,0,0.9), transparent 75%);
+}
+.hero > * { position: relative; z-index: 1; }
+.hero-eyebrow {
+  display: inline-flex; flex-wrap: wrap; gap: 8px; align-items: center;
+  font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent);
+  margin-bottom: 14px;
+}
+.hero h1 {
+  font-size: clamp(30px, 5vw, 52px); letter-spacing: -0.035em; line-height: 1.04;
+  margin-bottom: 14px; font-weight: 800;
+  max-width: 20ch;
+}
+.hero h1 .grad {
+  background: linear-gradient(90deg, var(--pico), var(--zine) 45%, var(--godot));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.hero-sub { color: var(--muted); font-size: clamp(15px, 1.6vw, 17.5px); max-width: 70ch; margin-bottom: 20px; }
+
+.hero-stats {
+  display: flex; flex-wrap: wrap; gap: 10px; margin: 20px 0 22px;
+}
+.stat-chip {
+  display: flex; align-items: baseline; gap: 8px;
+  background: color-mix(in srgb, var(--panel-2) 80%, transparent);
+  border: 1px solid var(--border); border-radius: 11px; padding: 8px 13px;
+  font-size: 12.5px; color: var(--muted);
+}
+.stat-chip b { font-size: 18px; color: var(--fg); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+
+.hero-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.btn {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 9px 16px; border-radius: 10px; font-size: 13.5px; font-weight: 600;
+  border: 1px solid var(--border); background: var(--panel-2); color: var(--fg); cursor: pointer;
+  transition: transform 0.1s, background 0.12s, border-color 0.12s;
+  font-family: var(--font);
+}
+.btn:hover { background: var(--panel-3); text-decoration: none; }
+.btn:active { transform: translateY(1px); }
+.btn.primary { background: var(--accent); color: #1a1020; border-color: transparent; }
+.btn.primary:hover { background: #ff90b8; }
+.btn.small { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
+.btn[disabled] { opacity: 0.5; cursor: default; }
+
+/* ---------- Cards / rutas ---------- */
+.grid-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; margin: 18px 0 6px; }
+.card {
+  background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 16px 17px; min-width: 0;
+}
+.grid-cards > * { min-width: 0; }
+.card h3 { font-size: 15.5px; margin-bottom: 6px; }
+.card p { font-size: 13.5px; color: var(--muted); margin: 0; }
+.card .card-kicker { font-family: var(--mono); font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--dim); margin-bottom: 6px; }
+.card.link { display: block; transition: border-color 0.12s, transform 0.12s; }
+.card.link:hover { text-decoration: none; border-color: var(--accent); transform: translateY(-2px); }
+
+/* ---------- Recetas ---------- */
+.recipe {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: clamp(16px, 2.4vw, 24px);
+  margin-bottom: 22px;
+  scroll-margin-top: 24px;
+  min-width: 0;
+}
+.recipe-head { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+.recipe-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.recipe-title-row h3 { font-size: clamp(18px, 2.1vw, 22px); letter-spacing: -0.02em; }
+.recipe-lead { color: var(--muted); font-size: 14px; margin: 0; max-width: 80ch; }
+
+.tag {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-family: var(--mono); font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase;
+  padding: 3px 8px; border-radius: 999px; border: 1px solid; white-space: nowrap; font-weight: 600;
+}
+.tag.pico { color: var(--pico); border-color: rgba(255, 119, 168, 0.45); background: rgba(255, 119, 168, 0.09); }
+.tag.godot { color: var(--godot); border-color: rgba(74, 168, 224, 0.45); background: rgba(74, 168, 224, 0.09); }
+.tag.zine { color: var(--zine); border-color: rgba(255, 217, 74, 0.45); background: rgba(255, 217, 74, 0.09); }
+.tag.demo { color: var(--green); border-color: rgba(56, 217, 128, 0.4); background: rgba(56, 217, 128, 0.08); }
+.tag.plain { color: var(--muted); border-color: var(--border); background: var(--panel-2); }
+
+.recipe-body {
+  display: grid; grid-template-columns: minmax(280px, 390px) minmax(0, 1fr);
+  gap: 18px; align-items: start;
+}
+.recipe-body.reverse { grid-template-columns: minmax(0, 1fr) minmax(280px, 390px); }
+.recipe-body.single { grid-template-columns: minmax(0, 1fr); }
+.recipe-body.text { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); }
+.recipe-body.text .prose { min-width: 0; }
+.prose h4 { font-size: 13px; margin: 14px 0 6px; color: var(--fg); letter-spacing: 0.01em; }
+.prose h4:first-child { margin-top: 0; }
+.prose p, .prose li { font-size: 14px; color: var(--muted); }
+.prose ul { padding-left: 1.15em; }
+.prose > :last-child { margin-bottom: 0; }
+.recipe > .code-panel.full { margin-top: 14px; }
+.recipe-extra { margin-top: 14px; display: grid; gap: 12px; }
+.subhead {
+  display: flex; align-items: center; gap: 8px;
+  font-family: var(--mono); font-size: 11px; letter-spacing: 0.13em; text-transform: uppercase;
+  color: var(--dim); margin: 22px 0 8px;
+}
+.subhead::after { content: ""; flex: 1; height: 1px; background: var(--border-soft); }
+.recipe.wide .recipe-body { grid-template-columns: minmax(0, 1fr); }
+
+/* ---------- Demo ---------- */
+.demo {
+  background: var(--bg-2);
+  border: 1px solid var(--border-soft);
+  border-radius: 12px;
+  padding: 10px;
+  display: flex; flex-direction: column; gap: 8px;
+  min-width: 0;
+}
+.demo .screen {
+  position: relative; border-radius: 8px; overflow: hidden;
+  border: 1px solid #000;
+  background: #000;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+  outline: 2px solid transparent; outline-offset: 2px;
+  transition: outline-color 0.15s;
+  cursor: pointer;
+}
+.demo.focus .screen, .demo:focus-within .screen { outline-color: var(--accent); }
+.demo canvas { display: block; width: 100%; height: auto; touch-action: none; }
+.demo canvas.pixel { image-rendering: pixelated; image-rendering: crisp-edges; }
+.demo canvas:focus { outline: none; }
+.demo .crt::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: repeating-linear-gradient(180deg, rgba(0, 0, 0, 0.12) 0 1px, transparent 1px 3px);
+  mix-blend-mode: multiply; opacity: 0.5;
+}
+.focus-hint {
+  position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%);
+  background: rgba(8, 10, 20, 0.86); color: #fff; font-size: 11.5px; font-family: var(--mono);
+  padding: 4px 9px; border-radius: 6px; border: 1px solid rgba(255, 255, 255, 0.16);
+  pointer-events: none; white-space: nowrap; opacity: 0.95; transition: opacity 0.2s;
+}
+.demo:focus-within .focus-hint { opacity: 0; }
+.demo.playing .focus-hint { opacity: 0; }
+
+.demo-hint { font-size: 12px; color: var(--dim); line-height: 1.45; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.demo-hint kbd, kbd {
+  font-size: 10.5px; font-family: var(--mono); background: var(--panel-2); color: var(--fg);
+  border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 5px; padding: 1px 5px;
+  white-space: nowrap;
+}
+.demo-bar { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; font-size: 12px; color: var(--muted); }
+.demo-bar label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; user-select: none; }
+.demo-bar input[type="range"] { width: 92px; accent-color: var(--accent); height: 18px; }
+.demo-bar input[type="checkbox"] { accent-color: var(--accent); width: 15px; height: 15px; cursor: pointer; }
+.demo-bar select {
+  background: var(--panel-2); color: var(--fg); border: 1px solid var(--border);
+  border-radius: 6px; font-size: 12px; padding: 3px 6px; font-family: var(--font);
+}
+.demo-bar .btn { padding: 4px 9px; font-size: 11.5px; border-radius: 7px; }
+.demo-bar .val { font-family: var(--mono); font-size: 11px; color: var(--fg); min-width: 28px; text-align: right; }
+
+.demo-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+/* mando táctil */
+.pad {
+  display: none; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px;
+  padding: 2px 2px 0; user-select: none; -webkit-user-select: none; touch-action: none;
+}
+.pad-dpad { display: grid; grid-template-columns: repeat(3, 38px); grid-template-rows: repeat(3, 34px); gap: 3px; }
+.pad button {
+  background: var(--panel-2); color: var(--fg); border: 1px solid var(--border);
+  border-radius: 8px; font-size: 14px; font-family: var(--mono); cursor: pointer;
+  display: flex; align-items: center; justify-content: center; padding: 0;
+}
+.pad button:active, .pad button.down { background: var(--accent); color: #160f1e; border-color: transparent; }
+.pad .pad-ab { display: flex; gap: 8px; }
+.pad .pad-ab button { width: 44px; height: 44px; border-radius: 50%; font-weight: 700; }
+.pad .u { grid-column: 2; grid-row: 1; }
+.pad .l { grid-column: 1; grid-row: 2; }
+.pad .r { grid-column: 3; grid-row: 2; }
+.pad .d { grid-column: 2; grid-row: 3; }
+.pad .mid { grid-column: 2; grid-row: 2; border: 0; background: transparent; pointer-events: none; }
+
+@media (hover: none), (pointer: coarse) {
+  .pad { display: grid; }
+}
+
+/* ---------- Código ---------- */
+.code-panel {
+  min-width: 0; border: 1px solid var(--code-border); border-radius: 12px;
+  background: var(--code-bg); overflow: hidden; color: var(--code-fg);
+}
+.code-head {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  padding: 7px 10px; background: #0f1322; border-bottom: 1px solid var(--code-border);
+  font-family: var(--mono); font-size: 11px; color: #8d97b8;
+}
+.code-head .file { color: #c9d2ee; }
+.code-head .lang {
+  font-size: 9.5px; letter-spacing: 0.08em; text-transform: uppercase;
+  padding: 1px 6px; border-radius: 4px; background: #1c2340; color: #9fb0dd;
+}
+.code-head .spacer { flex: 1; }
+.code-head button {
+  background: #1a2140; color: #c7d0ec; border: 1px solid #2c3560; border-radius: 6px;
+  font-family: var(--font); font-size: 11px; padding: 3px 8px; cursor: pointer;
+}
+.code-head button:hover { background: #232c52; color: #fff; }
+.code-head button.ok { background: #143a2a; border-color: #1f6b4a; color: #7ff0b3; }
+.code-panel pre {
+  margin: 0; padding: 13px 14px; overflow-x: hidden; max-height: 500px; overflow-y: auto;
+  font-family: var(--mono); font-size: 12.4px; line-height: 1.58; tab-size: 2;
+  scrollbar-width: thin; scrollbar-color: #2c3560 transparent;
+}
+.code-panel pre code { font-family: inherit; white-space: pre-wrap; overflow-wrap: anywhere; }
+.tok-k { color: #ff8fb8; }         /* keyword */
+.tok-s { color: #b7e57a; }         /* string */
+.tok-c { color: #6d7898; font-style: italic; } /* comment */
+.tok-n { color: #7cc8ff; }         /* number */
+.tok-f { color: #ffd479; }         /* builtin / function */
+
+/* ---------- Por qué ---------- */
+.why {
+  margin-top: 16px; border-radius: 12px;
+  background: color-mix(in srgb, var(--accent) 6%, var(--panel-2));
+  border: 1px solid var(--border-soft);
+  border-left: 3px solid var(--accent);
+  padding: 12px 16px 10px;
+}
+.why h4 {
+  font-size: 11.5px; font-family: var(--mono); letter-spacing: 0.13em; text-transform: uppercase;
+  color: var(--accent); margin-bottom: 6px;
+}
+.why p, .why li { font-size: 13.6px; color: var(--muted); }
+.why li::marker { color: var(--accent); }
+.why strong { color: var(--fg); }
+.why code { font-size: 12px; background: var(--panel); border: 1px solid var(--border-soft); padding: 0 4px; border-radius: 4px; color: var(--fg); overflow-wrap: anywhere; }
+.recipe.pico .why { border-left-color: var(--pico); background: color-mix(in srgb, var(--pico) 5%, var(--panel-2)); }
+.recipe.pico .why h4 { color: var(--pico); }
+.recipe.pico .why li::marker { color: var(--pico); }
+.recipe.godot .why { border-left-color: var(--godot); background: color-mix(in srgb, var(--godot) 6%, var(--panel-2)); }
+.recipe.godot .why h4 { color: var(--godot); }
+.recipe.godot .why li::marker { color: var(--godot); }
+.recipe.zine .why { border-left-color: var(--zine); background: color-mix(in srgb, var(--zine) 6%, var(--panel-2)); }
+.recipe.zine .why h4 { color: #e0b92a; }
+.recipe.zine .why li::marker { color: #e0b92a; }
+
+/* ---------- Callouts ---------- */
+.callout {
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  padding: 11px 14px;
+  margin: 14px 0;
+  font-size: 13.6px;
+  background: var(--panel);
+  color: var(--muted);
+}
+.callout > :last-child { margin-bottom: 0; }
+.callout .ct {
+  display: block; font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.12em;
+  text-transform: uppercase; margin-bottom: 4px; font-weight: 700;
+}
+.callout strong { color: var(--fg); }
+.callout code { font-size: 12px; background: var(--panel-2); padding: 1px 4px; border-radius: 4px; color: var(--fg); }
+.callout.tip { border-color: rgba(56, 217, 128, 0.35); background: rgba(56, 217, 128, 0.06); }
+.callout.tip .ct { color: var(--green); }
+.callout.warn { border-color: rgba(255, 236, 39, 0.35); background: rgba(255, 236, 39, 0.06); }
+.callout.warn .ct { color: #e8cf2c; }
+.callout.info { border-color: rgba(41, 173, 255, 0.35); background: rgba(41, 173, 255, 0.06); }
+.callout.info .ct { color: var(--blue); }
+
+/* ---------- Tablas ---------- */
+.table-wrap { overflow-x: auto; max-width: 100%; margin: 14px 0; border: 1px solid var(--border); border-radius: 11px; }
+table { border-collapse: collapse; width: 100%; font-size: 13.3px; }
+th, td { text-align: left; padding: 8px 11px; border-bottom: 1px solid var(--border-soft); vertical-align: top; }
+th { background: var(--panel-2); color: var(--fg); font-weight: 600; font-size: 12px; letter-spacing: 0.02em; white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+td { color: var(--muted); }
+td strong { color: var(--fg); }
+td code, th code { font-size: 12px; background: var(--panel-2); border: 1px solid var(--border-soft); padding: 0 4px; border-radius: 4px; color: var(--fg); white-space: nowrap; }
+p code, li code, .card code { font-size: 12.5px; background: var(--panel-2); border: 1px solid var(--border-soft); padding: 1px 5px; border-radius: 5px; color: var(--fg); overflow-wrap: anywhere; }
+
+/* ---------- Paleta ---------- */
+.palette-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; margin: 14px 0; }
+.pal { border-radius: 8px; overflow: hidden; border: 1px solid var(--border); font-family: var(--mono); font-size: 10px; background: var(--panel); }
+.pal .swatch { height: 34px; }
+.pal .meta { padding: 3px 5px 4px; line-height: 1.3; color: var(--muted); }
+.pal .meta b { display: block; color: var(--fg); font-size: 11px; }
+.pal button.copy-hex { all: unset; cursor: pointer; display: block; }
+.pal button.copy-hex:hover { color: var(--fg); }
+
+/* ---------- Checklist de skills ---------- */
+.skill-progress { display: flex; align-items: center; gap: 12px; margin: 14px 0 16px; }
+.progress-track { flex: 1; height: 8px; background: var(--panel-2); border: 1px solid var(--border); border-radius: 999px; overflow: hidden; }
+.progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), var(--yellow)); transition: width 0.25s; }
+.progress-text { font-family: var(--mono); font-size: 11.5px; color: var(--muted); min-width: 92px; text-align: right; }
+.skill-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.skill {
+  display: flex; gap: 10px; align-items: flex-start;
+  background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+  padding: 9px 12px; cursor: pointer; font-size: 13.5px; color: var(--muted);
+  transition: border-color 0.12s;
+}
+.skill:hover { border-color: var(--panel-3); }
+.skill input { margin-top: 3px; accent-color: var(--green); width: 16px; height: 16px; flex: none; cursor: pointer; }
+.skill .sk-body { min-width: 0; }
+.skill .sk-title { color: var(--fg); font-weight: 600; display: block; }
+.skill .sk-src { font-family: var(--mono); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dim); margin-top: 2px; display: block; }
+.skill:has(input:checked) { border-color: rgba(56, 217, 128, 0.45); background: rgba(56, 217, 128, 0.05); }
+.skill:has(input:checked) .sk-title { text-decoration: line-through; text-decoration-color: rgba(56, 217, 128, 0.6); color: var(--muted); }
+
+/* ---------- Mapas de nodos / pasos ---------- */
+.steps-pill { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; font-size: 12px; }
+.steps-pill span { background: var(--panel-2); border: 1px solid var(--border); padding: 3px 9px; border-radius: 999px; color: var(--muted); }
+.steps-pill span b { color: var(--fg); }
+.tree { font-family: var(--mono); font-size: 12.5px; background: var(--code-bg); color: #c9d2ee; border: 1px solid var(--code-border); border-radius: 10px; padding: 12px 14px; overflow-x: auto; line-height: 1.65; margin: 12px 0; }
+.tree .c { color: #6d7898; }
+.tree .g { color: #7cc8ff; }
+.tree .p { color: #ff8fb8; }
+
+/* ---------- Footer ---------- */
+.footer {
+  margin-top: 50px; padding-top: 18px; border-top: 1px solid var(--border-soft);
+  color: var(--dim); font-size: 12.5px;
+  display: flex; flex-wrap: wrap; gap: 8px 20px; justify-content: space-between;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1060px) {
+  .recipe-body, .recipe-body.reverse, .recipe-body.text { grid-template-columns: minmax(0, 1fr); }
+  .recipe-body .demo { order: -1; }
+  .recipe-body.reverse .demo { order: -1; }
+  .recipe-body .demo .screen { max-width: 520px; width: 100%; }
+  .demo { max-width: 560px; }
+  .demo canvas { width: 100%; height: auto; }
+}
+
+@media (max-width: 900px) {
+  .topbar { display: flex; }
+  .sidebar {
+    position: fixed; left: 0; top: 0; bottom: 0; height: 100vh;
+    transform: translateX(-102%); transition: transform 0.22s ease;
+    box-shadow: var(--shadow);
+  }
+  body.nav-open .sidebar { transform: translateX(0); }
+  body.nav-open .scrim {
+    display: block; position: fixed; inset: 0; z-index: 44;
+    background: rgba(0, 0, 0, 0.55); backdrop-filter: blur(2px);
+  }
+  main { padding-top: 22px; }
+  html { scroll-padding-top: 62px; }
+}
+
+@media (max-width: 620px) {
+  body { font-size: 15px; }
+  .palette-grid { grid-template-columns: repeat(4, 1fr); }
+  .code-panel pre { font-size: 11.6px; max-height: 380px; }
+  .hero { border-radius: 16px; }
+  .demo-bar input[type="range"] { width: 80px; }
+  .skill-list { grid-template-columns: 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+/* ============================================================
+   Ampliación multipágina: fundamentos, juegos, widgets
+   ============================================================ */
+:root {
+  --luz: #ffcf5c;
+  --fisica: #5fd6c8;
+  --mov: #ff9a62;
+  --loop: #c39bff;
+  --mec: #9bd86a;
+  --inc: #ff7d9c;
+  --guia: #ffb454;
+  --fnd: #7fd6ff;
+  --val: #58e0a0;
+}
+
+/* enlaces de cabecera / marca */
+.topbar-title { color: var(--fg); text-decoration: none; }
+.topbar-title:hover { text-decoration: none; }
+.brand-link { display: block; color: inherit; }
+.brand-link:hover { text-decoration: none; }
+.brand-link:hover .brand-title em { color: #ff9cc2; }
+
+.dot.fnd { background: var(--fnd); }
+.dot.luz { background: var(--luz); }
+.dot.fisica { background: var(--fisica); }
+.dot.mov { background: var(--mov); }
+.dot.loop { background: var(--loop); }
+.dot.mec { background: var(--mec); }
+.dot.inc { background: var(--inc); }
+.dot.val { background: var(--val); }
+
+/* subnavegación de la página activa */
+.nav a.sub {
+  padding: 4px 10px 4px 24px; font-size: 12px; color: var(--dim);
+  border-left-color: transparent; border-radius: 7px;
+}
+.nav a.sub:hover { color: var(--fg); }
+.nav a.sub.active { color: var(--fg); background: var(--panel); border-left-color: var(--accent); }
+.nav a.sub .play { font-size: 7px; width: 8px; }
+.nav a[data-has-demo="1"] .play { opacity: 0.55; }
+
+/* acentos por materia */
+.chapter-kicker.luz { color: var(--luz); }
+.chapter-kicker.fisica { color: var(--fisica); }
+.chapter-kicker.mov { color: var(--mov); }
+.chapter-kicker.loop { color: var(--loop); }
+.chapter-kicker.mec { color: var(--mec); }
+.chapter-kicker.inc { color: var(--inc); }
+.chapter-kicker.guia { color: var(--guia); }
+.chapter-kicker.val { color: var(--val); }
+
+.tag.luz { color: var(--luz); border-color: rgba(255, 207, 92, 0.45); background: rgba(255, 207, 92, 0.08); }
+.tag.fisica { color: var(--fisica); border-color: rgba(95, 214, 200, 0.45); background: rgba(95, 214, 200, 0.08); }
+.tag.mov { color: var(--mov); border-color: rgba(255, 154, 98, 0.45); background: rgba(255, 154, 98, 0.08); }
+.tag.loop { color: var(--loop); border-color: rgba(195, 155, 255, 0.45); background: rgba(195, 155, 255, 0.08); }
+.tag.mec { color: var(--mec); border-color: rgba(155, 216, 106, 0.45); background: rgba(155, 216, 106, 0.08); }
+.tag.inc { color: var(--inc); border-color: rgba(255, 125, 156, 0.45); background: rgba(255, 125, 156, 0.08); }
+
+.recipe.luz .why { border-left-color: var(--luz); background: color-mix(in srgb, var(--luz) 6%, var(--panel-2)); }
+.recipe.luz .why h4 { color: var(--luz); }
+.recipe.luz .why li::marker { color: var(--luz); }
+.recipe.fisica .why { border-left-color: var(--fisica); background: color-mix(in srgb, var(--fisica) 6%, var(--panel-2)); }
+.recipe.fisica .why h4 { color: var(--fisica); }
+.recipe.fisica .why li::marker { color: var(--fisica); }
+.recipe.mov .why { border-left-color: var(--mov); background: color-mix(in srgb, var(--mov) 6%, var(--panel-2)); }
+.recipe.mov .why h4 { color: var(--mov); }
+.recipe.mov .why li::marker { color: var(--mov); }
+.recipe.loop .why { border-left-color: var(--loop); background: color-mix(in srgb, var(--loop) 6%, var(--panel-2)); }
+.recipe.loop .why h4 { color: var(--loop); }
+.recipe.loop .why li::marker { color: var(--loop); }
+.recipe.mec .why { border-left-color: var(--mec); background: color-mix(in srgb, var(--mec) 6%, var(--panel-2)); }
+.recipe.mec .why h4 { color: var(--mec); }
+.recipe.mec .why li::marker { color: var(--mec); }
+.recipe.inc .why { border-left-color: var(--inc); background: color-mix(in srgb, var(--inc) 6%, var(--panel-2)); }
+.recipe.inc .why h4 { color: var(--inc); }
+.recipe.inc .why li::marker { color: var(--inc); }
+
+/* portada de página */
+.page-hero {
+  position: relative; overflow: hidden;
+  border: 1px solid var(--border); border-radius: 18px;
+  padding: clamp(20px, 3.4vw, 38px);
+  margin-bottom: 26px;
+  background:
+    radial-gradient(700px 320px at 92% -20%, color-mix(in srgb, var(--page-accent, var(--accent)) 18%, transparent), transparent 65%),
+    linear-gradient(180deg, var(--panel), var(--bg-2));
+}
+.page-hero .crumb {
+  font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--dim); margin-bottom: 10px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+}
+.page-hero .crumb a { color: var(--muted); }
+.page-hero h1 { font-size: clamp(27px, 4vw, 42px); letter-spacing: -0.03em; line-height: 1.08; margin-bottom: 10px; }
+.page-hero .lead { color: var(--muted); font-size: clamp(14.5px, 1.5vw, 16.5px); max-width: 78ch; margin-bottom: 14px; }
+.page-hero .steps-pill { margin-top: 6px; }
+
+/* pager */
+.pager { display: flex; justify-content: space-between; gap: 12px; margin: 34px 0 0; flex-wrap: wrap; }
+.pager a {
+  display: flex; flex-direction: column; gap: 2px;
+  background: var(--panel); border: 1px solid var(--border); border-radius: 11px;
+  padding: 10px 14px; font-size: 14px; font-weight: 600; color: var(--fg);
+  min-width: 160px; transition: border-color 0.12s, transform 0.12s;
+}
+.pager a:hover { text-decoration: none; border-color: var(--accent); transform: translateY(-1px); }
+.pager a span { font-family: var(--mono); font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--dim); font-weight: 500; }
+.pager .pager-next { text-align: right; margin-left: auto; }
+
+/* tabs */
+.tabs { margin: 14px 0 6px; }
+.tab-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.tab-btn {
+  background: var(--panel-2); color: var(--muted); border: 1px solid var(--border);
+  border-radius: 999px; padding: 6px 12px; font-family: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer;
+}
+.tab-btn:hover { color: var(--fg); border-color: var(--panel-3); }
+.tab-btn.active { background: var(--accent); color: #170f1e; border-color: transparent; }
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+.tab-panel > :first-child { margin-top: 0; }
+
+/* filtros */
+.filter-bar { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 14px; }
+.filter-btn {
+  background: var(--panel-2); color: var(--muted); border: 1px solid var(--border);
+  border-radius: 999px; padding: 5px 11px; font-family: inherit; font-size: 12px; font-weight: 600; cursor: pointer;
+}
+.filter-btn:hover { color: var(--fg); }
+.filter-btn.active { background: var(--accent); color: #170f1e; border-color: transparent; }
+.is-hidden { display: none !important; }
+
+/* diagramas */
+.loop-flow { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin: 12px 0; }
+.loop-flow .step {
+  background: var(--panel-2); border: 1px solid var(--border); border-radius: 9px;
+  padding: 6px 10px; font-size: 12.5px; color: var(--fg);
+}
+.loop-flow .step b { display: block; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--dim); font-family: var(--mono); font-weight: 500; }
+.loop-flow .arr { color: var(--dim); font-family: var(--mono); }
+.loop-flow .step.hot { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 20%, transparent); }
+.diagram { background: var(--bg-2); border: 1px solid var(--border-soft); border-radius: 12px; padding: 12px; margin: 14px 0; overflow-x: auto; }
+.diagram svg { display: block; max-width: 100%; height: auto; margin: 0 auto; }
+.diagram text { font-family: var(--font); }
+
+/* MDA interactivo */
+.mda-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+.mda-checks { display: grid; gap: 6px; }
+.mda-check {
+  display: flex; gap: 8px; align-items: flex-start;
+  background: var(--panel-2); border: 1px solid var(--border-soft); border-radius: 9px;
+  padding: 7px 10px; font-size: 12.8px; color: var(--muted); cursor: pointer;
+}
+.mda-check:hover { border-color: var(--border); }
+.mda-check input { accent-color: var(--accent); margin-top: 2px; width: 15px; height: 15px; flex: none; }
+.mda-check b { color: var(--fg); display: block; font-size: 12.8px; }
+.mda-check small { display: block; color: var(--dim); font-size: 11.5px; margin-top: 1px; }
+.mda-out { background: var(--panel-2); border: 1px solid var(--border-soft); border-radius: 11px; padding: 12px 14px; font-size: 13px; color: var(--muted); }
+.mda-out h4 { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--dim); margin: 10px 0 4px; }
+.mda-out h4:first-child { margin-top: 0; }
+.mda-out ul { margin: 0; padding-left: 1.1em; }
+.mda-tag { display: inline-block; background: var(--panel); border: 1px solid var(--border); border-radius: 999px; padding: 2px 8px; font-size: 11.5px; color: var(--fg); margin: 2px 4px 2px 0; }
+.mda-empty { color: var(--dim); font-style: italic; }
+
+/* rankings, timelines, cifras */
+.rank-list { display: grid; gap: 12px; margin: 14px 0; }
+.rank-card {
+  display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 12px;
+  background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px 15px;
+}
+.rank-num {
+  font-family: var(--mono); font-weight: 700; font-size: 22px; color: var(--inc);
+  line-height: 1; padding-top: 3px; letter-spacing: -0.04em;
+}
+.rank-card h3 { font-size: 17px; margin-bottom: 2px; }
+.rank-meta { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.05em; color: var(--dim); margin-bottom: 7px; display: flex; flex-wrap: wrap; gap: 4px 10px; }
+.rank-card p { font-size: 13.2px; color: var(--muted); margin: 0 0 7px; }
+.rank-card p:last-child { margin-bottom: 0; }
+.rank-card .loop-line { font-size: 12.8px; color: var(--fg); background: var(--panel-2); border: 1px solid var(--border-soft); border-radius: 9px; padding: 8px 10px; margin: 6px 0; }
+.rank-card .loop-line b { color: var(--inc); font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase; display: block; margin-bottom: 3px; }
+
+.timeline { list-style: none; padding: 0; margin: 14px 0; border-left: 2px solid var(--border); }
+.timeline li { position: relative; padding: 0 0 12px 16px; font-size: 13.3px; color: var(--muted); }
+.timeline li::before { content: ""; position: absolute; left: -6px; top: 5px; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); border: 2px solid var(--bg); }
+.timeline li b { color: var(--fg); font-family: var(--mono); font-size: 11.5px; margin-right: 6px; }
+
+.kv-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin: 12px 0; }
+.kv { background: var(--panel-2); border: 1px solid var(--border-soft); border-radius: 10px; padding: 9px 11px; font-size: 12px; color: var(--muted); min-width: 0; }
+.kv b { display: block; font-size: 17px; color: var(--fg); letter-spacing: -0.02em; margin-bottom: 2px; font-variant-numeric: tabular-nums; }
+.kv code { font-size: 11px; }
+
+.badge { display: inline-flex; align-items: center; gap: 5px; font-family: var(--mono); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; padding: 3px 8px; border-radius: 999px; border: 1px solid; font-weight: 600; }
+.badge.ok { color: var(--green); border-color: rgba(56, 217, 128, 0.45); background: rgba(56, 217, 128, 0.08); }
+.badge.warn { color: var(--yellow); border-color: rgba(255, 236, 39, 0.4); background: rgba(255, 236, 39, 0.07); }
+.badge.fix { color: var(--red); border-color: rgba(255, 92, 92, 0.45); background: rgba(255, 92, 92, 0.07); }
+.badge.info { color: var(--blue); border-color: rgba(41, 173, 255, 0.45); background: rgba(41, 173, 255, 0.07); }
+
+/* fichas de juego / mecánica */
+.game-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin: 14px 0; }
+.game-card {
+  background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px 15px;
+  display: flex; flex-direction: column; gap: 6px; min-width: 0;
+}
+.game-card h3 { font-size: 16px; }
+.game-card .meta { font-family: var(--mono); font-size: 10.5px; color: var(--dim); letter-spacing: 0.05em; }
+.game-card p { font-size: 13px; color: var(--muted); margin: 0; }
+.game-card .links { margin-top: auto; padding-top: 6px; display: flex; flex-wrap: wrap; gap: 6px; }
+.game-card .links a { font-size: 12px; font-weight: 600; }
+
+/* demo wide / utilidades */
+.demo.wide canvas { max-height: 420px; object-fit: contain; }
+.demo-bar .sep { width: 1px; height: 16px; background: var(--border); }
+.recipe-body .demo .demo-bar { font-size: 11.5px; }
+.recipe-body .demo .demo-hint { font-size: 11.5px; }
+.mono { font-family: var(--mono); }
+.dim { color: var(--dim); }
+.small { font-size: 12px; }
+.nowrap { white-space: nowrap; }
+.center { text-align: center; }
+.mt-0 { margin-top: 0; }
+.mb-0 { margin-bottom: 0; }
+.mini-table { font-size: 12.5px; }
+.mini-table th, .mini-table td { padding: 6px 8px; }
+
+/* validación */
+.check-item { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 8px; margin: 8px 0; font-size: 13.5px; color: var(--muted); }
+.check-item .ck { color: var(--green); font-weight: 700; }
+.check-item .ck.x { color: var(--red); }
+.check-item strong { color: var(--fg); }
+
+@media (max-width: 760px) {
+  .mda-grid { grid-template-columns: minmax(0, 1fr); }
+  .rank-card { grid-template-columns: 40px minmax(0, 1fr); padding: 12px; }
+  .rank-num { font-size: 18px; }
+  .pager a { min-width: 0; flex: 1; }
+}
+</style>
+</head>
+<body data-page="chuleta">
+<a class="skip" href="#main">Saltar al contenido</a>
+<header class="topbar">
+  <button id="menuBtn" class="menu-btn" type="button" aria-label="Abrir o cerrar el menú">☰</button>
+  <a class="topbar-title" href="index.html">Manual de Campo <span>GAME DEV</span></a>
+  <button id="themeBtn" class="icon-btn" type="button" aria-label="Cambiar tema claro u oscuro">☾</button>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar" aria-label="Navegación de la guía">
+    <div class="brand">
+      <a class="brand-link" href="index.html">
+        <div class="brand-kicker">Guía de game dev · ed. 2</div>
+        <div class="brand-title">Game Dev <em>sin fricción</em></div>
+      </a>
+      <div class="brand-sub">Fundamentos + manuales + juegos<br>resumen, demos jugables y código</div>
+    </div>
+    <nav class="nav" aria-label="Secciones de la guía">
+  <div class="nav-group">
+    <div class="nav-label"><span class="dot home"></span>Empieza aquí</div>
+    <a href="index.html">Portada</a>
+    <a href="index.html#mapa">Mapa de la guía</a>
+    <a href="index.html#ruta">Ruta de skills</a>
+    <a href="juegos.html">Catálogo de juegos</a>
+  </div>
+  <div class="nav-group">
+    <div class="nav-label"><span class="dot fnd"></span>Fundamentos · técnicas</div>
+    <a href="luz.html" data-has-demo="1">Iluminación <span class="play">▶</span></a>
+    <a href="fisica.html" data-has-demo="1">Física <span class="play">▶</span></a>
+    <a href="movimiento.html" data-has-demo="1">Movimiento <span class="play">▶</span></a>
+    <a href="loops.html" data-has-demo="1">Gameplay loops <span class="play">▶</span></a>
+    <a href="mecanicas.html" data-has-demo="1">Mecánicas <span class="play">▶</span></a>
+    <a href="incrementales.html" data-has-demo="1">Incrementales · Top 10 <span class="play">▶</span></a>
+  </div>
+  <div class="nav-group">
+    <div class="nav-label"><span class="dot pico"></span>Manuales y zine</div>
+    <a href="pico8.html" data-has-demo="1">PICO-8 · manual <span class="play">▶</span></a>
+    <a href="godot.html" data-has-demo="1">Godot 4 · tutoriales <span class="play">▶</span></a>
+    <a href="zine.html" data-has-demo="1">Zine · MBoffin <span class="play">▶</span></a>
+  </div>
+  <div class="nav-group">
+    <div class="nav-label"><span class="dot ref"></span>Referencia</div>
+    <a href="chuleta.html" class="active" aria-current="page">Chuleta PICO-8 ↔ Godot</a>
+    <a class="sub" href="#cheatsheet">Referencia rápida</a>
+    <a class="sub" href="#cheat-cross">PICO-8 ↔ Godot</a>
+    <a class="sub" href="#cheat-commands">Atajos y comandos</a>
+    <a class="sub" href="#fuentes">Fuentes y créditos</a>
+    <a href="chuleta.html#fuentes">Fuentes y créditos</a>
+    <a href="validacion.html">Validación por agente</a>
+  </div>
+</nav>
+    <div class="sidebar-foot">
+      <strong style="color:var(--muted)">13 páginas · 100% offline.</strong> Cada página es autocontenida, sin dependencias externas.
+      Los cartuchos <code>.p8</code> se descargan desde PICO-8/Zine y se abren con <code>LOAD</code>. Las demos de técnicas y de Godot son simulaciones en canvas del comportamiento descrito.
+    </div>
+  </aside>
+  <div class="scrim" id="scrim"></div>
+  <main id="main">
+<section class="chapter" id="cheatsheet">
+  <div class="chapter-head">
+    <div class="chapter-kicker ref">Chuleta</div>
+    <h2>Referencia rápida y fuentes</h2>
+    <p class="chapter-lead">La tabla de traducción entre los dos mundos, los atajos que más se usan y de dónde sale cada cosa. Para volver cuando ya no te acuerdes de si era <code>move_and_slide()</code> o <code>move_and_collide()</code>.</p>
+  </div>
+
+  <!-- ======================= cheat-cross ======================= -->
+  <article class="recipe zine" id="cheat-cross" style="--accent: var(--green)">
+    <div class="recipe-head">
+      <div class="recipe-title-row"><span class="tag plain">PICO-8 ↔ Godot 4</span><h3>El mismo concepto en los dos motores</h3></div>
+      <p class="recipe-lead">Si vienes de PICO-8, Godot te parecerá verboso hasta que entiendes que cada verbo resuelve un problema que en PICO-8 hacías a mano. Y al revés: si vienes de Godot, PICO-8 te obliga a ver el mecanismo.</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Concepto</th><th>PICO-8</th><th>Godot 4</th></tr></thead>
+        <tbody>
+          <tr><td>Bucle</td><td><code>_init</code>, <code>_update</code>, <code>_draw</code> (30 fps fijo)</td><td><code>_ready</code>, <code>_process(delta)</code>, <code>_physics_process(delta)</code> (paso fijo 60 Hz)</td></tr>
+          <tr><td>Tiempo</td><td>Frames a 30 fps; <code>_update60</code> para 60</td><td><code>delta</code> en segundos; multiplica por él lo que sea «por segundo»</td></tr>
+          <tr><td>Entrada: mantener</td><td><code>btn(i)</code></td><td><code>Input.is_action_pressed("acción")</code></td></tr>
+          <tr><td>Entrada: pulsar</td><td><code>btnp(i)</code> (con auto-repetición 15/4)</td><td><code>Input.is_action_just_pressed("acción")</code> (sin repetición)</td></tr>
+          <tr><td>Eje / vector</td><td><code>btn(1)-btn(0)</code> + normalizar 0.7071</td><td><code>Input.get_axis()</code> / <code>Input.get_vector()</code> (ya normaliza)</td></tr>
+          <tr><td>Mover un personaje</td><td><code>x+=vx</code> + colisiones propias</td><td><code>velocity</code> + <code>move_and_slide()</code> en <code>CharacterBody2D</code></td></tr>
+          <tr><td>Chocar y parar (bala)</td><td>Caja AABB + <code>abs()</code> / distancia</td><td><code>move_and_collide()</code> o <code>Area2D</code></td></tr>
+          <tr><td>Colisión con tiles</td><td><code>mget()</code>/<code>fget()</code> o tabla; ejes X e Y por separado</td><td><code>TileMapLayer</code> + <code>TileSet</code> con Physics Layer</td></tr>
+          <tr><td>Detectar sin bloquear</td><td>Caja AABB propia</td><td><code>Area2D</code> (<code>body_entered</code>)</td></tr>
+          <tr><td>Línea de visión</td><td>Raycast manual o comprobar columnas (Cave Diver)</td><td><code>RayCast2D</code> o <code>intersect_ray()</code></td></tr>
+          <tr><td>Cámara</td><td><code>camera(cx,cy)</code> + <code>mid()</code> para límites</td><td><code>Camera2D</code> + <code>limit_*</code> + <code>position_smoothing_enabled</code></td></tr>
+          <tr><td>Animación por frames</td><td><code>spr(frame,x,y,1,1,face)</code> + temporizador</td><td><code>AnimationPlayer</code>, <code>AnimatedSprite2D</code> o <code>Sprite2D.frame</code></td></tr>
+          <tr><td>Animación puntual</td><td>Contadores a mano</td><td><code>Tween</code> + <code>set_trans/set_ease</code></td></tr>
+          <tr><td>Oscurecer el mundo</td><td><code>pal(tabla, 1)</code> (paleta de pantalla)</td><td><code>CanvasModulate</code></td></tr>
+          <tr><td>Luz puntual</td><td>Remapeo de paleta + <code>fillp()</code> (tramas)</td><td><code>PointLight2D</code> + <code>GradientTexture2D</code> radial</td></tr>
+          <tr><td>Sombras</td><td>Pintar con tramas / sprites de máscara</td><td><code>LightOccluder2D</code> + <code>OccluderPolygon2D</code></td></tr>
+          <tr><td>Transparencia</td><td><code>palt()</code> y <code>fillp()</code> (sin alfa real)</td><td>Alfa normal; <code>modulate.a</code></td></tr>
+          <tr><td>Flash / tinte</td><td><code>pal()</code> o paleta de pantalla</td><td>Shader <code>canvas_item</code> con uniform + <code>Tween</code></td></tr>
+          <tr><td>Partículas</td><td>Tablas de tablas con <code>life</code></td><td><code>CPUParticles2D</code> / <code>GPUParticles2D</code> (o tablas) <code>_draw()</code></td></tr>
+          <tr><td>Sonido</td><td><code>sfx()</code> / <code>music()</code>, 4 canales</td><td><code>AudioStreamPlayer</code>, buses de audio</td></tr>
+          <tr><td>Estados de juego</td><td>Reasignar <code>_update</code>/<code>_draw</code></td><td>Cambiar de escena o máquina de estados</td></tr>
+          <tr><td>Depurar</td><td><code>print</code>, <code>printh</code>, <code>stat(1)</code>, Ctrl-P</td><td><code>print()</code>, debugger, monitores de rendimiento</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="why" style="border-left-color: var(--green)">
+      <h4>Por qué merece la pena saber los dos</h4>
+      <ul>
+        <li><strong>PICO-8 enseña el mecanismo:</strong> sin <code>move_and_slide()</code> ni luces, entiendes por qué normalizas una diagonal, por qué separas ejes al colisionar o qué es un remapeo de paleta. Ese conocimiento se traslada a cualquier motor.</li>
+        <li><strong>Godot enseña la herramienta:</strong> luces con sombras, física robusta, shaders, animación por curvas, escenas y UI. Lo que en PICO-8 es un truco, aquí es un nodo con propiedades.</li>
+        <li><strong>El vocabulario es el mismo:</strong> velocidad, delta, colisión por ejes, flanco de subida, buffer, coyote time, easing, capas. Cambia la API, no la idea.</li>
+      </ul>
+    </div>
+  </article>
+
+  <!-- ======================= cheat-commands ======================= -->
+  <article class="recipe zine" id="cheat-commands" style="--accent: var(--green)">
+    <div class="recipe-head">
+      <div class="recipe-title-row"><span class="tag plain">Atajos</span><h3>Comandos y atajos que más se usan</h3></div>
+      <p class="recipe-lead">Lo justo para no perder tiempo buscando en los menús.</p>
+    </div>
+    <div class="grid-cards" style="grid-template-columns: repeat(auto-fit, minmax(310px, 1fr))">
+      <div class="card">
+        <div class="card-kicker" style="color:var(--pico)">PICO-8</div>
+        <div class="table-wrap" style="margin:6px 0 0;border:0">
+          <table>
+            <tbody>
+              <tr><td><kbd>Ctrl</kbd>+<kbd>R</kbd></td><td>Ejecutar / reiniciar el cart</td></tr>
+              <tr><td><kbd>Ctrl</kbd>+<kbd>S</kbd></td><td>Guardado rápido del cart abierto</td></tr>
+              <tr><td><kbd>Esc</kbd></td><td>Parar / saltar entre consola y editor</td></tr>
+              <tr><td><kbd>Enter</kbd> / <kbd>P</kbd></td><td>Menú de pausa mientras se juega</td></tr>
+              <tr><td><kbd>F2</kbd> … <kbd>F5</kbd></td><td>Editores: sprites, mapa, SFX, música</td></tr>
+              <tr><td><kbd>Ctrl</kbd>+<kbd>P</kbd></td><td>Medidor de CPU</td></tr>
+              <tr><td><kbd>Ctrl</kbd>+<kbd>M</kbd></td><td>Silenciar / reactivar sonido</td></tr>
+              <tr><td><kbd>Ctrl</kbd>+<kbd>7</kbd> / <kbd>Ctrl</kbd>+<kbd>8</kbd> / <kbd>Ctrl</kbd>+<kbd>9</kbd></td><td>Capturar etiqueta / grabar GIF / guardar GIF</td></tr>
+              <tr><td><kbd>Alt</kbd>+<kbd>Enter</kbd></td><td>Pantalla completa</td></tr>
+              <tr><td><kbd>Ctrl</kbd>+<kbd>Q</kbd></td><td>Salir rápido (Mac/Linux; en Windows Alt+F4)</td></tr>
+              <tr><td><code>RUN</code> · <code>LOAD x</code> · <code>SAVE x</code></td><td>Ejecutar, cargar y guardar cartuchos</td></tr>
+              <tr><td><code>INFO</code></td><td>Tokens y tamaño comprimido del cart</td></tr>
+              <tr><td><code>FOLDER</code></td><td>Abrir la carpeta de carts en el sistema</td></tr>
+              <tr><td><code>INSTALL_DEMOS</code></td><td>Instalar los carts de ejemplo (JELPI, CAST, COLLIDE…)</td></tr>
+              <tr><td><code>RESET</code></td><td>Resetear el estado de dibujo si algo se ve raro</td></tr>
+              <tr><td><code>EXPORT x.html</code></td><td>Exportar como aplicación web</td></tr>
+              <tr><td><code>SAVE x.png</code></td><td>Guardar como cartucho imagen (.p8.png)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-kicker" style="color:var(--godot)">Godot 4 (editor)</div>
+        <div class="table-wrap" style="margin:6px 0 0;border:0">
+          <table>
+            <tbody>
+              <tr><td><kbd>F5</kbd></td><td>Ejecutar el proyecto</td></tr>
+              <tr><td><kbd>F6</kbd></td><td>Ejecutar la escena actual</td></tr>
+              <tr><td><kbd>F8</kbd></td><td>Detener la ejecución</td></tr>
+              <tr><td><kbd>F1</kbd></td><td>Buscar en la ayuda / documentación</td></tr>
+              <tr><td><kbd>F2</kbd></td><td>Renombrar el nodo seleccionado</td></tr>
+              <tr><td><kbd>Ctrl</kbd>+<kbd>S</kbd></td><td>Guardar la escena actual</td></tr>
+              <tr><td>Arrastrar nodo al script</td><td>Crear <code>@onready</code> / conexión de señal</td></tr>
+              <tr><td>Señales (nodo)</td><td>Conectar <code>body_entered</code>, <code>pressed</code>, etc.</td></tr>
+              <tr><td>Project Settings → Input Map</td><td>Definir acciones (<code>left</code>, <code>jump</code>…)</td></tr>
+              <tr><td>Project Settings → Physics → 2D</td><td>Gravedad (980) y ticks (60 Hz)</td></tr>
+              <tr><td>Inspector → CanvasItem → Material</td><td>Asignar <code>ShaderMaterial</code> a un Sprite2D</td></tr>
+              <tr><td>Sprite2D → Create LightOccluder2D Sibling</td><td>Generar el oclusor de una pared</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <div class="callout tip">
+      <span class="ct">Truco de eficiencia</span>
+      <p>En PICO-8, empieza cada prototipo con <code>INSTALL_DEMOS</code> y mira <code>COLLIDE.P8</code> o <code>JELPI.P8</code> antes de reinventar una colisión. En Godot, crea las acciones en el Input Map <em>antes</em> de escribir el script: cambiar luego «left/right» por «move_left/move_right» en cinco scripts es trabajo tonto.</p>
+    </div>
+  </article>
+
+  <!-- ======================= fuentes ======================= -->
+  <article class="recipe zine" id="fuentes" style="--accent: var(--green)">
+    <div class="recipe-head">
+      <div class="recipe-title-row"><span class="tag plain">Fuentes</span><h3>De dónde sale todo esto</h3></div>
+      <p class="recipe-lead">Tres fuentes primarias, consultadas el 25 de diciembre de 2026. Los resúmenes son nuestros; los textos originales pertenecen a sus autores.</p>
+    </div>
+    <div class="grid-cards" style="grid-template-columns: repeat(auto-fit, minmax(260px, 1fr))">
+      <div class="card">
+        <div class="card-kicker" style="color:var(--pico)">PICO-8 · Lexaloffle</div>
+        <h3>PICO-8 User Manual v0.2.7</h3>
+        <p>Joseph White (zep), © Lexaloffle Games LLP. <a href="https://www.lexaloffle.com/dl/docs/pico-8_manual.html">lexaloffle.com/dl/docs/pico-8_manual.html</a>. Secciones usadas: programa y bucle (§5), `PAL`/`PALT`/`FILLP` (§6.2), entrada (§6.4, §6.13), audio (§6.5), mapa (§6.6), matemáticas (§6.8), tablas (§6.3), quirks y CPU (§5).</p>
+        <p><strong>Comprobación de rigor:</strong> el manual v0.2.7 no documenta <code>mouse()</code>, <code>_btn</code>, la matriz de teclado <code>0x5f00</code> ni <code>ipairs</code>; esas ausencias se señalan en <a href="pico8.html#p8-gotchas">gotchas</a> en vez de rellenarlas de memoria.</p>
+      </div>
+      <div class="card">
+        <div class="card-kicker" style="color:var(--godot)">Godot · docs oficiales</div>
+        <h3>godot-docs (rama master)</h3>
+        <p>Tutoriales y referencia de clases. <a href="https://github.com/godotengine/godot-docs/tree/master/tutorials">github.com/godotengine/godot-docs/tree/master/tutorials</a>. Usados: <code>2d/2d_movement</code>, <code>2d/2d_lights_and_shadows</code>, <code>physics/using_character_body_2d</code>, <code>physics/ray-casting</code>, <code>physics/using_area_2d</code>, <code>inputs/input_examples</code>, <code>shaders/your_first_shader/your_first_2d_shader</code>, <code>shaders/shader_reference/canvas_item_shader</code>, <code>animation/introduction</code>, <code>scripting/idle_and_physics_processing</code> y las clases <code>CharacterBody2D</code>, <code>Light2D</code>, <code>PointLight2D</code>, <code>Camera2D</code>, <code>Tween</code>, <code>ShaderMaterial</code>, <code>InputMap</code>.</p>
+        <p><strong>Aclaraciones:</strong> los modos de <code>Light2D</code> son <code>ADD</code>, <code>SUB</code> y <code>MIX</code> (no existe <code>MULTIPLY</code>); el código GDScript 4 fue validado con Godot 4.8 headless y los shaders se compilaron en un proyecto temporal.</p>
+      </div>
+      <div class="card">
+        <div class="card-kicker" style="color:var(--zine)">Zine · MBoffin</div>
+        <h3>Game Development with PICO-8 — Issue 1</h3>
+        <p>Dylan Bennett (MBoffin), 2017, 72 páginas. <a href="https://mboffin.itch.io/gamedev-with-pico-8-issue1">mboffin.itch.io/gamedev-with-pico-8-issue1</a> (name your own price). PDF + <code>zine01_code_samples.zip</code> (25 carts) descargados del flujo gratuito de itch.io y decodificados a Lua.</p>
+        <p><strong>Alcance real del zine:</strong> cubre bucle, coordenadas, input, Cave Diver, Lunar Lander, tablas, partículas, estados, corrutinas, sonido y publicación. <em>No</em> cubre tilemaps como tutorial, cámara, depuración ni disparos: las recetas que los tratan en este manual son complementarias y no se atribuyen al zine.</p>
+      </div>
+    </div>
+    <div class="callout info" style="margin-top:16px">
+      <span class="ct">Sobre las demos y el código descargable</span>
+      <p>Las demos de PICO-8 reimplementan en JavaScript los mismos algoritmos que muestran los fragmentos Lua, a 128×128 y 30 fps con la paleta oficial, para que puedas tocarlos aquí mismo. Los botones <strong>Descargar .p8</strong> generan un cartucho real con ese Lua (y la hoja de sprites generada en la receta de animación); se abre en PICO-8 con <code>LOAD nombre</code>. Las demos de Godot son simulaciones en canvas del comportamiento del motor; el GDScript y los shaders adjuntos son los que se pegarían en Godot 4. La ruta de skills guarda el progreso solo en tu navegador.</p>
+    </div>
+    <div class="callout tip">
+      <span class="ct">Siguiente paso</span>
+      <p>Elige una receta que no hayas hecho nunca (por ejemplo <a href="godot.html#gd-lighting">luz 2D</a> o <a href="pico8.html#p8-fillp">tramas</a>), reprodúcela en el motor real y cámbiale una regla. Cuando algo te sorprenda, vuelve al bloque «Por qué se hace así»: está escrito para exactamente ese momento.</p>
+    </div>
+  </article>
+</section>
+
+    <nav class="pager" aria-label="Página anterior y siguiente"><a class="pager-prev" href="juegos.html"><span>← Anterior</span>Catálogo de juegos</a><a class="pager-next" href="validacion.html"><span>Siguiente →</span>Validación</a></nav>
+    <footer class="footer">
+      <span>Manual de Campo · Guía de Game Dev · <span id="year">2026</span> · Página <strong>Chuleta</strong></span>
+      <span>Fuentes: manual PICO-8 v0.2.7 · godot-docs · zine MBoffin Issue 1 · bibliografía en <a href="chuleta.html#fuentes">Fuentes</a></span>
+    </footer>
+  </main>
+</div>
+<script>/* ============================================================
+   Runtime de interfaz: navegación, tema, resaltado de código,
+   copiar/descargar, paleta, checklist de skills.
+   ============================================================ */
+(() => {
+  'use strict';
+
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+
+  /* ---------- utilidades ---------- */
+  const escHtml = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+  const P8_PALETTE = [
+    ['#000000', '0', 'negro'], ['#1D2B53', '1', 'azul oscuro'], ['#7E2553', '2', 'púrpura oscuro'], ['#008751', '3', 'verde oscuro'],
+    ['#AB5236', '4', 'marrón'], ['#5F574F', '5', 'gris oscuro'], ['#C2C3C7', '6', 'gris claro'], ['#FFF1E8', '7', 'blanco'],
+    ['#FF004D', '8', 'rojo'], ['#FFA300', '9', 'naranja'], ['#FFEC27', '10', 'amarillo'], ['#00E436', '11', 'verde'],
+    ['#29ADFF', '12', 'azul'], ['#83769C', '13', 'índigo'], ['#FF77A8', '14', 'rosa'], ['#FFCCAA', '15', 'melocotón'],
+  ];
+
+  /* ---------- toast ---------- */
+  let toastTimer = null;
+  function toast(msg) {
+    let el = $('#toast');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'toast';
+      el.setAttribute('role', 'status');
+      el.setAttribute('aria-live', 'polite');
+      el.style.cssText = 'position:fixed;left:50%;bottom:26px;transform:translate(-50%,14px);z-index:200;' +
+        'background:#e9edfb;color:#101322;padding:9px 16px;border-radius:10px;font-size:13px;font-weight:600;' +
+        'box-shadow:0 10px 30px rgba(0,0,0,.45);opacity:0;transition:opacity .18s,transform .18s;pointer-events:none;max-width:88vw;text-align:center;';
+      document.body.appendChild(el);
+    }
+    el.textContent = msg;
+    requestAnimationFrame(() => { el.style.opacity = '1'; el.style.transform = 'translate(-50%,0)'; });
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { el.style.opacity = '0'; el.style.transform = 'translate(-50%,14px)'; }, 1900);
+  }
+  window.__gdmToast = toast;
+
+  async function copyText(text) {
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+    } catch (_) { /* fallback */ }
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.cssText = 'position:fixed;left:-9999px;top:0;';
+      document.body.appendChild(ta);
+      ta.focus(); ta.select();
+      const ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    } catch (_) { return false; }
+  }
+  window.__gdmCopy = copyText;
+
+  /* ---------- resaltado de sintaxis ---------- */
+  const LUA_KW = new Set(('and break do else elseif end false for function goto if in local nil not or repeat return then true until while').split(' '));
+  const LUA_BI = new Set(('btn btnp cls pset pget sget sset fget fset print cursor color circ circfill oval ovalfill line rect rectfill rrect rrectfill pal palt fillp spr sspr map mget mset tline camera clip cls add del deli count all foreach pairs flr ceil cos sin atan2 sqrt abs rnd srand mid min max t time stat sfx music poke peek memcpy memset sub tostr tonum split stop run reset flip assert'.split(' ')));
+  const GD_KW = new Set(('func var const static extends class_name signal func if elif else for while match return and or not in is as pass break continue await class enum').split(' '));
+  const GD_BI = new Set(('Vector2 Vector2i Vector3 Color Input InputEvent CharacterBody2D Node2D Sprite2D PointLight2D CanvasModulate LightOccluder2D GradientTexture2D Texture2D Camera2D RayCast2D Area2D CollisionShape2D Timer Tween create_tween move_toward clamp lerp lerp_angle abs min max sign exp randf randi randi_range randf_range deg_to_rad rad_to_deg sin cos PI TAU INF'.split(' ')));
+  const GLSL_KW = new Set(('shader_type uniform varying void bool float int vec2 vec3 vec4 mat2 mat3 mat4 return if else in out inout const true false discard struct').split(' '));
+  const GLSL_BI = new Set(('canvas_item source_color hint_range UV TIME COLOR TEXTURE TEXTURE_PIXEL_SIZE SCREEN_UV VERTEX FRAGCOORD LIGHT_VERTEX SHADOW_VERTEX LIGHT_COLOR LIGHT_ENERGY LIGHT_DIRECTION LIGHT mix floor smoothstep clamp step fract sin cos length normalize texture dot').split(' '));
+  const JS_KW = new Set(('const let var function return if else for while of in new class extends this true false null undefined async await try catch switch case break continue typeof throw import export default').split(' '));
+  const JS_BI = new Set(('Math Array Object Set Map Number String Boolean JSON console document window requestAnimationFrame cancelAnimationFrame performance localStorage parseInt parseFloat isFinite isNaN Date Infinity NaN undefined').split(' '));
+  const LANG_LABEL = {
+    lua: 'PICO-8 Lua', gd: 'GDScript 4', glsl: 'Godot Shader', js: 'JavaScript',
+    text: 'Texto', pseudo: 'Pseudocódigo', bash: 'Terminal',
+  };
+  const LANG_FILE = { lua: 'main.lua', gd: 'script.gd', glsl: 'efecto.gdshader', js: 'script.js', text: 'notas.txt', pseudo: 'algoritmo.pseudo', bash: 'comandos.sh' };
+
+  function highlight(code, lang) {
+    if (lang !== 'lua' && lang !== 'gd' && lang !== 'glsl' && lang !== 'js') return escHtml(code);
+    const isLua = lang === 'lua';
+    const isGlsl = lang === 'glsl';
+    const isJs = lang === 'js';
+    const kw = isLua ? LUA_KW : isGlsl ? GLSL_KW : isJs ? JS_KW : GD_KW;
+    const bi = isLua ? LUA_BI : isGlsl ? GLSL_BI : isJs ? JS_BI : GD_BI;
+    const re = isLua
+      ? /(--[^\n]*)|("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|(@?[A-Za-z_]\w*)|\b(0x[0-9a-fA-F]+|\d+(?:\.\d+)?)\b/g
+      : isGlsl || isJs
+        ? /(\/\/[^\n]*)|("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|`(?:\\.|[^`\\])*`)|([A-Za-z_$]\w*)|\b(\d+(?:\.\d+)?)\b/g
+        : /(#[^\n]*)|("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|(@?[A-Za-z_]\w*)|\b(0x[0-9a-fA-F]+|\d+(?:\.\d+)?)\b/g;
+    let out = '';
+    let last = 0;
+    let m;
+    while ((m = re.exec(code)) !== null) {
+      if (m.index > last) out += escHtml(code.slice(last, m.index));
+      last = re.lastIndex;
+      const tok = m[0];
+      if (m[1] !== undefined) {
+        out += `<span class="tok-c">${escHtml(tok)}</span>`;
+      } else if (m[2] !== undefined) {
+        out += `<span class="tok-s">${escHtml(tok)}</span>`;
+      } else if (m[3] !== undefined) {
+        if (tok.startsWith('@')) {
+          out += `<span class="tok-k">${escHtml(tok)}</span>`;
+        } else {
+          const next = code.slice(re.lastIndex).match(/^\s*\(/);
+          if (kw.has(tok)) out += `<span class="tok-k">${escHtml(tok)}</span>`;
+          else if (bi.has(tok) || next) out += `<span class="tok-f">${escHtml(tok)}</span>`;
+          else out += escHtml(tok);
+        }
+      } else if (m[4] !== undefined) {
+        out += `<span class="tok-n">${escHtml(tok)}</span>`;
+      } else {
+        out += escHtml(tok);
+      }
+    }
+    if (last < code.length) out += escHtml(code.slice(last));
+    return out;
+  }
+  window.__gdmHighlight = highlight;
+
+  /* ---------- utilidades de código ---------- */
+  function rawCode(panel) {
+    const codeEl = panel.querySelector('pre code');
+    return codeEl ? codeEl.textContent.replace(/\n+$/, '') : '';
+  }
+
+  function buildCart(code, gfx) {
+    let out = 'pico-8 cartridge // http://www.pico-8.com\nversion 42\n__lua__\n' + code + '\n';
+    if (gfx && gfx.length) {
+      out += '__gfx__\n' + gfx.join('\n') + '\n';
+    }
+    return out;
+  }
+
+  function downloadBlob(name, text, type = 'text/plain') {
+    const blob = new Blob([text], { type });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+  }
+
+  function initCodePanels() {
+    $$('.code-panel').forEach((panel) => {
+      const codeEl = panel.querySelector('pre code');
+      if (!codeEl) return;
+      const raw = codeEl.textContent.replace(/^\n+/, '').replace(/\n+$/, '');
+      const lang = panel.dataset.lang || 'lua';
+      const file = panel.dataset.file || LANG_FILE[lang] || 'main.lua';
+      const cart = panel.dataset.cart || '';
+      codeEl.innerHTML = highlight(raw, lang);
+
+      if (!panel.querySelector('.code-head')) {
+        const head = document.createElement('div');
+        head.className = 'code-head';
+        const langLabel = LANG_LABEL[lang] || lang;
+        head.innerHTML = `<span class="lang">${langLabel}</span>` +
+          `<span class="file">${escHtml(file)}</span><span class="spacer"></span>`;
+        const copyBtn = document.createElement('button');
+        copyBtn.type = 'button'; copyBtn.textContent = 'Copiar';
+        copyBtn.addEventListener('click', async () => {
+          const ok = await copyText(rawCode(panel));
+          copyBtn.textContent = ok ? '¡Copiado!' : 'No se pudo';
+          copyBtn.classList.toggle('ok', ok);
+          setTimeout(() => { copyBtn.textContent = 'Copiar'; copyBtn.classList.remove('ok'); }, 1400);
+        });
+        head.appendChild(copyBtn);
+        if (cart) {
+          const dl = document.createElement('button');
+          dl.type = 'button'; dl.textContent = 'Descargar .p8';
+          dl.title = 'Cartucho PICO-8 listo para abrir con LOAD';
+          dl.addEventListener('click', () => {
+            const gfx = (window.P8_CART_GFX || {})[cart] || null;
+            downloadBlob(cart.replace(/^p8-/, '') + '.p8', buildCart(rawCode(panel), gfx), 'text/plain');
+            toast('Cartucho .p8 descargado · ábrelo con LOAD');
+          });
+          head.appendChild(dl);
+        }
+        panel.insertBefore(head, panel.firstChild);
+      }
+    });
+  }
+
+  /* ---------- navegación ---------- */
+  function initNav() {
+    const body = document.body;
+    const menuBtn = $('#menuBtn');
+    const scrim = $('#scrim');
+    const closeNav = () => body.classList.remove('nav-open');
+    if (menuBtn) menuBtn.addEventListener('click', () => body.classList.toggle('nav-open'));
+    if (scrim) scrim.addEventListener('click', closeNav);
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeNav(); });
+
+    const links = $$('.nav a[href^="#"]');
+    const targets = links
+      .map((a) => ({ a, el: document.getElementById(a.getAttribute('href').slice(1)) }))
+      .filter((x) => x.el);
+
+    links.forEach((a) => a.addEventListener('click', () => { if (window.innerWidth <= 900) closeNav(); }));
+
+    let ticking = false;
+    function updateActive() {
+      ticking = false;
+      const y = window.scrollY + 130;
+      let current = null;
+      for (const t of targets) {
+        const top = t.el.getBoundingClientRect().top + window.scrollY;
+        if (top <= y) current = t;
+        else break;
+      }
+      if (!current && targets.length) current = targets[0];
+      links.forEach((a) => a.classList.remove('active'));
+      if (current) {
+        current.a.classList.add('active');
+        // si es una subsección, marcar también el enlace de capítulo
+        $$('.nav a[data-chapter="' + (current.a.dataset.chapter || '') + '"]').forEach((a) => {
+          if (a !== current.a && current.a.dataset.sub === '1') a.classList.add('active');
+        });
+      }
+    }
+    window.addEventListener('scroll', () => {
+      if (!ticking) { ticking = true; requestAnimationFrame(updateActive); }
+    }, { passive: true });
+    window.addEventListener('resize', updateActive);
+    updateActive();
+  }
+
+  /* ---------- tema ---------- */
+  function initTheme() {
+    const root = document.documentElement;
+    const btn = $('#themeBtn');
+    let saved = null;
+    try { saved = localStorage.getItem('gdm-theme'); } catch (_) {}
+    if (saved === 'light') root.setAttribute('data-theme', 'light');
+    const sync = () => {
+      const light = root.getAttribute('data-theme') === 'light';
+      if (btn) { btn.textContent = light ? '☀' : '☾'; btn.title = light ? 'Tema oscuro' : 'Tema claro'; }
+    };
+    sync();
+    if (btn) btn.addEventListener('click', () => {
+      const light = root.getAttribute('data-theme') === 'light';
+      if (light) root.removeAttribute('data-theme'); else root.setAttribute('data-theme', 'light');
+      try { localStorage.setItem('gdm-theme', light ? 'dark' : 'light'); } catch (_) {}
+      sync();
+    });
+  }
+
+  /* ---------- paleta ---------- */
+  function initPalette() {
+    $$('[data-palette]').forEach((grid) => {
+      if (grid.children.length) return;
+      P8_PALETTE.forEach(([hex, idx, name]) => {
+        const d = document.createElement('div');
+        d.className = 'pal';
+        d.innerHTML = `<button type="button" class="copy-hex" title="Copiar ${hex}" aria-label="Copiar ${hex}">` +
+          `<div class="swatch" style="background:${hex}"></div>` +
+          `<div class="meta"><b>${idx}</b>${name}<br>${hex.toLowerCase()}</div></button>`;
+        d.querySelector('button').addEventListener('click', async () => {
+          await copyText(hex.toLowerCase());
+          toast(`Color ${idx} (${hex.toLowerCase()}) copiado`);
+        });
+        grid.appendChild(d);
+      });
+    });
+  }
+
+  /* ---------- checklist de skills ---------- */
+  function initSkills() {
+    const inputs = $$('.skill input[data-skill]');
+    if (!inputs.length) return;
+    let state = {};
+    try { state = JSON.parse(localStorage.getItem('gdm-skills') || '{}') || {}; } catch (_) {}
+    const fill = $('#skillFill');
+    const text = $('#skillText');
+    const update = () => {
+      const done = inputs.filter((i) => i.checked).length;
+      const pct = Math.round((done / inputs.length) * 100);
+      if (fill) fill.style.width = pct + '%';
+      if (text) text.textContent = `${done} / ${inputs.length} · ${pct}%`;
+    };
+    inputs.forEach((inp) => {
+      const id = inp.dataset.skill;
+      inp.checked = !!state[id];
+      inp.addEventListener('change', () => {
+        state[id] = inp.checked;
+        try { localStorage.setItem('gdm-skills', JSON.stringify(state)); } catch (_) {}
+        update();
+      });
+    });
+    update();
+    const reset = $('#skillReset');
+    if (reset) reset.addEventListener('click', () => {
+      inputs.forEach((i) => { i.checked = false; state[i.dataset.skill] = false; });
+      try { localStorage.setItem('gdm-skills', '{}'); } catch (_) {}
+      update();
+      toast('Progreso reiniciado');
+    });
+  }
+
+  /* ---------- contadores ---------- */
+  function initCounts() {
+    // En multipágina los totales globales los inyecta el build ({{TOTAL_*}}).
+    const recipes = $$('.recipe').length;
+    const demos = $$('[data-demo]').length;
+    const chapters = $$('section.chapter').length;
+    // Solo rellena contadores de esta página si existen y no son estáticos.
+    if (!$$('[data-count]').length) return;
+    $$('[data-count="recipes"]').forEach((el) => { el.textContent = recipes; });
+    $$('[data-count="demos"]').forEach((el) => { el.textContent = demos; });
+    $$('[data-count="chapters"]').forEach((el) => { el.textContent = chapters; });
+  }
+
+  function init() {
+    initTheme();
+    initNav();
+    initCodePanels();
+    initPalette();
+    initSkills();
+    initCounts();
+    // año / footer
+    const y = $('#year'); if (y) y.textContent = String(new Date().getFullYear());
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+
+/* ============================================================
+   Interacciones DOM: pestañas, filtros y constructor MDA.
+   ============================================================ */
+(() => {
+  'use strict';
+
+  const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+
+  /* ---------- pestañas ---------- */
+  function initTabs() {
+    $$('[data-tabs]').forEach((tabs) => {
+      const buttons = $$('.tab-btn', tabs);
+      const panels = $$('.tab-panel', tabs);
+      const activate = (id) => {
+        buttons.forEach((b) => {
+          const on = b.dataset.tab === id;
+          b.classList.toggle('active', on);
+          b.setAttribute('aria-selected', on ? 'true' : 'false');
+        });
+        panels.forEach((p) => p.classList.toggle('active', p.dataset.panel === id));
+      };
+      buttons.forEach((b) => {
+        b.addEventListener('click', () => activate(b.dataset.tab));
+        b.addEventListener('keydown', (e) => {
+          if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+          const i = buttons.indexOf(b);
+          const next = buttons[(i + (e.key === 'ArrowRight' ? 1 : buttons.length - 1)) % buttons.length];
+          next.focus(); activate(next.dataset.tab);
+        });
+      });
+      if (buttons.length) activate(buttons.find((b) => b.classList.contains('active'))?.dataset.tab || buttons[0].dataset.tab);
+    });
+  }
+
+  /* ---------- filtros ---------- */
+  function initFilters() {
+    $$('[data-filter-group]').forEach((group) => {
+      const buttons = $$('.filter-btn', group);
+      const scope = group.closest('[data-filter-scope]') || group.parentElement;
+      const items = $$('[data-filter-item]', scope);
+      const apply = (filter) => {
+        buttons.forEach((b) => b.classList.toggle('active', b.dataset.filter === filter));
+        items.forEach((item) => {
+          const tags = (item.dataset.tags || '').split(/\s+/);
+          item.classList.toggle('is-hidden', filter !== 'all' && !tags.includes(filter));
+        });
+      };
+      buttons.forEach((b) => b.addEventListener('click', () => apply(b.dataset.filter)));
+      apply(buttons.find((b) => b.classList.contains('active'))?.dataset.filter || 'all');
+    });
+  }
+
+  /* ---------- constructor MDA ---------- */
+  const MDA_MAP = {
+    coyote: {
+      dynamics: ['perdona errores de timing', 'el jugador arriesga saltos al borde', 'menos frustración en huecos'],
+      aesthetics: ['Competencia', 'Sensación de control', 'Desafío justo'],
+    },
+    risk: {
+      dynamics: ['el jugador decide cuándo arriesgar', 'tensión creciente', 'codicia vs seguridad'],
+      aesthetics: ['Tensión', 'Suspense', 'Emoción'],
+    },
+    economy: {
+      dynamics: ['trade-offs entre gastar y ahorrar', 'crecimiento compuesto', 'decisiones cada vez más espaciadas'],
+      aesthetics: ['Estrategia', 'Progresión', 'Expresión'],
+    },
+    rng: {
+      dynamics: ['rachas buenas y malas', 'necesidad de gestionar varianza', 'momentos memorables'],
+      aesthetics: ['Sorpresa', 'Drama', 'Azar'],
+    },
+    skill: {
+      dynamics: ['el dominio mejora los resultados', 'curva de aprendizaje', 'maestría visible'],
+      aesthetics: ['Maestría', 'Competencia', 'Logro'],
+    },
+    progression: {
+      dynamics: ['objetivos a corto y largo plazo', 'poda y reinicio', 'optimización del build'],
+      aesthetics: ['Logro', 'Fantasía', 'Progresión'],
+    },
+    combo: {
+      dynamics: ['ritmo y encadenamiento', 'feedback inmediato', 'castigo por pausa'],
+      aesthetics: ['Flow', 'Expresión', 'Sensación rítmica'],
+    },
+    social: {
+      dynamics: ['coordinación', 'comparación', 'ayuda mutua'],
+      aesthetics: ['Compañerismo', 'Estatus', 'Comunidad'],
+    },
+    hidden: {
+      dynamics: ['especulación', 'deducción', 'información asimétrica'],
+      aesthetics: ['Misterio', 'Descubrimiento', 'Bloqueo'],
+    },
+    procedural: {
+      dynamics: ['cada partida es distinta', 'improvisación', 'no se puede memorizar'],
+      aesthetics: ['Descubrimiento', 'Variedad', 'Sorpresa'],
+    },
+  };
+
+  function initMDA() {
+    $$('[data-mda]').forEach((widget) => {
+      const checks = $$('input[type="checkbox"][data-mda-mech]', widget);
+      const out = widget.querySelector('[data-mda-out]');
+      if (!checks.length || !out) return;
+      const render = () => {
+        const picked = checks.filter((c) => c.checked).map((c) => c.dataset.mdaMech);
+        if (!picked.length) {
+          out.innerHTML = '<p class="mda-empty">Marca una o varias mecánicas para ver qué dinámicas generan y qué estéticas producen.</p>';
+          return;
+        }
+        const dyn = [];
+        const aes = new Set();
+        picked.forEach((k) => {
+          const m = MDA_MAP[k];
+          if (!m) return;
+          m.dynamics.forEach((d) => dyn.push(d));
+          m.aesthetics.forEach((a) => aes.add(a));
+        });
+        out.innerHTML =
+          `<h4>Mecánicas elegidas</h4><div>${picked.map((k) => {
+            const lbl = checks.find((c) => c.dataset.mdaMech === k);
+            return `<span class="mda-tag">${lbl ? lbl.closest('label').querySelector('b').textContent : k}</span>`;
+          }).join('')}</div>` +
+          `<h4>Dinámicas emergentes (el comportamiento real)</h4><ul>${dyn.map((d) => `<li>${d}</li>`).join('')}</ul>` +
+          `<h4>Estéticas que el jugador siente</h4><div>${[...aes].map((a) => `<span class="mda-tag">${a}</span>`).join('')}</div>`;
+      };
+      checks.forEach((c) => c.addEventListener('change', render));
+      render();
+    });
+  }
+
+  function init() {
+    initTabs();
+    initFilters();
+    initMDA();
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+</script>
+</body>
+</html>

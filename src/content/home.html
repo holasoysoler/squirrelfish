@@ -1,0 +1,238 @@
+<section class="hero" id="inicio">
+  <div class="hero-eyebrow">Guía de game dev · edición 2 · {{TOTAL_PAGES}} páginas</div>
+  <h1>Aprende a hacer juegos <span class="grad">sin pelear con el motor</span></h1>
+  <p class="hero-sub">Una guía de campo expandible: <strong>fundamentos</strong> de iluminación, física, movimiento, gameplay loops, mecánicas e incrementales, más los <strong>manuales destilados</strong> de PICO-8, Godot 4 y el zine de MBoffin. Cada técnica trae demo jugable, código y el porqué de cada decisión. El contenido de los manuales está <a href="validacion.html">validado por un agente independiente</a> contra las fuentes originales.</p>
+  <div class="hero-stats">
+    <div class="stat-chip"><b>{{TOTAL_PAGES}}</b> páginas autocontenidas</div>
+    <div class="stat-chip"><b>{{TOTAL_RECIPES}}</b> recetas</div>
+    <div class="stat-chip"><b>{{TOTAL_DEMOS}}</b> demos interactivas</div>
+    <div class="stat-chip"><b>{{TOTAL_CODE}}</b> paneles de código</div>
+    <div class="stat-chip"><b>{{TOTAL_CARTS}}</b> carts .p8</div>
+  </div>
+  <div class="hero-actions">
+    <a class="btn primary" href="luz.html">Empezar por Iluminación →</a>
+    <a class="btn" href="movimiento.html#mov-lab">Jugar al lab de plataformas</a>
+    <a class="btn" href="incrementales.html#inc-demo">Probar el incremental</a>
+    <a class="btn" href="pico8.html">Manual de PICO-8</a>
+    <a class="btn" href="godot.html">Tutoriales de Godot</a>
+  </div>
+</section>
+
+<section class="chapter" id="como-usar">
+  <div class="chapter-head">
+    <div class="chapter-kicker home">Empieza aquí</div>
+    <h2>Cómo usar esta guía</h2>
+    <p class="chapter-lead">No es un libro para leer de principio a fin: es una caja de herramientas y un mapa. Cada página de fundamentos responde a una pregunta, trae laboratorios interactivos y termina con el código que implementa lo que acabas de tocar.</p>
+  </div>
+
+  <div class="grid-cards">
+    <div class="card">
+      <div class="card-kicker">1 · Juega</div>
+      <h3>Demos reales, no vídeos</h3>
+      <p>PICO-8 corre a 128×128 y 30 fps con la paleta oficial. Las páginas de fundamentos usan canvas a 60 fps con controles de verdad: sliders, teclado, ratón y botones. Haz clic en el lienzo para activar el teclado cuando la demo lo pida.</p>
+    </div>
+    <div class="card">
+      <div class="card-kicker">2 · Rompe</div>
+      <h3>Los parámetros son el tutorial</h3>
+      <p>Sube la gravedad, pon el coyote a 0, desactiva las sombras, baja el radio de luz, prueba costes de 1.30×. Ver qué se rompe es la forma más rápida de entender por qué funciona.</p>
+    </div>
+    <div class="card">
+      <div class="card-kicker">3 · Entiende</div>
+      <h3>El «por qué» manda</h3>
+      <p>Cada receta termina con <em>Por qué se hace así</em>: qué problema resuelve, qué pasa si lo quitas y a qué renuncias. Es lo que se olvida cuando copias código.</p>
+    </div>
+    <div class="card">
+      <div class="card-kicker">4 · Llévatelo</div>
+      <h3>Código listo para usar</h3>
+      <p>Botón <em>Copiar</em> en todos los paneles: Lua de PICO-8, GDScript 4, shaders GLSL, JavaScript de los labs. En PICO-8/Zine, además, <em>Descargar .p8</em> genera un cartucho real para abrir con <code>LOAD</code>.</p>
+    </div>
+    <div class="card">
+      <div class="card-kicker">5 · Contrasta</div>
+      <h3>Un concepto, dos herramientas</h3>
+      <p>PICO-8 enseña el mecanismo sin ayudas; Godot trae luces, colisiones y shaders de serie. La <a href="chuleta.html#cheat-cross">tabla de equivalencias</a> traduce cada idea y los fundamentos enlazan a su implementación en ambos.</p>
+    </div>
+    <div class="card">
+      <div class="card-kicker">6 · Expande</div>
+      <h3>Base para múltiples juegos</h3>
+      <p>El <a href="juegos.html">catálogo de juegos</a> define cómo se descompone un juego (loop → mecánicas → física → luz → pulido) y una plantilla para añadir uno nuevo sin tocar la arquitectura.</p>
+    </div>
+  </div>
+
+  <div class="callout info" style="margin-top:18px">
+    <span class="ct">Honestidad técnica</span>
+    <p><strong>PICO-8, Godot y Zine</strong> salen de sus fuentes primarias (manual v0.2.7, <code>godot-docs</code> rama <code>master</code>, PDF y carts del zine) y están contrastados por un agente revisor: el método y los hallazgos están en <a href="validacion.html">Validación</a>. Las <strong>demos de técnicas y de Godot</strong> son simulaciones en canvas del comportamiento descrito; el código GDScript/shaders adjunto es el que se usaría en el motor. Las páginas de <strong>Iluminación, Física, Movimiento, Loops y Mecánicas</strong> son teoría general de diseño/programación de juegos con referencias propias (no se atribuyen a los manuales); cada una cita sus fuentes. Los datos de los <strong>incrementales</strong> están verificados con fuentes enlazadas.</p>
+  </div>
+</section>
+
+<section class="chapter" id="mapa">
+  <div class="chapter-head">
+    <div class="chapter-kicker home">Mapa</div>
+    <h2>Mapa de la guía</h2>
+    <p class="chapter-lead">Seis páginas de fundamentos (técnicas transferibles a cualquier motor), tres manuales destilados (PICO-8, Godot, zine) y las páginas de referencia. Cada tarjeta abre su propia página autocontenida.</p>
+  </div>
+
+  <div class="subhead">Fundamentos · técnicas</div>
+  <div class="game-grid">
+    <a class="game-card" href="luz.html" style="text-decoration:none;color:inherit">
+      <div class="meta" style="color:var(--luz)">LUZ · 3 LABS</div>
+      <h3>Iluminación</h3>
+      <p>Modelo de luz 2D, ambiente + luces aditivas, oclusores y sombras, normal maps, dithering/paletas retro, blend modes, glow y pixel snapping. Lab de luz, lab de normal map y lab de dithering.</p>
+      <span class="links"><span>Modelo de luz →</span><span>Lab 2D + sombras →</span><span>Normal maps →</span><span>Dithering retro →</span></span>
+    </a>
+    <a class="game-card" href="fisica.html" style="text-decoration:none;color:inherit">
+      <div class="meta" style="color:var(--fisica)">FÍSICA · 4 LABS</div>
+      <h3>Física</h3>
+      <p>Integradores (Euler semi-implícito, explícito, subpasos), rebotes y fricción, Verlet y cuerdas, colisión eje a eje vs juntas, órbitas y gravedad no constante, raycasts y capas.</p>
+      <span class="links"><span>Rebotes →</span><span>Cuerda de Verlet →</span><span>Colisión y deslizamiento →</span><span>Órbitas →</span></span>
+    </a>
+    <a class="game-card" href="movimiento.html" style="text-decoration:none;color:inherit">
+      <div class="meta" style="color:var(--mov)">MOVIMIENTO · 4 LABS</div>
+      <h3>Movimiento</h3>
+      <p>Game feel: aceleración, salto variable, coyote time, buffer, doble salto y dash. Grid vs directo vs inercia, cámara con deadzone/lookahead/suavizado y pathfinding A*.</p>
+      <span class="links"><span>Lab de plataformas →</span><span>Grid e inercia →</span><span>Cámara →</span><span>A* →</span></span>
+    </a>
+    <a class="game-card" href="loops.html" style="text-decoration:none;color:inherit">
+      <div class="meta" style="color:var(--loop)">DISEÑO · 2 LABS</div>
+      <h3>Gameplay loops</h3>
+      <p>Anatomía del core loop, loops anidados, loops por género, simulador jugable del ciclo acción→recompensa→inversión→mejora, curvas de pacing y antipatrones.</p>
+      <span class="links"><span>Anatomía →</span><span>Explorador →</span><span>Simulador →</span><span>Pacing →</span></span>
+    </a>
+    <a class="game-card" href="mecanicas.html" style="text-decoration:none;color:inherit">
+      <div class="meta" style="color:var(--mec)">DISEÑO · 3 LABS + MDA</div>
+      <h3>Mecánicas</h3>
+      <p>MDA interactivo, riesgo-recompensa (push your luck), RNG y sistemas de pity, combos y feedback, catálogo filtrable de mecánicas, economía y balance.</p>
+      <span class="links"><span>MDA →</span><span>Riesgo-recompensa →</span><span>RNG y pity →</span><span>Combos →</span><span>Catálogo →</span></span>
+    </a>
+    <a class="game-card" href="incrementales.html" style="text-decoration:none;color:inherit">
+      <div class="meta" style="color:var(--inc)">GÉNERO · TOP 10 + MINI JUEGO</div>
+      <h3>Incrementales</h3>
+      <p>Qué son, por qué enganchan y los 10 más famosos de la historia con su game loop explicado. Incluye un mini incremental jugable con costes geométricos, automatización y prestigio.</p>
+      <span class="links"><span>Mini juego →</span><span>Top 10 →</span><span>Patrones →</span><span>Diseño →</span></span>
+    </a>
+  </div>
+
+  <div class="subhead">Manuales destilados</div>
+  <div class="game-grid">
+    <a class="game-card" href="pico8.html" style="text-decoration:none;color:inherit">
+      <div class="meta" style="color:var(--pico)">MANUAL OFICIAL v0.2.7 · 10 DEMOS</div>
+      <h3>PICO-8</h3>
+      <p>La máquina de reglas simples: bucle y 30 fps, paleta/PAL/PALT, btn/btnp, movimiento, salto, tiles, cámara, sprites, disparos, luz con paleta y fillp, audio y gotchas.</p>
+      <span class="links"><span>Entrar →</span><span>Movimiento →</span><span>Luz 1 →</span><span>Luz 2 →</span></span>
+    </a>
+    <a class="game-card" href="godot.html" style="text-decoration:none;color:inherit">
+      <div class="meta" style="color:var(--godot)">GODOT-DOCS · 5 DEMOS</div>
+      <h3>Godot 4</h3>
+      <p><code>CharacterBody2D</code> top-down y plataformas, InputMap, física, luz 2D con <code>PointLight2D</code> y oclusores, shaders <code>canvas_item</code> de flash/contorno, Tween, cámara y gotchas.</p>
+      <span class="links"><span>Entrar →</span><span>Luz 2D →</span><span>Shaders →</span><span>Top-down →</span></span>
+    </a>
+    <a class="game-card" href="zine.html" style="text-decoration:none;color:inherit">
+      <div class="meta" style="color:var(--zine)">ZINE MBOFFIN 2017 · 1 JUEGO JUGABLE</div>
+      <h3>Zine MBoffin</h3>
+      <p>El arte de terminar un juego: bucle limpio, Cave Diver (el mundo se mueve), Lunar Lander jugable, tablas de tablas, partículas, estados, corrutinas y publicación.</p>
+      <span class="links"><span>Entrar →</span><span>Cave Diver →</span><span>Lunar Lander →</span><span>Publicar →</span></span>
+    </a>
+  </div>
+
+  <div class="subhead">Referencia y base expandible</div>
+  <div class="game-grid">
+    <a class="game-card" href="juegos.html" style="text-decoration:none;color:inherit">
+      <div class="meta" style="color:var(--guia)">CATÁLOGO + PLANTILLA</div>
+      <h3>Catálogo de juegos</h3>
+      <p>Cómo descomponer un juego en capas (loop, mecánicas, física, luz, pulido), los juegos ya analizados en la guía y la plantilla para añadir juegos nuevos.</p>
+      <span class="links"><span>Ver catálogo →</span><span>Plantilla →</span></span>
+    </a>
+    <a class="game-card" href="chuleta.html" style="text-decoration:none;color:inherit">
+      <div class="meta" style="color:var(--green)">REFERENCIA</div>
+      <h3>Chuleta y fuentes</h3>
+      <p>Tabla de equivalencias PICO-8 ↔ Godot, atajos y comandos, y el listado completo de fuentes y créditos.</p>
+      <span class="links"><span>Chuleta →</span><span>Fuentes →</span></span>
+    </a>
+    <a class="game-card" href="validacion.html" style="text-decoration:none;color:inherit">
+      <div class="meta" style="color:var(--val)">CONTROL DE CALIDAD</div>
+      <h3>Validación por agente</h3>
+      <p>Método, informe de cobertura y hallazgos del agente revisor que contrasta el contenido de PICO-8, Godot y Zine contra los manuales originales.</p>
+      <span class="links"><span>Ver informe →</span></span>
+    </a>
+  </div>
+
+  <div class="callout tip">
+    <span class="ct">Tres rutas según lo que quieras hoy</span>
+    <p><strong>Game feel:</strong> <a href="movimiento.html">Movimiento</a> → <a href="fisica.html">Física</a> → <a href="luz.html">Iluminación</a>. <strong>Diseñar algo que enganche:</strong> <a href="loops.html">Gameplay loops</a> → <a href="mecanicas.html">Mecánicas</a> → <a href="incrementales.html">Incrementales</a>. <strong>Ponerte a programar ya:</strong> <a href="pico8.html">PICO-8</a> → <a href="godot.html">Godot 4</a> → <a href="zine.html">Zine</a>.</p>
+  </div>
+</section>
+
+<section class="chapter" id="ruta">
+  <div class="chapter-head">
+    <div class="chapter-kicker home">Progreso</div>
+    <h2>Ruta de skills</h2>
+    <p class="chapter-lead">Marca cada casilla cuando sepas explicar la técnica <em>y</em> reproducirla sin mirar. El progreso se guarda en tu navegador (solo <code>localStorage</code>, nada sale de tu equipo) y es compartido entre las páginas de la guía.</p>
+  </div>
+
+  <div class="skill-progress">
+    <div class="progress-track"><div class="progress-fill" id="skillFill"></div></div>
+    <div class="progress-text" id="skillText">0 / 0 · 0%</div>
+    <button class="btn small" id="skillReset" type="button">Reiniciar</button>
+  </div>
+
+  <div class="subhead">Fundamentos · diseño</div>
+  <ul class="skill-list">
+    <li><label class="skill"><input type="checkbox" data-skill="luz-model"><span class="sk-body"><span class="sk-title">Explicar albedo × ambiente + luces aditivas y respetar el espacio de color</span><span class="sk-src">Iluminación · modelo</span></span></label></li>
+    <li><label class="skill"><input type="checkbox" data-skill="luz-shadows"><span class="sk-body"><span class="sk-title">Montar luz 2D con sombras por oclusores y justificar blend modes</span><span class="sk-src">Iluminación · lab + Godot</span></span></label></li>
+    <li><label class="skill"><input type="checkbox" data-skill="luz-normal"><span class="sk-body"><span class="sk-title">Usar normal maps para dar relieve a sprites planos</span><span class="sk-src">Iluminación · normal maps</span></span></label></li>
+    <li><label class="skill"><input type="checkbox" data-skill="luz-dither"><span class="sk-body"><span class="sk-title">Cuantizar a paleta con dithering ordenado / Bayer 4×4</span><span class="sk-src">Iluminación · retro</span></span></label></li>
+    <li><label class="skill"><input type="checkbox" data-skill="luz-glow"><span class="sk-body"><span class="sk-title">Decidir entre luz real, glow aditivo y tramas según presupuesto</span><span class="sk-src">Iluminación · técnicas</span></span></label></li>
+    <li><label class="skill"><input type="checkbox" data-skill="fis-integrator"><span class="sk-body"><span class="sk-title">Elegir integrador y timestep fijo; explicar por qué Euler explícito gana energía</span><span class="sk-src">Física · modelo</span></span></label></li>
+    <li><label class="skill"><input type="checkbox" data-skill="fis-bounce"><span class="sk-body"><span class="sk-title">Resolver rebotes, fricción y colisiones círculo-círculo con impulsos</span><span class="sk-src">Física · rebotes</span></span></label></li>
+    <li><label class="skill"><input type="checkbox" data-skill="fis-verlet"><span class="sk-body"><span class="sk-title">Implementar Verlet con restricciones de distancia (cuerdas, telas, péndulos)</span><span class="sk-src">Física · Verlet</span></span></label></li>
+    <li><label class="skill"><input type="checkbox" data-skill="fis-slide"><span class="sk-body"><span class="sk-title">Resolver colisiones eje a eje para deslizar y explicar por qué juntas se atasca</span><span class="sk-src">Física · deslizamiento</span></span></label></li>
+    <li><label class="skill"><input type="checkbox" data-skill="fis-orbit"><span class="sk-body"><span class="sk-title">Integrar gravedad central (órbitas) y calcular la velocidad circular √(GM/r)</span><span class="sk-src">Física · órbitas</span></span></label></li>
+    <li><label class="skill"><input type="checkbox" data-skill="fis-layers"><span class="sk-body"><span class="sk-title">Diseñar capas/máscaras, raycasts y evitar tunneling con subpasos</span><span class="sk-src">Física · colisiones</span></span></label></li>
+    <li><label class="skill"><input type="checkbox" data-skill="mov-feel"><span class="sk-body"><span class="sk-title">Tunear salto (gravedad/impulso), salto variable, coyote time y jump buffer</span><span class="sk-src">Movimiento · lab</span></span></label></li>
+    <li><label class="skill"><input type="checkbox" data-skill="mov-dash"><span class="sk-body"><span class="sk-title">Añadir doble salto y dash con cooldown sin romper colisiones</span><span class="sk-src">Movimiento · lab</span></span></label></li>
+    <li><label class="skill"><input type="checkbox" data-skill="mov-modes"><span class="sk-body"><span class="sk-title">Elegir entre grid, directo e inercia y notar la diferencia de control</span><span class="sk-src">Movimiento · grid</span></span></label></li>
+    <li><label class="skill"><input type="checkbox" data-skill="mov-camera"><span class="sk-body"><span class="sk-title">Configurar cámara: deadzone, lookahead, suavizado exponencial y clamp</span><span class="sk-src">Movimiento · cámara</span></span></label></li>
+    <li><label class="skill"><input type="checkbox" data-skill="mov-astar"><span class="sk-body"><span class="sk-title">Implementar A* y entender el papel de la heurística (Manhattan/Dijkstra)</span><span class="sk-src">Movimiento · rutas</span></span></label></li>
+    <li><label class="skill"><input type="checkbox" data-skill="loop-anatomia"><span class="sk-body"><span class="sk-title">Descomponer un juego en loop momento-a-momento → sesión → meta</span><span class="sk-src">Gameplay loops · anatomía</span></span></label></li>
+    <li><label class="skill"><input type="checkbox" data-skill="loop-tuner"><span class="sk-body"><span class="sk-title">Detectar y arreglar un loop sin decisión (espera, grind, dominancia)</span><span class="sk-src">Gameplay loops · tuner</span></span></label></li>
+    <li><label class="skill"><input type="checkbox" data-skill="loop-pacing"><span class="sk-body"><span class="sk-title">Dibujar la curva de pacing esperada y colocar los hitos de recompensa</span><span class="sk-src">Gameplay loops · pacing</span></span></label></li>
+    <li><label class="skill"><input type="checkbox" data-skill="mec-mda"><span class="sk-body"><span class="sk-title">Usar MDA para conectar una mecánica con la experiencia que produce</span><span class="sk-src">Mecánicas · MDA</span></span></label></li>
+    <li><label class="skill"><input type="checkbox" data-skill="mec-push"><span class="sk-body"><span class="sk-title">Diseñar riesgo-recompensa y calcular su valor esperado</span><span class="sk-src">Mecánicas · push your luck</span></span></label></li>
+    <li><label class="skill"><input type="checkbox" data-skill="mec-pity"><span class="sk-body"><span class="sk-title">Calcular la probabilidad efectiva con pity y explicar varianza/rachas</span><span class="sk-src">Mecánicas · RNG y pity</span></span></label></li>
+    <li><label class="skill"><input type="checkbox" data-skill="mec-combo"><span class="sk-body"><span class="sk-title">Tunear una ventana de combo y su decay con feedback claro</span><span class="sk-src">Mecánicas · combos</span></span></label></li>
+    <li><label class="skill"><input type="checkbox" data-skill="mec-economy"><span class="sk-body"><span class="sk-title">Balancear economía: costes geométricos, ROI y sumideros</span><span class="sk-src">Mecánicas · economía</span></span></label></li>
+    <li><label class="skill"><input type="checkbox" data-skill="inc-loop"><span class="sk-body"><span class="sk-title">Explicar el loop de un incremental (clic → generadores → prestigio)</span><span class="sk-src">Incrementales · anatomía</span></span></label></li>
+    <li><label class="skill"><input type="checkbox" data-skill="inc-top10"><span class="sk-body"><span class="sk-title">Reconocer los 10 hitos del género y qué aportó cada uno</span><span class="sk-src">Incrementales · Top 10</span></span></label></li>
+    <li><label class="skill"><input type="checkbox" data-skill="inc-design"><span class="sk-body"><span class="sk-title">Diseñar un incremental con coste 1.15×, automatización y prestigio</span><span class="sk-src">Incrementales · diseño</span></span></label></li>
+  </ul>
+
+  <div class="subhead">Manuales</div>
+  <ul class="skill-list">
+    <li><label class="skill"><input type="checkbox" data-skill="loop"><span class="sk-body"><span class="sk-title">Explicar el bucle _init / _update / _draw y por qué 30 fps</span><span class="sk-src">PICO-8 · Bucle y límites</span></span></label></li>
+    <li><label class="skill"><input type="checkbox" data-skill="input"><span class="sk-body"><span class="sk-title">Elegir entre btn() y btnp() sin dudar</span><span class="sk-src">PICO-8 · Entrada</span></span></label></li>
+    <li><label class="skill"><input type="checkbox" data-skill="move8"><span class="sk-body"><span class="sk-title">Mover en 8 direcciones normalizando la diagonal</span><span class="sk-src">PICO-8 · Movimiento</span></span></label></li>
+    <li><label class="skill"><input type="checkbox" data-skill="accel"><span class="sk-body"><span class="sk-title">Añadir aceleración y fricción para ganar inercia</span><span class="sk-src">PICO-8 · Movimiento</span></span></label></li>
+    <li><label class="skill"><input type="checkbox" data-skill="jump"><span class="sk-body"><span class="sk-title">Programar salto con gravedad, coyote time y buffer</span><span class="sk-src">PICO-8 · Salto</span></span></label></li>
+    <li><label class="skill"><input type="checkbox" data-skill="tiles"><span class="sk-body"><span class="sk-title">Resolver colisiones por tiles eje a eje (deslizando)</span><span class="sk-src">PICO-8 · Tiles</span></span></label></li>
+    <li><label class="skill"><input type="checkbox" data-skill="camera"><span class="sk-body"><span class="sk-title">Poner cámara con clamp a los límites del mapa</span><span class="sk-src">PICO-8 · Cámara</span></span></label></li>
+    <li><label class="skill"><input type="checkbox" data-skill="anim"><span class="sk-body"><span class="sk-title">Animar sprites por frames y voltearlos con flip_x</span><span class="sk-src">PICO-8 · Animación</span></span></label></li>
+    <li><label class="skill"><input type="checkbox" data-skill="shoot"><span class="sk-body"><span class="sk-title">Gestionar balas/objetos con tablas y borrado seguro</span><span class="sk-src">PICO-8 · Disparos</span></span></label></li>
+    <li><label class="skill"><input type="checkbox" data-skill="pal"><span class="sk-body"><span class="sk-title">Crear noche, atardecer y flash con la paleta de pantalla</span><span class="sk-src">PICO-8 · Luz 1</span></span></label></li>
+    <li><label class="skill"><input type="checkbox" data-skill="fillp"><span class="sk-body"><span class="sk-title">Usar tramas 4×4 (fillp) para sombras y halos</span><span class="sk-src">PICO-8 · Luz 2</span></span></label></li>
+    <li><label class="skill"><input type="checkbox" data-skill="gd-scene"><span class="sk-body"><span class="sk-title">Saber cuándo va código en _process y cuándo en _physics_process</span><span class="sk-src">Godot · Ciclo de vida</span></span></label></li>
+    <li><label class="skill"><input type="checkbox" data-skill="gd-topdown"><span class="sk-body"><span class="sk-title">Mover un CharacterBody2D top-down con get_vector y move_and_slide</span><span class="sk-src">Godot · Top-down</span></span></label></li>
+    <li><label class="skill"><input type="checkbox" data-skill="gd-platform"><span class="sk-body"><span class="sk-title">Hacer plataformas con get_gravity, is_on_floor y salto</span><span class="sk-src">Godot · Plataformas</span></span></label></li>
+    <li><label class="skill"><input type="checkbox" data-skill="gd-input"><span class="sk-body"><span class="sk-title">Definir acciones en InputMap y leerlas con Input</span><span class="sk-src">Godot · Input</span></span></label></li>
+    <li><label class="skill"><input type="checkbox" data-skill="gd-physics"><span class="sk-body"><span class="sk-title">Elegir entre CharacterBody2D, StaticBody2D, Area2D y RayCast2D</span><span class="sk-src">Godot · Física</span></span></label></li>
+    <li><label class="skill"><input type="checkbox" data-skill="gd-lights"><span class="sk-body"><span class="sk-title">Montar ambiente + luz + sombras con CanvasModulate, PointLight2D y LightOccluder2D</span><span class="sk-src">Godot · Luz 2D</span></span></label></li>
+    <li><label class="skill"><input type="checkbox" data-skill="gd-shader"><span class="sk-body"><span class="sk-title">Escribir un shader canvas_item con uniforms y animarlo desde GDScript</span><span class="sk-src">Godot · Shaders</span></span></label></li>
+    <li><label class="skill"><input type="checkbox" data-skill="gd-tween"><span class="sk-body"><span class="sk-title">Animar propiedades con Tween y suavizar la cámara</span><span class="sk-src">Godot · Pulido</span></span></label></li>
+    <li><label class="skill"><input type="checkbox" data-skill="zine-scroll"><span class="sk-body"><span class="sk-title">Simular avance moviendo el mundo (Cave Diver)</span><span class="sk-src">Zine · Cave Diver</span></span></label></li>
+    <li><label class="skill"><input type="checkbox" data-skill="zine-lander"><span class="sk-body"><span class="sk-title">Integrar gravedad/empuje y decidir aterrizaje (Lunar Lander)</span><span class="sk-src">Zine · Lunar Lander</span></span></label></li>
+    <li><label class="skill"><input type="checkbox" data-skill="zine-patterns"><span class="sk-body"><span class="sk-title">Usar tablas de tablas, partículas, estados y corrutinas</span><span class="sk-src">Zine · Patrones</span></span></label></li>
+  </ul>
+
+  <div class="callout tip">
+    <span class="ct">Cómo estudiar cada receta</span>
+    <p><strong>1)</strong> Juega la demo y rompe los parámetros (desactiva la aceleración, pon el buffer a 0, desactiva las sombras). <strong>2)</strong> Lee el código y predice qué hace cada línea. <strong>3)</strong> Cierra la guía y escríbelo de memoria. <strong>4)</strong> Cámbialo: más gravedad, otro color, otro ataque. Si el juego responde como esperabas, la skill es tuya.</p>
+  </div>
+</section>

@@ -1,0 +1,587 @@
+<section class="page-hero" id="movimiento" style="--page-accent: var(--mov)">
+  <div class="crumb"><a href="index.html">Guía</a> / Fundamentos · técnicas</div>
+  <h1>Técnicas de movimiento</h1>
+  <p class="lead">El movimiento es la conversación entre el jugador y el juego. Un personaje que responde tarde, que se siente resbaladizo sin motivo o que castiga un salto justo por un frame es un juego que se siente mal. Aquí están las técnicas que separan un control «correcto» de uno que apetece: <strong>aceleración, salto con asistencia, dash, grid vs inercia, cámara y rutas</strong>. Cuatro laboratorios jugables para probarlo.</p>
+  <div class="steps-pill">
+    <span><b>4</b> labs jugables</span><span><b>coyote</b> + <b>buffer</b></span><span><b>salto variable</b></span><span><b>dash</b></span><span><b>deadzone</b> + <b>lookahead</b></span><span><b>A*</b></span><span><b>fórmulas de salto</b></span>
+  </div>
+</section>
+
+<div class="callout info">
+  <span class="ct">Cómo leer esta página</span>
+  <p>Los labs corren a 60 fps y responden a teclado, ratón y (en móvil) al mando táctil. El código de los paneles está en GDScript 4 cuando la implementación natural es la del motor y en JavaScript cuando el objetivo es que veas el algoritmo exacto del lab. Para la base de PICO-8 (sin delta, 30 fps) usa <a href="pico8.html#p8-move">Movimiento 8 direcciones</a> y <a href="pico8.html#p8-jump">Salto</a>; el zine construye un caso real en <a href="zine.html#zine-cave">Cave Diver</a>.</p>
+</div>
+
+<!-- ===================================================== mov-filosofia -->
+<article class="recipe mov" id="mov-filosofia">
+  <div class="recipe-head">
+    <div class="recipe-title-row"><span class="tag mov">Modelo</span><h3>Qué hace bueno un control (y las fórmulas del salto)</h3></div>
+    <p class="recipe-lead">Antes de teclas y constantes hay una idea: <strong>el jugador debe sentir que manda</strong>. La respuesta al input tiene que ser inmediata; la inercia puede existir, pero nunca debe sorprender. Y las asistencias (coyote, buffer, salto variable) no son trampa: son la forma de que un control digital se sienta justo.</p>
+  </div>
+  <div class="recipe-body text">
+    <div class="prose">
+      <h4>El pipeline de un frame de movimiento</h4>
+      <ol>
+        <li><strong>Leer input</strong> (acciones, no teclas) y construir un vector de intención.</li>
+        <li><strong>Actualizar estado</strong>: aceleración/fricción, timers de coyote y buffer, cooldowns de dash.</li>
+        <li><strong>Integrar</strong> velocidad y aplicar gravedad.</li>
+        <li><strong>Resolver colisiones</strong> y actualizar <code>on_ground</code>.</li>
+        <li><strong>Feedback</strong>: animación, partículas, sonido, squash. El estado ya es correcto; el dibujo va después.</li>
+      </ol>
+      <h4>Respuesta vs inercia</h4>
+      <ul>
+        <li><strong>Directo</strong> (<code>v = input · speed</code>): respuesta perfecta, sensación arcade. Ideal para puzzles, shmups y juegos de ritmo.</li>
+        <li><strong>Con aceleración</strong> (<code>v → target</code> con <code>move_toward</code> o <code>lerp</code>): da peso. Un <code>accel</code> de 1200-1800 px/s² y <code>speed</code> 150-200 suele sentirse bien: llegas a tope en ~0.1-0.15 s.</li>
+        <li><strong>Aire</strong>: control reducido (0.6-0.8) para que el salto se lea como compromiso; nunca cero si el juego es de precisión.</li>
+      </ul>
+      <h4>Las fórmulas del salto (útiles para tunear de verdad)</h4>
+      <p>Con gravedad <code>g</code> constante y velocidad inicial <code>v₀</code> hacia arriba:</p>
+      <ul>
+        <li>Altura máxima: <code>h = v₀² / (2g)</code></li>
+        <li>Tiempo hasta el ápice: <code>t_subida = v₀ / g</code></li>
+        <li>Tiempo total en el aire (mismo nivel): <code>t_aire = 2v₀ / g</code></li>
+        <li>Distancia horizontal de un salto: <code>d = speed · t_aire</code></li>
+      </ul>
+      <p>Ejemplo con los valores del lab en Godot: <code>g = 1400</code>, <code>v₀ = 470</code> → altura ≈ <strong>79 px</strong>, subida ≈ 0.34 s, aire total ≈ 0.67 s; a 170 px/s recorres ≈ 114 px. Si quieres un salto más alto sin que sea más lento, sube <code>v₀</code> y <code>g</code> juntos (misma altura, menos tiempo).</p>
+      <h4>Asistencias que todo platformer moderno tiene</h4>
+      <ul>
+        <li><strong>Coyote time</strong> (≈ 0.08-0.12 s): puedes saltar justo después de salir de una plataforma.</li>
+        <li><strong>Jump buffer</strong> (≈ 0.08-0.12 s): si pulsas salto un poco antes de aterrizar, se recuerda y se ejecuta al tocar suelo.</li>
+        <li><strong>Salto variable</strong>: soltar el botón pronto recorta el impulso (multiplica <code>vy</code> por ~0.5 si aún sube).</li>
+        <li><strong>Apex control</strong> (opcional): un poco más de control horizontal cerca del punto más alto del salto.</li>
+      </ul>
+    </div>
+    <div class="code-panel" data-lang="js" data-file="formulas-salto.js">
+<pre><code>// Fórmulas para tunear un salto con gravedad constante
+const g = 1400;        // px/s²
+const v0 = 470;        // px/s (hacia arriba)
+const speed = 170;     // px/s horizontal
+
+const h = v0 * v0 / (2 * g);   // altura máxima ≈ 78.9 px
+const tUp = v0 / g;            // tiempo al ápice ≈ 0.336 s
+const tAir = 2 * tUp;          // tiempo total ≈ 0.671 s
+const dist = speed * tAir;     // alcance horizontal ≈ 114 px
+
+// ¿Quiero un salto más alto y más rápido?
+// Subir g y v0 en la misma proporción mantiene h = v0²/(2g)
+// pero reduce t (más «snappy»). Ej.: g=2100, v0=575 -> misma h, tAir≈0.55 s
+
+// Gravedad asimétrica (muy común en plataformas):
+// caer más rápido que subir hace el salto más responsivo y menos flotante:
+// const gUp = 1100, gDown = 1900;  // subir con gUp, bajar con gDown
+// Y si bajas con gDown, calcula h con gUp: h = v0² / (2 * gUp)
+
+// Altura de salto variable: al soltar el botón
+// if (released && vy < 0) vy *= 0.5;   // una sola vez por salto</code></pre>
+    </div>
+  </div>
+  <div class="why">
+    <h4>Por qué se hace así</h4>
+    <ul>
+      <li><strong>Las fórmulas convierten «se siente raro» en números.</strong> Si el personaje atraviesa un hueco de 110 px, sabes que con <code>speed=170</code> y <code>v0=470</code> pasas (114 px); si no, tocas <code>speed</code> o <code>v0</code> con criterio en lugar de probar al azar.</li>
+      <li><strong>Coyote y buffer perdonan latencia humana</strong> (y la del propio juego): un salto de 0.1 s en un borde no debería fallar por 16 ms.</li>
+      <li><strong>El salto variable da intención:</strong> el jugador controla la altura manteniendo pulsado; es una decisión más por salto, no un «fallo de precisión».</li>
+      <li><strong>La animación no puede decidir la física.</strong> La colisión se resuelve antes de dibujar; si esperas a la animación, el control se siente tragado.</li>
+      <li><strong>En Godot:</strong> <code>Input.get_vector()</code> ya normaliza; <code>move_toward</code> es tu amigo para aceleración; <code>_physics_process</code> es obligatorio para el movimiento.</li>
+    </ul>
+  </div>
+</article>
+
+<!-- ===================================================== mov-lab -->
+<article class="recipe mov" id="mov-lab">
+  <div class="recipe-head">
+    <div class="recipe-title-row"><span class="tag mov">Lab 1</span><span class="tag demo">▶ demo</span><h3>Lab de plataformas: salto, coyote, buffer, doble y dash</h3></div>
+    <p class="recipe-lead">Un personaje, tres plataformas y todos los sliders que importan. <strong>Prueba esto:</strong> pon <em>coyote</em> y <em>buffer</em> a 0 y salta en el borde; luego súbelos a 120 ms. Activa <em>doble</em> y <em>variable</em>. Con <em>dash</em> en <kbd>X</kbd> o <kbd>Shift</kbd>, cruza el hueco entre plataformas. El mensaje sobre el personaje te dice qué asistencia se activó.</p>
+  </div>
+  <div class="recipe-body">
+    <div class="demo" data-demo="mov-lab">
+      <div class="screen">
+        <canvas></canvas>
+      </div>
+      <div class="demo-hint">Haz clic en el lienzo y usa <kbd>←</kbd><kbd>→</kbd> para mover, <kbd>Z</kbd>/<kbd>Space</kbd> para saltar, <kbd>X</kbd>/<kbd>Shift</kbd> para el dash y <kbd>R</kbd> para reiniciar. Salta al borde de la primera plataforma y pulsa enseguida: verás <strong>COYOTE</strong>. Pulsa salto justo antes de aterrizar: verás <strong>BUFFER</strong>.</div>
+      <div class="demo-bar">
+        <label>Gravedad <input type="range" data-param="grav" min="500" max="2600" step="20" value="1400"></label>
+        <label>Salto <input type="range" data-param="jump" min="260" max="680" step="5" value="470"></label>
+        <label>Velocidad <input type="range" data-param="speed" min="80" max="300" step="5" value="170"></label>
+        <label>Aceleración <input type="range" data-param="accel" min="200" max="4000" step="50" value="1400"></label>
+        <label>Aire <input type="range" data-param="air" min="0" max="1" step="0.05" value="0.7"></label>
+        <label>Coyote (ms) <input type="range" data-param="coyote" min="0" max="250" step="10" value="100"></label>
+        <label>Buffer (ms) <input type="range" data-param="buffer" min="0" max="250" step="10" value="100"></label>
+        <label><input type="checkbox" data-param="variable" checked> Variable</label>
+        <label><input type="checkbox" data-param="double"> Doble</label>
+        <label><input type="checkbox" data-param="dash" checked> Dash</label>
+        <button type="button" class="btn" data-param="reset">Reiniciar</button>
+      </div>
+      <div class="pad" aria-hidden="true">
+        <div class="pad-dpad">
+          <button type="button" class="l" data-key="ArrowLeft">◀</button>
+          <div class="mid"></div>
+          <button type="button" class="r" data-key="ArrowRight">▶</button>
+        </div>
+        <span></span>
+        <div class="pad-ab">
+          <button type="button" data-key="KeyZ">Z</button>
+          <button type="button" data-key="KeyX">X</button>
+        </div>
+      </div>
+    </div>
+    <div class="code-panel" data-lang="gd" data-file="jugador_plataformas.gd">
+<pre><code># Plataformas con aceleración, coyote time, jump buffer, salto variable y dash.
+# Escena: CharacterBody2D + CollisionShape2D + Sprite2D.
+# Input Map: left, right, jump (Z/Space), dash (X/Shift).
+extends CharacterBody2D
+
+@export var speed: float = 170.0
+@export var accel: float = 1400.0
+@export var air_control: float = 0.7
+@export var jump_velocity: float = 470.0
+@export var coyote_time: float = 0.10
+@export var jump_buffer_time: float = 0.10
+@export var can_double_jump: bool = false
+@export var can_dash: bool = true
+@export var dash_speed: float = 520.0
+@export var dash_time: float = 0.13
+@export var dash_cooldown: float = 0.8
+
+var _coyote_left := 0.0
+var _buffer_left := 0.0
+var _jumps_left := 0
+var _dash_left := 0.0
+var _dash_cd := 0.0
+var _dash_dir := 0.0
+var _jump_cut := false
+
+func _physics_process(delta: float) -> void:
+    var on_floor := is_on_floor()
+    if on_floor:
+        _coyote_left = coyote_time
+        _jumps_left = 1 if can_double_jump else 0
+        _jump_cut = false
+    else:
+        _coyote_left = maxf(_coyote_left - delta, 0.0)
+
+    if Input.is_action_just_pressed("jump"):
+        _buffer_left = jump_buffer_time
+    else:
+        _buffer_left = maxf(_buffer_left - delta, 0.0)
+
+    _dash_cd = maxf(_dash_cd - delta, 0.0)
+    var dir := Input.get_axis("left", "right")
+
+    # --- dash ---
+    if can_dash and Input.is_action_just_pressed("dash") and _dash_cd &lt;= 0.0 and _dash_left &lt;= 0.0:
+        _dash_dir = signf(dir) if dir != 0.0 else signf(velocity.x)
+        if _dash_dir == 0.0: _dash_dir = 1.0
+        _dash_left = dash_time
+        _dash_cd = dash_cooldown
+        velocity.y = 0.0
+
+    if _dash_left &gt; 0.0:
+        _dash_left -= delta
+        velocity.x = _dash_dir * dash_speed
+        velocity.y = 0.0
+    else:
+        # --- horizontal con aceleración ---
+        var factor := 1.0 if on_floor else air_control
+        var target := dir * speed * factor
+        velocity.x = move_toward(velocity.x, target, accel * factor * delta)
+        # --- gravedad ---
+        velocity += get_gravity() * delta
+        # --- salto variable (soltar pronto recorta) ---
+        if not Input.is_action_pressed("jump") and velocity.y &lt; -110.0 and not _jump_cut:
+            velocity.y *= 0.5
+            _jump_cut = true
+
+    # --- salto: coyote + buffer; luego doble ---
+    if _buffer_left &gt; 0.0 and _dash_left &lt;= 0.0:
+        if _coyote_left &gt; 0.0 or on_floor:
+            velocity.y = -jump_velocity
+            _coyote_left = 0.0
+            _buffer_left = 0.0
+            _jump_cut = false
+        elif _jumps_left &gt; 0:
+            velocity.y = -jump_velocity * 0.9
+            _jumps_left -= 1
+            _buffer_left = 0.0
+            _jump_cut = false
+
+    move_and_slide()</code></pre>
+    </div>
+  </div>
+  <div class="why">
+    <h4>Por qué se hace así</h4>
+    <ul>
+      <li><strong>Los timers se miden en segundos</strong> (0.10 s = 100 ms), no en frames: el mismo código funciona si mañana cambias la tasa física.</li>
+      <li><strong>El orden importa:</strong> actualizar timers → aplicar dash/gravedad → comprobar salto → integrar y colisionar. Si compruebas <code>is_on_floor()</code> antes de <code>move_and_slide()</code>, lees el estado del frame anterior (vale, pero sé consciente).</li>
+      <li><strong>Coyote se renueva en suelo y se consume al saltar:</strong> si no lo pones a 0 al saltar, puedes «saltar dos veces» desde el mismo borde.</li>
+      <li><strong>El buffer se guarda aunque estés en el aire:</strong> al aterrizar, el siguiente frame lo consume y el salto sale sin esperar una nueva pulsación.</li>
+      <li><strong>El salto variable solo recorta una vez</strong> (<code>_jump_cut</code>) y solo si subes; si no, soltar el botón en el ápice te frenaría la caída.</li>
+      <li><strong>El dash ignora la gravedad</strong> durante su duración y sigue pasando por <code>move_and_slide()</code>: no atraviesa paredes. El cooldown evita spam y da ritmo.</li>
+    </ul>
+  </div>
+</article>
+
+<!-- ===================================================== mov-grid -->
+<article class="recipe mov" id="mov-grid">
+  <div class="recipe-head">
+    <div class="recipe-title-row"><span class="tag mov">Lab 2</span><span class="tag demo">▶ demo</span><h3>Grid, directo e inercia: tres formas de andar</h3></div>
+    <p class="recipe-lead">El mismo personaje, el mismo stick, tres sensaciones. En <strong>grid</strong> cada pulsación es un paso de celda con tween (Pac-Man, roguelikes, Sokoban); en <strong>directo</strong> la velocidad es constante (shmups, arcade); en <strong>inercia</strong> la velocidad persigue a la deseada (exploración, hielo, peso). Cambia de modo mientras te mueves y compara la estela.</p>
+  </div>
+  <div class="recipe-body">
+    <div class="demo" data-demo="mov-grid">
+      <div class="screen">
+        <canvas></canvas>
+      </div>
+      <div class="demo-hint">Haz clic en el lienzo y mantén una dirección con las flechas o WASD. En <strong>grid</strong> te mueves a pasos exactos de 20 px; en <strong>inercia</strong> cuesta arrancar y parar (ajusta el deslizamiento). <kbd>R</kbd> reinicia la posición.</div>
+      <div class="demo-bar">
+        <label>Modo
+          <select data-param="mode">
+            <option value="grid">grid (pasos)</option>
+            <option value="directo">directo</option>
+            <option value="inercia">inercia</option>
+          </select>
+        </label>
+        <label>Velocidad <input type="range" data-param="speed" min="60" max="300" step="5" value="160"></label>
+        <label>Deslizamiento (inercia) <input type="range" data-param="inertia" min="0.05" max="0.6" step="0.01" value="0.2"></label>
+        <button type="button" class="btn" data-param="reset">Reiniciar</button>
+      </div>
+      <div class="pad" aria-hidden="true">
+        <div class="pad-dpad">
+          <button type="button" class="u" data-key="ArrowUp">▲</button>
+          <button type="button" class="l" data-key="ArrowLeft">◀</button>
+          <div class="mid"></div>
+          <button type="button" class="r" data-key="ArrowRight">▶</button>
+          <button type="button" class="d" data-key="ArrowDown">▼</button>
+        </div>
+        <span></span>
+      </div>
+    </div>
+    <div class="code-panel" data-lang="js" data-file="modos-movimiento.js">
+<pre><code>// Tres modos de movimiento top-down sobre la misma rejilla de 20 px
+const CELL = 20;
+
+// 1) GRID: una celda por paso con interpolación; input bloqueado hasta llegar
+function gridStep(st, dir, dt) {
+  if (st.moving) {
+    st.t += dt / st.dur;                  // dur = CELL / speed
+    if (st.t &gt;= 1) { st.x = st.toX; st.y = st.toY; st.moving = false; st.t = 0; return; }
+    const k = st.t * st.t * (3 - 2 * st.t); // smoothstep
+    st.x = st.fromX + (st.toX - st.fromX) * k;
+    st.y = st.fromY + (st.toY - st.fromY) * k;
+    return;
+  }
+  if (!dir) return;
+  const gx = Math.floor(st.x / CELL) * CELL, gy = Math.floor(st.y / CELL) * CELL;
+  st.fromX = gx; st.fromY = gy;
+  st.toX = gx + dir.x * CELL; st.toY = gy + dir.y * CELL;
+  st.moving = true; st.t = 0; st.dur = Math.max(0.05, CELL / st.speed);
+}
+
+// 2) DIRECTO: velocidad constante (input normalizado)
+function direct(st, ix, iy, speed, dt) {
+  const len = Math.hypot(ix, iy) || 1;
+  const vx = len ? ix / len * speed : 0;
+  const vy = len ? iy / len * speed : 0;
+  st.x += vx * dt; st.y += vy * dt;
+}
+
+// 3) INERCIA: la velocidad persigue a la deseada con constante de tiempo tau
+function inertia(st, ix, iy, speed, tau, dt) {
+  const len = Math.hypot(ix, iy);
+  const tx = len ? ix / len * speed : 0;
+  const ty = len ? iy / len * speed : 0;
+  const k = 1 - Math.exp(-dt / Math.max(0.01, tau)); // independiente del fps
+  st.vx += (tx - st.vx) * k;
+  st.vy += (ty - st.vy) * k;
+  st.x += st.vx * dt; st.y += st.vy * dt;
+}</code></pre>
+    </div>
+  </div>
+  <div class="why">
+    <h4>Por qué se hace así</h4>
+    <ul>
+      <li><strong>El grid no es «menos fluido» si interpolas.</strong> La lógica decide en celdas (colisiones, puertas, turnos), pero el sprite viaja con un <code>smoothstep</code> en <code>cell/speed</code> segundos. El jugador ve movimiento continuo y el juego piensa en discreto.</li>
+      <li><strong>El modo directo es el más justo</strong> para reflejos: lo que pulsas es lo que te mueves. Normaliza siempre la diagonal o irás un 41% más rápido.</li>
+      <li><strong>La inercia con <code>1 − e^(−dt/τ)</code></strong> da exactamente la misma curva a cualquier fps. Un <code>lerp(v, target, 0.2)</code> por frame cambia según la tasa de refresco.</li>
+      <li><strong>Elige por género:</strong> roguelike por turnos → grid; twin-stick → directo; aventura/exploración → inercia ligera. Mezclar grid con inercia suele dar un control impredecible.</li>
+    </ul>
+  </div>
+</article>
+
+<!-- ===================================================== mov-camara -->
+<article class="recipe mov" id="mov-camara">
+  <div class="recipe-head">
+    <div class="recipe-title-row"><span class="tag mov">Lab 3</span><span class="tag demo">▶ demo</span><h3>Cámara: centro, deadzone, lookahead y suavizado</h3></div>
+    <p class="recipe-lead">La cámara no es un espectador neutral: decide qué ves y cuánto anticipas. Aquí manejas un personaje en un mundo de 840×520 con minimapa. Prueba <strong>centro</strong> (siempre en el medio), <strong>deadzone</strong> (solo se mueve cuando sales de una caja) y <strong>lookahead</strong> (se adelanta en la dirección de tu velocidad). Sube el suavizado para desacoplar cámara y personaje.</p>
+  </div>
+  <div class="recipe-body">
+    <div class="demo" data-demo="mov-cam">
+      <div class="screen">
+        <canvas></canvas>
+      </div>
+      <div class="demo-hint">Haz clic en el lienzo y muévete con flechas o WASD hacia un borde del mundo para ver el <strong>clamp</strong> (la cámara no sale del mapa). Con <strong>deadzone</strong> el personaje se despega del centro antes de que la cámara reaccione. El minimapa (arriba a la derecha) muestra el recuadro de la cámara.</div>
+      <div class="demo-bar">
+        <label>Modo
+          <select data-param="mode">
+            <option value="centro">centro</option>
+            <option value="deadzone">deadzone</option>
+            <option value="lookahead">lookahead</option>
+          </select>
+        </label>
+        <label>Suavizado <input type="range" data-param="smooth" min="0" max="12" step="0.5" value="6"></label>
+        <label><input type="checkbox" data-param="clamp" checked> Clamp al mundo</label>
+        <button type="button" class="btn" data-param="reset">Reiniciar</button>
+      </div>
+      <div class="pad" aria-hidden="true">
+        <div class="pad-dpad">
+          <button type="button" class="u" data-key="ArrowUp">▲</button>
+          <button type="button" class="l" data-key="ArrowLeft">◀</button>
+          <div class="mid"></div>
+          <button type="button" class="r" data-key="ArrowRight">▶</button>
+          <button type="button" class="d" data-key="ArrowDown">▼</button>
+        </div>
+        <span></span>
+      </div>
+    </div>
+    <div class="code-panel" data-lang="gd" data-file="camara.gd">
+<pre><code># Cámara 2D con deadzone, lookahead y suavizado exponencial.
+# Uso: Camera2D independiente (no hija del jugador) o script en la hija.
+# No olvides limit_left/right/top/bottom = tamaño del mundo - viewport.
+extends Camera2D
+
+@export var target: Node2D
+@export var mode: String = "deadzone"      # "centro" | "deadzone" | "lookahead"
+@export var smoothing: float = 6.0         # 0 = instantáneo; 6-10 = suave
+@export var deadzone := Rect2(140, 90, 140, 80)   # en píxeles de pantalla
+@export var lookahead: float = 0.45
+@export var clamp_to_world: bool = true
+@export var world_size: Vector2 = Vector2(840, 520)
+@export var world_origin: Vector2 = Vector2.ZERO
+
+func _ready() -> void:
+    process_callback = Camera2D.CAMERA2D_PROCESS_PHYSICS
+
+func _physics_process(delta: float) -> void:
+    if target == null:
+        return
+    var view: Vector2 = get_viewport_rect().size
+    var desired: Vector2
+
+    match mode:
+        "deadzone":
+            # el objetivo se queda quieto mientras el jugador esté dentro de la caja
+            var cam: Vector2 = global_position - view * 0.5
+            var screen_pos: Vector2 = target.global_position - cam
+            var cam_target: Vector2 = cam
+            if screen_pos.x &lt; deadzone.position.x: cam_target.x = target.global_position.x - deadzone.position.x
+            elif screen_pos.x &gt; deadzone.end.x: cam_target.x = target.global_position.x - deadzone.end.x
+            if screen_pos.y &lt; deadzone.position.y: cam_target.y = target.global_position.y - deadzone.position.y
+            elif screen_pos.y &gt; deadzone.end.y: cam_target.y = target.global_position.y - deadzone.end.y
+            desired = cam_target + view * 0.5
+        "lookahead":
+            var look: Vector2 = Vector2.ZERO
+            if target is CharacterBody2D:
+                look = (target as CharacterBody2D).velocity * lookahead
+            desired = target.global_position + look
+        _:
+            desired = target.global_position
+
+    # suavizado independiente del framerate: 1 - exp(-k * dt)
+    if smoothing &gt; 0.01:
+        var k: float = 1.0 - exp(-smoothing * delta)
+        global_position = global_position.lerp(desired, k)
+    else:
+        global_position = desired
+
+    if clamp_to_world:
+        var half: Vector2 = view * 0.5
+        var min_pos: Vector2 = world_origin + half
+        var max_pos: Vector2 = world_origin + world_size - half
+        global_position = global_position.clamp(min_pos, max_pos.max(min_pos))</code></pre>
+    </div>
+  </div>
+  <div class="why">
+    <h4>Por qué se hace así</h4>
+    <ul>
+      <li><strong>El suavizado exponencial es la forma correcta</strong> de seguir un objetivo: <code>lerp(actual, buscado, 1 − e^(−k·dt))</code>. Misma curva a 30, 60 o 144 fps. La interpolación «lerp con 0.1» por frame depende de la tasa.</li>
+      <li><strong>Deadzone reduce el mareo:</strong> si la cámara sigue cada micro-movimiento, la escena tiembla. Con una caja muerta, el personaje se mueve dentro de un marco estable y la cámara solo reacciona cuando sale.</li>
+      <li><strong>Lookahead anticipa:</strong> desplaza el foco en la dirección de la velocidad para ver antes lo que viene. demasiado lookahead hace que el personaje parezca ir «al revés» al frenar.</li>
+      <li><strong>El clamp al mundo</strong> evita mostrar los bordes vacíos del nivel; colócalo con <code>limit_left/right/top/bottom</code> de <code>Camera2D</code> o a mano. Si el mundo es más pequeño que la pantalla, centra la cámara.</li>
+      <li><strong>Cuando el personaje se teletransporta</strong> (cambio de sala, respawn), no suavices: llama a <code>reset_smoothing()</code> o coloca la cámara en seco. Un barrido de 2 segundos por medio mapa es un bug de UX.</li>
+      <li><strong>Feedback extra:</strong> <em>screen shake</em> con decaimiento (<code>trauma²</code>), offset por impacto y <em>hitstop</em> de 2-4 frames en los golpes. Se aplican en el render, no en la simulación.</li>
+    </ul>
+  </div>
+</article>
+
+<!-- ===================================================== mov-rutas -->
+<article class="recipe mov" id="mov-rutas">
+  <div class="recipe-head">
+    <div class="recipe-title-row"><span class="tag mov">Lab 4</span><span class="tag demo">▶ demo</span><h3>Rutas con A*: heurística, exploración y camino</h3></div>
+    <p class="recipe-lead">Un enemigo que te persigue de verdad necesita saber por dónde ir. El lab tiene una rejilla 18×12, muros y un buscador <strong>A*</strong>: haz clic para mover la meta, activa <em>editar</em> para pintar/quitar muros y cambia la heurística. Las celdas azules son las exploradas; la línea dorada, la ruta final.</p>
+  </div>
+  <div class="recipe-body">
+    <div class="demo" data-demo="mov-rutas">
+      <div class="screen"><canvas></canvas></div>
+      <div class="demo-hint">Clic en una celda libre = mover la meta. Marca <strong>editar</strong> para convertir clics en muros. Compara <strong>Manhattan</strong> (explora poco y en línea recta), <strong>Euclidiana</strong> y <strong>cero</strong> (= Dijkstra, explora en círculo).</div>
+      <div class="demo-bar">
+        <label>Heurística
+          <select data-param="heur">
+            <option value="manhattan">Manhattan</option>
+            <option value="euclidiana">Euclidiana</option>
+            <option value="cero">0 · Dijkstra</option>
+          </select>
+        </label>
+        <label><input type="checkbox" data-param="editar"> Editar muros</label>
+        <button type="button" class="btn" data-param="limpiar">Vaciar</button>
+        <button type="button" class="btn" data-param="aleatorio">Aleatorio</button>
+        <button type="button" class="btn" data-param="reset">Reiniciar</button>
+      </div>
+    </div>
+    <div class="code-panel" data-lang="js" data-file="astar.js">
+<pre><code>// A* en rejilla 4-direccional. h(n) = heurística al objetivo.
+// Set abierto = lista de candidatos; gScore = coste real desde inicio;
+// came = de dónde vino cada celda; closed = ya expandidas.
+function findPath(grid, start, goal, heuristic) {
+  const open = [{ x: start.x, y: start.y, g: 0, f: heuristic(start, goal) }];
+  const gScore = new Map([[key(start), 0]]);
+  const came = new Map();
+  const closed = new Set();
+  const visited = [];
+
+  while (open.length) {
+    // Prioridad: menor f = g + h (aquí búsqueda lineal; en producción un heap)
+    let bi = 0;
+    for (let i = 1; i &lt; open.length; i++) if (open[i].f &lt; open[bi].f) bi = i;
+    const cur = open.splice(bi, 1)[0];
+    if (closed.has(key(cur))) continue;
+    closed.add(key(cur)); visited.push([cur.x, cur.y]);
+
+    if (cur.x === goal.x &amp;&amp; cur.y === goal.y) break;   // ¡encontrado!
+
+    for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]]) {
+      const nx = cur.x + dx, ny = cur.y + dy;
+      const nk = key({ x: nx, y: ny });
+      if (!grid.inBounds(nx, ny) || grid.isWall(nx, ny) || closed.has(nk)) continue;
+      const ng = cur.g + 1;
+      if (gScore.has(nk) &amp;&amp; gScore.get(nk) &lt;= ng) continue;
+      gScore.set(nk, ng);
+      came.set(nk, key(cur));
+      open.push({ x: nx, y: ny, g: ng, f: ng + heuristic({ x: nx, y: ny }, goal) });
+    }
+  }
+
+  // Reconstruir la ruta desde la meta hacia atrás
+  const path = [];
+  let k = key(goal);
+  while (k) {
+    const [x, y] = k.split(',').map(Number);
+    path.unshift([x, y]);
+    k = came.get(k);
+  }
+  return { path, visited };
+}
+
+const key = (p) =&gt; p.x + ',' + p.y;
+const manhattan = (a, b) =&gt; Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
+const euclidiana = (a, b) =&gt; Math.hypot(a.x - b.x, a.y - b.y);</code></pre>
+    </div>
+  </div>
+  <div class="why">
+    <h4>Por qué se hace así</h4>
+    <ul>
+      <li><strong>f = g + h:</strong> <code>g</code> es lo que ya costó llegar; <code>h</code> es una estimación de lo que falta. La suma ordena la cola y evita explorar en todas direcciones.</li>
+      <li><strong>La heurística debe ser admisible:</strong> nunca sobreestimar el coste real. En una rejilla 4-dir, Manhattan es exacta y admisible; Euclidiana es menor que el coste real (admisible también); <code>h=0</code> degrada A* a Dijkstra (explora en círculo y garantiza la ruta más corta).</li>
+      <li><strong>Mover la meta recalcula todo</strong> en el lab para que veas el efecto; en un juego real mantienes estructuras propias del nodo y solo replanteas cuando cambia el objetivo o el mapa (o usas flujo de campo/hierarchical pathfinding para muchos agentes).</li>
+      <li><strong>La ruta es de celdas; el movimiento es tuyo:</strong> el agente camina hacia el centro de la celda siguiente (como el player del lab), puede aplicar <em>string pulling</em> o <em>path smoothing</em> para no zigzaguear.</li>
+      <li><strong>Costes y diagonales:</strong> si permites moverse en diagonal, añade el coste √2 y evita cortar esquinas por donde no cabe el cuerpo (no pases entre dos muros en diagonal).</li>
+      <li><strong>Alternativas:</strong> BFS para mapas sin pesos (más simple), Dijkstra con costes variables (barro, agua), flow field para cientos de enemigos hacia un mismo destino, steering local para esquivar obstáculos dinámicos.</li>
+    </ul>
+  </div>
+</article>
+
+<!-- ===================================================== mov-tecnicas -->
+<article class="recipe mov" id="mov-tecnicas">
+  <div class="recipe-head">
+    <div class="recipe-title-row"><span class="tag mov">Catálogo</span><h3>Catálogo de técnicas de movimiento</h3></div>
+    <p class="recipe-lead">Qué añadir, cuándo y qué vigilar. La mayoría son combinables; empieza por 2-3 y pule antes de sumar.</p>
+  </div>
+  <div class="table-wrap">
+    <table class="mini-table">
+      <thead><tr><th>Técnica</th><th>Para qué</th><th>Cómo</th><th>Cuidado</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Aceleración/fricción</strong></td><td>Peso y control suave</td><td><code>move_toward(v, target, accel·dt)</code>; <code>1−e^(−dt/τ)</code></td><td>No mezcles con directo; no pases de ~0.2 s de arranque</td></tr>
+        <tr><td><strong>Salto variable</strong></td><td>Control de altura y habilidad</td><td>Al soltar, si <code>vy &lt; 0</code>: <code>vy *= 0.5</code> una vez</td><td>No cortar en la caída; resetea el flag al aterrizar</td></tr>
+        <tr><td><strong>Coyote time</strong></td><td>Perdonar bordes</td><td>0.08-0.12 s tras salir del suelo</td><td>Consumir al saltar; no aplicarlo si estás subiendo de un salto</td></tr>
+        <tr><td><strong>Jump buffer</strong></td><td>Perdonar pulsaciones tempranas</td><td>Guardar 0.08-0.12 s; consumir al aterrizar</td><td>No debe disparar un segundo salto si ya tienes doble salto</td></tr>
+        <tr><td><strong>Doble salto</strong></td><td>Verticalidad y recuperación</td><td>Un <code>jumps_left</code> que se recarga en suelo</td><td>Salto con menos impulso y partículas distintas para leerse</td></tr>
+        <tr><td><strong>Dash</strong></td><td>Movilidad, esquivas, combate</td><td>Estado con duración fija + cooldown; ignora gravedad</td><td>Sigue colisionando; hazlo con invulnerabilidad solo si lo necesitas</td></tr>
+        <tr><td><strong>Wall slide / jump</strong></td><td>Verticalidad y ritmo</td><td>Detectar pared lateral; deslizar limitando <code>vy</code>; salto normal a la pared</td><td>Coyote contra la pared y bloqueo de agarre tras el salto</td></tr>
+        <tr><td><strong>Escaleras</strong></td><td>Navegación vertical</td><td>Zona que desactiva gravedad y cambia el modo de movimiento</td><td>Entrar/salir suave; no teletransportar</td></tr>
+        <tr><td><strong>Plataformas móviles</strong></td><td>Niveles dinámicos</td><td>Heredar la velocidad de la plataforma + <code>move_and_slide</code></td><td>En Godot: <code>platform_on_leave</code>, <code>platform_floor_layers</code></td></tr>
+        <tr><td><strong>Cintas / hielo</strong></td><td>Variación de superficie</td><td>Sumar velocidad de arrastre o cambiar fricción</td><td>Comunica el cambio con arte/sonido</td></tr>
+        <tr><td><strong>Steering / boids</strong></td><td>Movimiento orgánico, enjambres</td><td>Combinar seek, separate, align, cohesion con pesos</td><td>Pesa y limita la aceleración; sin límite explota</td></tr>
+        <tr><td><strong>Pathfinding A*</strong></td><td>Persecución y navegación</td><td>Rejilla + heurística; simplificar ruta</td><td>Recalcular solo cuando haga falta; evitar cortar esquinas</td></tr>
+        <tr><td><strong>Cámara con deadzone</strong></td><td>Estabilidad visual</td><td>Rectángulo muerto + <code>1−e^(−k·dt)</code></td><td>Resetear suavizado al teletransportar</td></tr>
+        <tr><td><strong>Screen shake / hitstop</strong></td><td>Golpes con peso</td><td>Ruido decae con <code>trauma²</code>; pausa 2-4 frames</td><td>Opción para desactivar (accesibilidad); no abusar</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="why">
+    <h4>Por qué se hace así</h4>
+    <ul>
+      <li><strong>Menos es más:</strong> el jugador aprende un vocabulario de 2-3 verbos. Añade doble salto solo si el nivel lo necesita; un juego con todo es un juego que no se entiende.</li>
+      <li><strong>Cada movimiento debe tener una silueta y un sonido:</strong> el jugador debe saber qué está pasando sin mirar al personaje. El dash necesita una estela; el doble salto, una animación distinta.</li>
+      <li><strong>Prueba con una persona nueva:</strong> si pulsa salto antes de tiempo y aun así salta (buffer) o salta al borde y funciona (coyote), las asistencias están bien calibradas.</li>
+    </ul>
+  </div>
+</article>
+
+<!-- ===================================================== mov-gotchas -->
+<article class="recipe mov" id="mov-gotchas">
+  <div class="recipe-head">
+    <div class="recipe-title-row"><span class="tag mov">Trampas</span><h3>Trampas y checklist de movimiento</h3></div>
+    <p class="recipe-lead">Lo que hace que un control «se sienta mal» aunque el código funcione.</p>
+  </div>
+  <div class="recipe-body text">
+    <div class="prose">
+      <h4>Los 9 fallos clásicos</h4>
+      <ol>
+        <li><strong>Física en <code>_process</code></strong> con <code>delta</code> variable: el salto cambia con los fps. Usa <code>_physics_process</code>.</li>
+        <li><strong>No normalizar la diagonal:</strong> 41% más de velocidad; en un top-down se nota muchísimo.</li>
+        <li><strong>Leer <code>is_action_just_pressed()</code> en el sitio equivocado:</strong> puede ser true aunque la tecla ya se soltara si se consulta tarde; ejecuta el salto en <code>_physics_process</code>.</li>
+        <li><strong>Reiniciar coyote al salir del suelo dos veces</strong> o no consumirlo: saltos dobles involuntarios.</li>
+        <li><strong>Salto variable en la caída</strong> (sin comprobar <code>vy &lt; 0</code>): el personaje cae más lento al soltar.</li>
+        <li><strong>Dash que atraviesa paredes:</strong> si mueves <code>position</code> directamente durante el dash. Usa <code>velocity</code> + <code>move_and_slide()</code>.</li>
+        <li><strong>La cámara suaviza un teletransporte:</strong> barrido ridículo de pantalla. <code>reset_smoothing()</code> o coloca la cámara en seco.</li>
+        <li><strong>Animación que retrasa la lógica:</strong> el personaje se mueve cuando «termina» la animación de salto y se siente tragón.</li>
+        <li><strong>Buffers sin idioma visual/sonoro:</strong> el jugador no sabe por qué a veces sale el salto y otras no. Feedback en cada asistencia (como el mensaje del lab).</li>
+      </ol>
+      <h4>Checklist</h4>
+    </div>
+    <div class="code-panel" data-lang="text" data-file="checklist-movimiento.txt">
+<pre><code>[ ] Todo el movimiento en _physics_process / paso fijo.
+[ ] Input por acciones (InputMap), vector normalizado con Input.get_vector.
+[ ] Aceleración y fricción con constantes en px/s² y respuesta ~0.1-0.2 s.
+[ ] Salto: gravedad e impulso calculados con h = v0²/(2g).
+[ ] Coyote y buffer de 0.08-0.12 s, consumidos correctamente.
+[ ] Salto variable solo mientras sube y una vez por salto.
+[ ] Doble salto / dash con estado y cooldown explícitos.
+[ ] Colisiones eje a eje / move_and_slide; dash no atraviesa paredes.
+[ ] Cámara: suavizado exponencial, deadzone casera o Camera2D, reset al teletransportar.
+[ ] Feedback (animación, partículas, sonido) en salto, aterrizaje, dash y golpes.
+[ ] Probado con alguien que no conoce el juego; se lee el control sin explicar.</code></pre>
+    </div>
+  </div>
+  <div class="why">
+    <h4>Por qué se hace así</h4>
+    <ul>
+      <li><strong>El control es la interfaz principal:</strong> antes de gráficos y sonido, el jugador siente el movimiento. Un bug de 16 ms se nota más que una textura fea.</li>
+      <li><strong>Todo lo que se siente, se ve:</strong> las asistencias invisibles sin feedback parecen bugs («a veces salta y a veces no»). Un pequeño destello o sonido distinto convierte un bug en una mecánica.</li>
+    </ul>
+  </div>
+</article>
+
+<div class="callout info">
+  <span class="ct">Fuentes de esta página</span>
+  <p>Movimiento, input y cámara en Godot 4: <a href="https://docs.godotengine.org/en/stable/tutorials/2d/2d_movement.html">2D movement</a>, <a href="https://docs.godotengine.org/en/stable/tutorials/physics/using_character_body_2d.html">Using CharacterBody2D</a>, <a href="https://docs.godotengine.org/en/stable/tutorials/inputs/input_examples.html">Input examples</a>, <a href="https://docs.godotengine.org/en/stable/classes/class_camera2d.html">Camera2D</a> y <a href="https://docs.godotengine.org/en/stable/classes/class_input.html">Input</a>. Pathfinding A*: <a href="https://www.redblobgames.com/pathfinding/a-star/introduction.html">Red Blob Games · Introduction to the A* Algorithm</a> y <a href="https://www.redblobgames.com/pathfinding/a-star/implementation.html">Implementation notes</a>. Los labs y el código son implementación propia de esta guía; los valores de tuning son orientativos y se calibran jugando.</p>
+</div>

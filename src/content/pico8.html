@@ -1,0 +1,1147 @@
+<section class="chapter" id="pico8">
+  <div class="chapter-head">
+    <div class="chapter-kicker pico">PICO-8 · Manual oficial v0.2.7</div>
+    <h2>PICO-8: la máquina de reglas simples</h2>
+    <p class="chapter-lead">128×128 píxeles, 16 colores, 6 botones, 30 fps por defecto y Lua con 8192 tokens. Todo el manual cabe en una idea: <strong>un bucle de tres funciones y un estado de dibujo global</strong>. Aquí está lo que de verdad usarás para mover, colisionar, iluminar y hacer que las cosas respondan — con el porqué de cada línea.</p>
+    <div class="steps-pill" style="margin-top:12px">
+      <span><b>128×128</b> pantalla</span><span><b>16</b> colores</span><span><b>30/60</b> fps</span><span><b>0..5</b> botones</span><span><b>64</b> SFX · 4 canales</span><span><b>8192</b> tokens</span><span><b>256</b> sprites 8×8</span>
+    </div>
+  </div>
+
+  <!-- ======================= p8-loop ======================= -->
+  <article class="recipe pico" id="p8-loop">
+    <div class="recipe-head">
+      <div class="recipe-title-row"><span class="tag pico">PICO-8</span><h3>Bucle, límites y por qué 30 fps</h3></div>
+      <p class="recipe-lead">PICO-8 llama a tres funciones si las defines. No hay delta time ni configuración: el juego está pensado para ejecutarse 30 veces por segundo y tú ajustas los números «por frame». Entender esto es la mitad de PICO-8.</p>
+    </div>
+    <div class="recipe-body text">
+      <div class="prose">
+        <h4>Los tres callbacks</h4>
+        <ul>
+          <li><code>_init()</code> — una vez, al arrancar el cart.</li>
+          <li><code>_update()</code> — 30 veces por segundo: input, física, lógica.</li>
+          <li><code>_draw()</code> — una vez por frame visible: empieza siempre con <code>cls()</code>.</li>
+        </ul>
+        <p>Si <code>_draw()</code> no llega a tiempo, PICO-8 <strong>no se rompe</strong>: baja a 15 fps y llama a <code>_update()</code> dos veces por frame para que la simulación no se ralentice. La presentación se degrada, el juego no.</p>
+        <h4>60 fps con <code>_update60()</code></h4>
+        <p>Si defines <code>_update60()</code> en vez de <code>_update()</code>, ambos corren a 60 fps. A cambio tienes <strong>la mitad de CPU por frame</strong> antes de caer a 30 fps. Y ojo: en hosts lentos (web, móviles) pueden forzar 30/15 fps con varios updates por draw igualmente.</p>
+        <h4>Números y tiempo</h4>
+        <p>Todos los números son <strong>punto fijo 16.16</strong>: rango ≈ ±32768 y error mínimo ≈ 0.00002. Un contador que suma 1 por frame desborda a los ~18 minutos. <code>t()</code> y <code>time()</code> devuelven los segundos desde que arrancó el cart, contados en updates (no es el reloj real).</p>
+      </div>
+      <div class="code-panel" data-lang="lua" data-file="bucle.lua" data-cart="p8-loop">
+<pre><code>function _init()
+  -- una sola vez, al arrancar
+  x=64 y=64 col=7
+end
+
+function _update()
+  -- 30 veces por segundo (o 60 con _update60)
+  if btn(0) then x-=2 end
+  if btn(1) then x+=2 end
+  if btn(2) then y-=2 end
+  if btn(3) then y+=2 end
+end
+
+function _draw()
+  -- una vez por frame visible: empieza SIEMPRE limpiando
+  cls(1)
+  circfill(x,y,6,col)
+end</code></pre>
+      </div>
+    </div>
+    <div class="why">
+      <h4>Por qué se hace así</h4>
+      <ul>
+        <li><strong>Sin delta, todo es por frame.</strong> «Gravedad 0.2» significa 0.2 px por frame añadidos a la velocidad, 30 veces por segundo. Si pasas a <code>_update60</code> sin tocar las constantes, todo va al doble de velocidad: las aceleraciones se dividen entre 4 y las velocidades entre 2.</li>
+        <li><strong>Presupuesto fijo:</strong> 8192 tokens de código, 128×128, 4M instrucciones/s. <code>stat(1)</code> (o <code>CTRL-P</code>) te dice la carga de CPU desde el último frame; <code>stat(0)</code> la memoria. Mide antes de optimizar.</li>
+        <li><strong>El manual no usa la librería estándar de Lua:</strong> nada de <code>math.floor</code> ni de la librería estándar; usa las funciones propias de PICO-8: <code>flr()</code>, <code>print()</code>, <code>min()</code>, <code>mid()</code>, <code>rnd()</code>…</li>
+        <li><strong><code>cls()</code> no lo resetea todo:</strong> limpia la pantalla y el <em>clip</em>, pero no la cámara, la paleta ni la trama de relleno. Para todo el estado de dibujo, <code>reset()</code>.</li>
+      </ul>
+    </div>
+    <div class="callout warn">
+      <span class="ct">Ojo con los fps</span>
+      <p>El zine y casi todos los tutoriales usan <code>_update</code> a 30 fps. Antes de pasar a <code>_update60</code>, decide si de verdad lo necesitas: el juego tiene que seguir siendo jugable a 30 fps en una máquina lenta.</p>
+    </div>
+  </article>
+
+  <!-- ======================= p8-paleta ======================= -->
+  <article class="recipe pico" id="p8-paleta">
+    <div class="recipe-head">
+      <div class="recipe-title-row"><span class="tag pico">PICO-8</span><span class="tag plain">referencia</span><h3>La paleta: 16 colores, <code>pal()</code> y <code>palt()</code></h3></div>
+      <p class="recipe-lead">PICO-8 no tiene luces, ni alfa, ni shaders. Tiene una paleta fija y tres «paletas» que la remapean: dibujo, pantalla y secundaria. Dominar eso es dominar el color, los fundidos y casi toda la ilusión de luz.</p>
+    </div>
+    <div class="recipe-body text">
+      <div class="prose">
+        <h4>Índices, no colores</h4>
+        <p>Dibujas con un índice <code>0..15</code>. El color real puede cambiar después sin volver a dibujar: eso es la paleta de <strong>pantalla</strong> (índice <code>1</code>), que se aplica al mostrar el frame y afecta <em>incluso a lo ya dibujado</em>.</p>
+        <h4>Dibujo vs pantalla</h4>
+        <ul>
+          <li><code>pal(c0, c1)</code> (2 argumentos) = paleta de dibujo: cambia lo que dibujes <strong>después</strong>.</li>
+          <li><code>pal(tabla, 1)</code> = paleta de pantalla: recolorea <strong>todo el frame</strong>, ya dibujado o no.</li>
+          <li><code>pal(tabla, 2)</code> = paleta secundaria: parejas de colores que usa <code>fillp</code> al aplicar tramas a sprites.</li>
+          <li><code>pal()</code> resetea las tres; <code>pal(p)</code> resetea una. <code>pal()</code> también restablece la transparencia de <code>palt</code>.</li>
+        </ul>
+        <p>Las tablas son de 16 entradas y <strong>el índice 0 va al final</strong> (las tablas Lua empiezan en 1): <code>{c1, c2, …, c0}</code>.</p>
+      </div>
+      <div class="code-panel" data-lang="lua" data-file="paleta.lua">
+<pre><code>-- DIBUJO (0): afecta a lo que dibujes DESPUÉS
+pal(9,8)          -- el naranja (9) se dibujará como rojo (8)
+spr(1,20,20)      -- este sprite sale con el naranja cambiado
+pal()             -- reset de todo el estado de paleta
+
+-- PANTALLA (1): recolorea TODO el frame, incluso lo ya dibujado
+-- (tabla de 16 destinos; el color 0 se escribe al final)
+local noche={1,2,1,4,5,5,6,2,10,7,3,1,2,8,13,0}
+pal(noche,1)      -- cielo 12->1, sol 10->7, hierba 11->3...
+pal(1)            -- reset solo de la paleta de pantalla
+
+-- TRANSPARENCIA: por defecto solo el 0 es transparente
+-- en spr(), sspr(), map() y tline().
+palt(8,true)      -- el rojo tampoco se dibuja
+palt(0b1100000000000000)  -- bitfield: bits 0 y 1 transparentes
+palt()            -- reset: 0 transparente, resto opaco</code></pre>
+      </div>
+    </div>
+    <div class="palette-grid" data-palette aria-label="Paleta oficial de PICO-8"></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Llamada</th><th>Qué cambia</th><th>Cuándo se nota</th><th>Uso típico</th></tr></thead>
+        <tbody>
+          <tr><td><code>pal(c0,c1)</code> o <code>pal(tabla)</code></td><td>Paleta de dibujo (0)</td><td>En lo que dibujes después</td><td>Recolorear un sprite: enemigo congelado, traje, equipo</td></tr>
+          <tr><td><code>pal(tabla,1)</code></td><td>Paleta de pantalla (1)</td><td>Al mostrar el frame, en todo</td><td>Noche, atardecer, fundidos, flash a pantalla completa</td></tr>
+          <tr><td><code>pal(tabla,2)</code></td><td>Paleta secundaria (2)</td><td>En sprites con <code>fillp</code> activo</td><td>Tramas de 2 colores dentro de sprites</td></tr>
+          <tr><td><code>palt(c,true)</code></td><td>Transparencia</td><td>En <code>spr</code>, <code>sspr</code>, <code>map</code>, <code>tline</code></td><td>Quitar fondos, recortar siluetas</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="why">
+      <h4>Por qué se hace así</h4>
+      <ul>
+        <li><strong>La paleta de pantalla es un recoloreado de salida muy barato.</strong> Con una tabla de 16 números cambias la hora del día de todo un nivel sin tocar un solo <code>rectfill</code>, y funciona igual de bien con gráficos que con texto.</li>
+        <li><strong>Es persistente:</strong> <code>pal(tabla,1)</code> sigue activa hasta que la cambies, hagas <code>pal(1)</code>, <code>pal()</code> o <code>reset()</code>. Si la pones en <code>_init</code>, se queda para siempre.</li>
+        <li><strong>El error clásico:</strong> <code>pal(8,1)</code> no activa la paleta de pantalla; son dos argumentos = <code>pal(c0=8, c1=1)</code> en la de dibujo. La de pantalla es <code>pal(tabla, 1)</code>.</li>
+        <li><strong>Dibujo vs pantalla:</strong> si solo quieres que <em>un</em> enemigo parpadee, usa la paleta de dibujo (0) y respétala al terminar; la de pantalla afectaría también al HUD y al fondo.</li>
+        <li><strong>Coste muy bajo:</strong> la paleta de pantalla se aplica en la salida; es una de las técnicas más baratas de PICO-8 (el manual no promete coste cero).</li>
+      </ul>
+    </div>
+  </article>
+
+  <!-- ======================= p8-input ======================= -->
+  <article class="recipe pico" id="p8-input">
+    <div class="recipe-head">
+      <div class="recipe-title-row"><span class="tag pico">PICO-8</span><span class="tag demo">▶ demo</span><h3>Entrada: <code>btn()</code> mantiene, <code>btnp()</code> pulsa</h3></div>
+      <p class="recipe-lead">Seis botones: <code>0</code> izquierda, <code>1</code> derecha, <code>2</code> arriba, <code>3</code> abajo, <code>4</code> O (Z) y <code>5</code> X. La mitad de los bugs de control son confundir «mantener» con «pulsar» — o no saber que <code>btnp()</code> repite solo.</p>
+    </div>
+    <div class="recipe-body">
+      <div class="demo" data-demo="p8-input">
+        <div class="screen">
+          <canvas></canvas>
+          <span class="focus-hint">Haz clic · flechas + Z/X</span>
+        </div>
+        <div class="demo-hint"><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> + <kbd>Z</kbd> <kbd>X</kbd>, o toca el mando. Mantén pulsado para ver la auto-repetición de <code>btnp()</code>.</div>
+        <div class="pad" aria-hidden="true">
+          <div class="pad-dpad">
+            <button type="button" class="u" data-key="ArrowUp">▲</button>
+            <button type="button" class="l" data-key="ArrowLeft">◀</button>
+            <div class="mid"></div>
+            <button type="button" class="r" data-key="ArrowRight">▶</button>
+            <button type="button" class="d" data-key="ArrowDown">▼</button>
+          </div>
+          <span></span>
+          <div class="pad-ab">
+            <button type="button" data-key="KeyZ">Z</button>
+            <button type="button" data-key="KeyX">X</button>
+          </div>
+        </div>
+      </div>
+      <div class="code-panel" data-lang="lua" data-file="entrada.lua" data-cart="p8-input">
+<pre><code>x,y=64,64
+col=7
+puls=0
+
+function _update()
+  -- btn(): true mientras el botón está mantenido -> movimiento
+  if btn(0) then x=mid(8,x-2,120) end
+  if btn(1) then x=mid(8,x+2,120) end
+  if btn(2) then y=mid(8,y-2,120) end
+  if btn(3) then y=mid(8,y+2,120) end
+
+  -- btnp(): true en la pulsación nueva (y repite a los 15 frames,
+  -- luego cada 4, a 30 fps) -> saltar, disparar, abrir menú
+  if btnp(4) then
+    col=8+rnd(8)
+    puls+=1
+  end
+end
+
+function _draw()
+  cls(1)
+  circfill(x,y,8,col)
+  -- btn() sin argumentos: bitfield de los 12 botones de P1 y P2
+  print("btn() "..btn(),2,2,6)
+  print("pulsos "..puls,2,10,6)
+end</code></pre>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Índice</th><th>Botón</th><th>Teclas por defecto (jugador 1)</th><th>Uso típico</th></tr></thead>
+        <tbody>
+          <tr><td><code>0 / 1 / 2 / 3</code></td><td>← → ↑ ↓</td><td>Flechas</td><td>Mover con <code>btn()</code></td></tr>
+          <tr><td><code>4</code></td><td>O</td><td><kbd>Z</kbd>, <kbd>C</kbd>, <kbd>N</kbd></td><td>Saltar / acción con <code>btnp()</code></td></tr>
+          <tr><td><code>5</code></td><td>X</td><td><kbd>X</kbd>, <kbd>V</kbd>, <kbd>M</kbd></td><td>Disparar / reiniciar / cancelar</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="recipe-extra">
+      <div class="code-panel full" data-lang="lua" data-file="raton_teclado.lua">
+<pre><code>-- Ratón y teclado: modo devkit (experimental, pero documentado).
+-- flags: 0x1 activa · 0x2 botones del ratón = btn(4..6) · 0x4 pointer lock
+poke(0x5f2d, 0x1)
+
+function _update()
+  -- teclado: stat(30) = hay tecla, stat(31) = carácter
+  if stat(30) then
+    local key=stat(31)
+  end
+  -- ratón: coordenadas en píxeles (0..127) y botones (bitfield)
+  local mx,my=stat(32),stat(33)
+  if (stat(34)&amp;1)==1 then   -- bit 0 = botón izquierdo
+    pset(mx,my,7)
+  end
+  -- rueda: stat(36); movimiento relativo: stat(38) y stat(39) (requiere 0x4)
+end</code></pre>
+      </div>
+    </div>
+    <div class="why">
+      <h4>Por qué se hace así</h4>
+      <ul>
+        <li><strong><code>btnp()</code> no es «un frame y ya»:</strong> si mantienes el botón, vuelve a disparar a los 15 frames y después cada 4 (a 30 fps; el doble a 60). Eso es fantástico para menús, y peligroso para un salto: si mantienes Z, ¡saltaría otra vez al aterrizar! Para saltar una vez por pulsación, usa un flanco de subida con estado (<code>down and not prev_down</code>, como en la receta de salto).</li>
+        <li><strong>La repetición se ajusta:</strong> <code>poke(0x5f5c, delay_inicial)</code> fija el retardo inicial (<code>255</code> = sin repetición) y <code>poke(0x5f5d, repeticion)</code> el retardo entre repeticiones; <code>0</code> en ambos vuelve a 15 y 4.</li>
+        <li><strong><code>btnp()</code> se reinicia al inicio de cada <code>_update</code>:</strong> úsalo dentro de <code>_update</code>/<code>_update60</code>, no en <code>_draw</code>.</li>
+        <li><strong>Un mando físico no puede pulsar izquierda y derecha a la vez</strong> (ni suele arriba + lateral con comodidad). Si tu juego depende de eso, replantéalo: usa X/O para acciones en lugar de arriba.</li>
+        <li><strong><code>btn()</code> sin argumentos</strong> devuelve un bitfield: bit 0..5 = botones de P1, bits 8..13 = P2. Útil para pausa o «cualquier botón» (<code>btnp()>0</code> en el zine).</li>
+        <li><strong>Ratón y teclado son opcionales:</strong> el manual pide que los carts de la BBS funcionen con los 6 botones por defecto; el modo devkit (<code>poke(0x5f2d, …)</code> + <code>stat(30..39)</code>) es experimental y muestra un aviso al jugador.</li>
+      </ul>
+    </div>
+  </article>
+
+  <!-- ======================= p8-move ======================= -->
+  <article class="recipe pico" id="p8-move">
+    <div class="recipe-head">
+      <div class="recipe-title-row"><span class="tag pico">PICO-8</span><span class="tag demo">▶ demo</span><h3>Movimiento en 8 direcciones que se siente bien</h3></div>
+      <p class="recipe-lead">Dos errores novatos en uno: la diagonal sale un 41% más rápida, y la velocidad cambia de golpe. Se arreglan normalizando la intención y haciendo que la velocidad persiga a la deseada con aceleración y fricción.</p>
+    </div>
+    <div class="recipe-body">
+      <div class="demo" data-demo="p8-move">
+        <div class="screen">
+          <canvas></canvas>
+          <span class="focus-hint">Haz clic · flechas para mover</span>
+        </div>
+        <div class="demo-hint"><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> mover. La línea verde es el vector velocidad. Prueba a soltar: sin aceleración el círculo frena de golpe.</div>
+        <div class="pad" aria-hidden="true">
+          <div class="pad-dpad">
+            <button type="button" class="u" data-key="ArrowUp">▲</button>
+            <button type="button" class="l" data-key="ArrowLeft">◀</button>
+            <div class="mid"></div>
+            <button type="button" class="r" data-key="ArrowRight">▶</button>
+            <button type="button" class="d" data-key="ArrowDown">▼</button>
+          </div>
+          <span></span>
+          <div class="pad-ab"></div>
+        </div>
+        <div class="demo-bar">
+          <label><input type="checkbox" data-param="accel" checked> Aceleración + fricción</label>
+          <button class="btn" type="button" data-param="reset">Reiniciar</button>
+        </div>
+      </div>
+      <div class="code-panel" data-lang="lua" data-file="movimiento.lua" data-cart="p8-move">
+<pre><code>x,y=64,64
+vx,vy=0,0
+
+function _update()
+  -- 1) intención de movimiento: -1, 0 o 1 en cada eje
+  local dx=(btn(1) and 1 or 0)-(btn(0) and 1 or 0)
+  local dy=(btn(3) and 1 or 0)-(btn(2) and 1 or 0)
+
+  -- 2) normalizar la diagonal: (1,1) mide sqrt(2) ≈ 1.414
+  if dx!=0 and dy!=0 then
+    dx*=0.7071
+    dy*=0.7071
+  end
+
+  -- 3) la velocidad persigue a la deseada:
+  --    0.25 = inercia suave · 1 = control directo
+  local spd=2      -- px por frame (a 30 fps)
+  local acc=0.25
+  vx+=(dx*spd-vx)*acc
+  vy+=(dy*spd-vy)*acc
+
+  -- 4) integrar y recortar a pantalla: mid(min, valor, max)
+  x=mid(6,x+vx,121)
+  y=mid(20,y+vy,121)
+end
+
+function _draw()
+  cls(1)
+  -- estela: dos fantasmas detrás del vector velocidad
+  circfill(x-vx*2,y-vy*2,3,2)
+  circfill(x-vx*4,y-vy*4,2,13)
+  -- jugador
+  circfill(x,y,6,14)
+  circfill(x,y,5,7)
+  circfill(x+2,y-1,1,8)
+  print("vel "..sqrt(vx*vx+vy*vy),2,2,10)
+end</code></pre>
+      </div>
+    </div>
+    <div class="why">
+      <h4>Por qué se hace así</h4>
+      <ul>
+        <li><strong>Normalizar la diagonal:</strong> <code>dx</code> y <code>dy</code> valen ±1; su vector mide √2 ≈ 1.414. Multiplicar ambos por <code>0.7071</code> (=1/√2) hace que moverse en diagonal mida exactamente 1: misma velocidad en todas las direcciones.</li>
+        <li><strong><code>vx += (objetivo − vx) * 0.25</code>:</strong> es un suavizado exponencial. Con <code>acc=1</code> la velocidad es instantánea (control arcade seco); con <code>0.25</code> hay ~4 frames de inercia al arrancar y al frenar. Se siente como peso. Al soltar, el objetivo es 0, así que la misma línea hace de fricción.</li>
+        <li><strong>Se elige «por frame» a propósito:</strong> a 30 fps fijos, <code>0.25</code> significa siempre lo mismo. No mezcles unidades: <code>spd=2</code> son px/frame, no px/s.</li>
+        <li><strong><code>mid(a, b, c)</code> recorta:</strong> devuelve el valor central. <code>mid(6, x+vx, 121)</code> deja el centro del círculo (radio 6) entre 6 y 121 para que no se salga de 128×128. Un <code>if</code> con dos comparaciones hace lo mismo, pero <code>mid</code> es más corto y no se equivoca.</li>
+        <li><strong>La estela y el vector</strong> no son decoración: mientras aprendes, ver el vector velocidad te dice al instante si la aceleración está haciendo lo que crees.</li>
+        <li><strong>¿Y el movimiento «a casillas»?</strong> Si el juego es de rejilla (roguelike, puzzle), no uses esto: usa <code>btnp()</code> y mueve <code>1</code> tile por pulsación, como los menús.</li>
+      </ul>
+    </div>
+  </article>
+
+  <!-- ======================= p8-jump ======================= -->
+  <article class="recipe pico" id="p8-jump">
+    <div class="recipe-head">
+      <div class="recipe-title-row"><span class="tag pico">PICO-8</span><span class="tag demo">▶ demo</span><h3>Salto y gravedad: coyote time y buffer</h3></div>
+      <p class="recipe-lead">La gravedad es una aceleración por frame; el salto, un impulso negativo. Lo que hace que se sienta justo son dos ventanas de perdón: unos frames para saltar después de salir de una plataforma (<em>coyote</em>) y otros para recordar un salto pulsado justo antes de aterrizar (<em>buffer</em>).</p>
+    </div>
+    <div class="recipe-body">
+      <div class="demo" data-demo="p8-jump">
+        <div class="screen">
+          <canvas></canvas>
+          <span class="focus-hint">Haz clic · flechas + Z para saltar</span>
+        </div>
+        <div class="demo-hint"><kbd>←</kbd><kbd>→</kbd> mover · <kbd>Z</kbd> saltar (mantén para saltar más alto). Camina fuera de una plataforma y pulsa Z justo después: verás «COYOTE». Pulsa Z justo antes de aterrizar: «BUFFER».</div>
+        <div class="pad" aria-hidden="true">
+          <div class="pad-dpad">
+            <button type="button" class="u" data-key="ArrowUp">▲</button>
+            <button type="button" class="l" data-key="ArrowLeft">◀</button>
+            <div class="mid"></div>
+            <button type="button" class="r" data-key="ArrowRight">▶</button>
+            <button type="button" class="d" data-key="ArrowDown">▼</button>
+          </div>
+          <span></span>
+          <div class="pad-ab">
+            <button type="button" data-key="KeyZ">Z</button>
+          </div>
+        </div>
+        <div class="demo-bar">
+          <label>Coyote <input type="range" data-param="coyote" min="0" max="10" step="1" value="6"> <span class="val">6f</span></label>
+          <label>Buffer <input type="range" data-param="buffer" min="0" max="10" step="1" value="6"> <span class="val">6f</span></label>
+          <button class="btn" type="button" data-param="reset">Reiniciar</button>
+        </div>
+      </div>
+      <div class="code-panel" data-lang="lua" data-file="salto.lua" data-cart="p8-jump">
+<pre><code>p={x=8,y=104,vy=0,ground=true,cut=false,coyote=0,buf=0,prev_down=false}
+
+local COYOTE=6   -- frames de perdón tras dejar el suelo
+local BUFFER=6   -- frames de perdón si pulsas antes de aterrizar
+local G=0.32     -- gravedad (px/frame²)
+local JUMP=-4.6  -- impulso inicial
+local MAXFALL=6
+
+-- plataformas: x, borde superior y, ancho
+local plats={
+  {x=0, y=112, w=128},
+  {x=20, y=88, w=34},
+  {x=74, y=72, w=30},
+  {x=106, y=92, w=22},
+}
+
+function _update()
+  -- horizontal directo
+  local mx=((btn(1) and 1 or 0)-(btn(0) and 1 or 0))*1.6
+  p.x=mid(0,p.x+mx,120)
+
+  -- buffer: recuerda la pulsación BUFFER frames.
+  -- Flanco con estado: btnp(4) auto-repite a los 15/4 frames y recargaría
+  -- el buffer en el aire; down and not prev_down da 1 sola pulsación por toque.
+  local down=btn(4)
+  local pressed=down and not p.prev_down
+  p.prev_down=down
+  if pressed then p.buf=BUFFER end
+
+  -- saltar si hay suelo/coyote y hay pulsación/buffer
+  if (p.ground and pressed) or (p.coyote>0 and p.buf>0) then
+    p.vy=JUMP
+    p.ground=false
+    p.cut=false
+    p.coyote=0
+    p.buf=0
+  end
+  if p.buf>0 then p.buf-=1 end
+
+  -- salto variable: soltar antes corta el impulso una sola vez
+  if not btn(4) and p.vy<-1.6 and not p.cut then
+    p.vy=-1.6
+    p.cut=true
+  end
+
+  -- gravedad + integración
+  p.vy=min(p.vy+G,MAXFALL)
+  local prev_feet=p.y+8
+  p.y+=p.vy
+
+  -- aterrizar solo sobre la cara de arriba de las plataformas
+  local landed=false
+  if p.vy>=0 then
+    for pl in all(plats) do
+      local feet=p.y+8
+      if p.x+8>pl.x and p.x<pl.x+pl.w
+      and prev_feet<=pl.y and feet>=pl.y then
+        p.y=pl.y-8
+        p.vy=0
+        landed=true
+        break
+      end
+    end
+  end
+
+  -- coyote: cuenta atrás desde el último frame con suelo
+  p.ground=landed
+  if landed then
+    p.coyote=COYOTE
+  elseif p.coyote>0 then
+    p.coyote-=1
+  end
+end
+
+function _draw()
+  cls(1)
+  for pl in all(plats) do
+    rectfill(pl.x,pl.y,pl.x+pl.w-1,127,5)
+    rectfill(pl.x,pl.y,pl.x+pl.w-1,pl.y,6)
+  end
+  rectfill(p.x,p.y,p.x+7,p.y+7,14)
+  rectfill(p.x+1,p.y+1,p.x+6,p.y+2,15)
+  print("coyote "..p.coyote,2,2,6)
+  print("buffer "..p.buf,2,10,6)
+end</code></pre>
+      </div>
+    </div>
+    <div class="why">
+      <h4>Por qué se hace así</h4>
+      <ul>
+        <li><strong>Orden gravedad → mover → colisión.</strong> Primero se actualiza la velocidad, después la posición y por último se corrige. Si corriges antes de mover, el personaje atraviesa o se queda flotando.</li>
+        <li><strong>El «coyote time» existe porque los jugadores pulsan tarde:</strong> 6 frames a 30 fps son 0,2 s. Al salir de una plataforma se guarda <code>COYOTE</code> y se descuenta cada frame; mientras sea &gt; 0, el salto aún vale. Se pone a 0 al saltar para no regalar dos saltos.</li>
+        <li><strong>El buffer perdona pulsar pronto:</strong> la pulsación puede llegar cuando aún estás en el aire. Se guarda en <code>p.buf</code> y el salto se dispara en cuanto tocas suelo (al frame siguiente, con <code>p.coyote</code> recién recargado).</li>
+        <li><strong>Saltar con flanco de subida, no con <code>btnp</code>:</strong> <code>btnp</code> repite a los 15 frames y recargaría el buffer en el aire (rebote automático al aterrizar). El flanco <code>down and not p.prev_down</code> se guarda en <code>p.prev_down</code> y da una sola pulsación por toque.</li>
+        <li><strong>Salto variable:</strong> mientras subes (<code>vy &lt; -1.6</code>), si sueltas Z se recorta la velocidad ascendente una sola vez. Pulsación corta = salto bajo; mantener = salto alto. Es el truco de «game feel» más barato que existe.</li>
+        <li><strong>Colisión solo con la cara superior:</strong> solo se aterriza si venías de arriba (<code>prev_feet &lt;= pl.y</code>) y bajabas (<code>vy &gt;= 0</code>). Así las plataformas son atravesables desde abajo (one-way) sin código extra. Para paredes, mira la receta de tiles.</li>
+        <li><strong><code>break</code> tras aterrizar:</strong> evita que dos plataformas solapadas te recoloquen dos veces en el mismo frame.</li>
+      </ul>
+    </div>
+  </article>
+
+  <!-- ======================= p8-tiles ======================= -->
+  <article class="recipe pico" id="p8-tiles">
+    <div class="recipe-head">
+      <div class="recipe-title-row"><span class="tag pico">PICO-8</span><span class="tag demo">▶ demo</span><h3>Colisiones con tilemap: eje a eje y deslizamiento</h3></div>
+      <p class="recipe-lead">El mapa es una rejilla de tiles de 8×8. En vez de resolver la colisión «de golpe», mueve y comprueba primero en X, luego en Y: si chocas con una pared lateral, el eje Y sigue vivo y te deslizas por ella. El mapa cabe entero en una pantalla: 16×16 tiles = 128×128.</p>
+    </div>
+    <div class="recipe-body">
+      <div class="demo" data-demo="p8-tiles">
+        <div class="screen">
+          <canvas></canvas>
+          <span class="focus-hint">Haz clic · flechas para moverte</span>
+        </div>
+        <div class="demo-hint">Llega a la estrella amarilla. <kbd>←↑↓→</kbd> moverse · <kbd>Z</kbd> reiniciar. Prueba a caminar en diagonal contra una pared: te deslizas en vez de quedarte clavado.</div>
+        <div class="pad" aria-hidden="true">
+          <div class="pad-dpad">
+            <button type="button" class="u" data-key="ArrowUp">▲</button>
+            <button type="button" class="l" data-key="ArrowLeft">◀</button>
+            <div class="mid"></div>
+            <button type="button" class="r" data-key="ArrowRight">▶</button>
+            <button type="button" class="d" data-key="ArrowDown">▼</button>
+          </div>
+          <span></span>
+          <div class="pad-ab"></div>
+        </div>
+        <div class="demo-bar">
+          <label><input type="checkbox" data-param="hitbox"> Ver caja de colisión</label>
+          <button class="btn" type="button" data-param="reset">Reiniciar</button>
+        </div>
+      </div>
+      <div class="code-panel" data-lang="lua" data-file="tiles.lua" data-cart="p8-tiles">
+<pre><code>local TILE=8
+local W,H=16,16
+local map={
+  "################",
+  "#..............#",
+  "#..###..###....#",
+  "#....#....#....#",
+  "#....#....#....#",
+  "#.####....####.#",
+  "#..............#",
+  "#..####..####..#",
+  "#..#........#..#",
+  "#..#..####..#..#",
+  "#.....#..#.....#",
+  "#######..#######",
+  "#..............#",
+  "#..###..###....#",
+  "#..............#",
+  "################",
+}
+
+p={x=12,y=12}
+local vx,vy=0,0
+
+-- ¿hay muro en el píxel (px,py)? -> índice de tile con división entera
+local function solid(px,py)
+  local tx,ty=px\TILE,py\TILE
+  if tx<0 or ty<0 or tx>=W or ty>=H then return true end
+  return sub(map[ty+1],tx+1,tx+1)=="#"
+end
+
+-- caja de 6x6: basta con mirar sus 4 esquinas
+local function hit(x,y)
+  return solid(x,y) or solid(x+5,y)
+      or solid(x,y+5) or solid(x+5,y+5)
+end
+
+function _update()
+  local dx=(btn(1) and 1 or 0)-(btn(0) and 1 or 0)
+  local dy=(btn(3) and 1 or 0)-(btn(2) and 1 or 0)
+  if dx!=0 and dy!=0 then
+    dx*=0.7071
+    dy*=0.7071
+  end
+  vx+=(dx*1.7-vx)*0.35
+  vy+=(dy*1.7-vy)*0.35
+
+  -- eje X: si choca, retrocede hasta el borde y mata vx
+  p.x+=vx
+  if hit(p.x,p.y) then
+    while hit(p.x,p.y) do
+      if vx>0 then p.x-=0.5 else p.x+=0.5 end
+    end
+    vx=0
+  end
+
+  -- eje Y, por separado: así te deslizas por las paredes
+  p.y+=vy
+  if hit(p.x,p.y) then
+    while hit(p.x,p.y) do
+      if vy>0 then p.y-=0.5 else p.y+=0.5 end
+    end
+    vy=0
+  end
+end
+
+function _draw()
+  cls(0)
+  for ty=0,H-1 do
+    local row=map[ty+1]
+    for tx=0,W-1 do
+      if sub(row,tx+1,tx+1)=="#" then
+        rectfill(tx*8,ty*8,tx*8+7,ty*8+7,5)
+        rectfill(tx*8,ty*8,tx*8+7,ty*8,6)
+      end
+    end
+  end
+  -- meta en el tile (14,14)
+  rectfill(114,114,117,117,10)
+  rectfill(112,115,119,116,10)
+  -- jugador
+  rectfill(p.x,p.y,p.x+5,p.y+5,14)
+  rectfill(p.x+1,p.y+1,p.x+4,p.y+2,7)
+  if flr((p.x+3)/8)==14 and flr((p.y+3)/8)==14 then
+    print("llegaste!",46,56,11)
+  end
+end</code></pre>
+      </div>
+    </div>
+    <div class="why">
+      <h4>Por qué se hace así</h4>
+      <ul>
+        <li><strong>Separar ejes = deslizarse gratis.</strong> Si mueves X e Y a la vez y compruebas una sola vez, al chocar contra una pared lateral también cancelas el movimiento vertical: el personaje se queda pegado. Resolviendo X y luego Y, solo se anula el eje que choca y el otro sigue fluyendo.</li>
+        <li><strong>Cuatro esquinas, no todo el sprite:</strong> para una caja de 6×6 basta comprobar sus 4 esquinas contra la rejilla. Es barato y suficiente mientras la velocidad sea menor que un tile (aquí 1,7 px por frame).</li>
+        <li><strong>Índice de tile:</strong> <code>px\8</code> es división entera (equivale a <code>flr(px/8)</code>) y devuelve la columna del tile. <code>sub(fila, tx+1, tx+1)</code> extrae un carácter de la cadena; recuerda que las cadenas no se indexan con <code>map[ty][tx]</code> en PICO-8.</li>
+        <li><strong>Retroceder 0,5 px</strong> en vez de teletransportar al borde: es la solución más simple y robusta; no deja huecos visibles porque la penetración es mínima. En un juego con velocidades altas, ajusta al borde exacto del tile.</li>
+        <li><strong>En un cart real con sprites y mapa del editor</strong>, sustituye la tabla de cadenas por <code>mget(tx,ty)</code> y las banderas: <code>solid = fget(mget(tx,ty), 0)</code> (flag 0 = sólido). <code>map()</code> dibuja el mapa entero; el bucle de <code>_draw</code> de arriba es solo para que el cart descargable no necesite hoja de sprites.</li>
+        <li><strong>La «caja de colisión»</strong> que activa el checkbox es la lección de diseño: la caja suele ser más pequeña que el sprite. Así el personaje «perdona» esquinas y el control se siente mejor.</li>
+      </ul>
+    </div>
+  </article>
+
+  <!-- ======================= p8-camera ======================= -->
+  <article class="recipe pico" id="p8-camera">
+    <div class="recipe-head">
+      <div class="recipe-title-row"><span class="tag pico">PICO-8</span><span class="tag demo">▶ demo</span><h3>Cámara: sigue al jugador y se corta en los bordes del mapa</h3></div>
+      <p class="recipe-lead">No hay que mover el mundo: <code>camera(x,y)</code> suma un desplazamiento a todo lo que dibujas. La única decisión es dónde colocarla, cómo recortarla a los límites del mapa y acordarte de quitarla para el HUD.</p>
+    </div>
+    <div class="recipe-body">
+      <div class="demo" data-demo="p8-camera">
+        <div class="screen">
+          <canvas></canvas>
+          <span class="focus-hint">Haz clic · flechas para caminar</span>
+        </div>
+        <div class="demo-hint"><kbd>←↑↓→</kbd> caminar. El minimapa de la esquina muestra el rectángulo de la vista: fíjate en cómo se detiene al llegar a los bordes del mapa (40×24 tiles = 320×192 px).</div>
+        <div class="pad" aria-hidden="true">
+          <div class="pad-dpad">
+            <button type="button" class="u" data-key="ArrowUp">▲</button>
+            <button type="button" class="l" data-key="ArrowLeft">◀</button>
+            <div class="mid"></div>
+            <button type="button" class="r" data-key="ArrowRight">▶</button>
+            <button type="button" class="d" data-key="ArrowDown">▼</button>
+          </div>
+          <span></span>
+          <div class="pad-ab"></div>
+        </div>
+        <div class="demo-bar">
+          <button class="btn" type="button" data-param="reset">Volver al centro</button>
+        </div>
+      </div>
+      <div class="code-panel" data-lang="lua" data-file="camara.lua" data-cart="p8-camera">
+<pre><code>local MW,MH=40,24        -- mapa de 320x192 px
+p={x=150,y=96}
+local camx,camy=0,0
+
+local function wall(tx,ty)
+  return tx<0 or ty<0 or tx>=MW or ty>=MH
+      or tx==0 or ty==0 or tx==MW-1 or ty==MH-1
+end
+
+function _update()
+  local dx=(btn(1) and 1 or 0)-(btn(0) and 1 or 0)
+  local dy=(btn(3) and 1 or 0)-(btn(2) and 1 or 0)
+  if dx!=0 and dy!=0 then
+    dx*=0.7071
+    dy*=0.7071
+  end
+  p.x=mid(8,p.x+dx*1.9,MW*8-16)
+  p.y=mid(8,p.y+dy*1.9,MH*8-16)
+  -- centrar en el jugador y recortar a los límites del mapa
+  camx=mid(0,p.x+4-64,MW*8-128)
+  camy=mid(0,p.y+4-64,MH*8-128)
+end
+
+function _draw()
+  cls(0)
+  camera(camx,camy)
+  -- dibujar solo los tiles visibles
+  local x0,x1=flr(camx/8),flr((camx+127)/8)
+  local y0,y1=flr(camy/8),flr((camy+127)/8)
+  for ty=y0,y1 do
+    for tx=x0,x1 do
+      local sx,sy=tx*8-camx,ty*8-camy
+      if wall(tx,ty) then
+        rectfill(sx,sy,sx+7,sy+7,5)
+        rectfill(sx,sy,sx+7,sy,6)
+      else
+        rectfill(sx,sy,sx+7,sy+7,(tx+ty)%2)
+      end
+    end
+  end
+  -- el jugador va en coordenadas de mundo
+  rectfill(p.x,p.y,p.x+7,p.y+7,14)
+  rectfill(p.x+1,p.y+1,p.x+6,p.y+2,7)
+  camera()                 -- ¡restaurar para el HUD!
+  print("cam "..camx.." "..camy,4,4,6)
+end</code></pre>
+      </div>
+    </div>
+    <div class="why">
+      <h4>Por qué se hace así</h4>
+      <ul>
+        <li><strong><code>camera(x,y)</code> desplaza el dibujo en −x, −y:</strong> dibujas en coordenadas de mundo y PICO-8 resta la cámara a cada <code>rectfill</code>, <code>spr</code>, etc. El jugador no cambia de coordenadas: sigue en <code>p.x, p.y</code>.</li>
+        <li><strong>El centro se convierte en límites con <code>mid</code>:</strong> <code>p.x+4−64</code> deja al jugador en el centro de la pantalla. Los mínimos (0) y máximos (<code>ancho_mapa−128</code>) evitan que la cámara enseñe el vacío más allá del mapa.</li>
+        <li><strong>Dibuja solo lo visible:</strong> el bucle calcula las columnas y filas de tiles que caben en pantalla a partir de <code>camx/camy</code>. En un mapa de 40×24 esto dibuja ~17×17 tiles en vez de 960; en un cart real con el mapa del editor, <code>map(0,0,0,0,MW,MH)</code> ya hace ese recorte y este bucle es para que el cart funcione sin sprites.</li>
+        <li><strong>Restaurar <code>camera()</code> antes del HUD:</strong> si no, el marcador, los corazones y el minimapa se mueven con el mundo (y se salen de pantalla).</li>
+        <li><strong>Coordenadas de pantalla vs mundo:</strong> el minimapa se dibuja tras <code>camera()</code> con coordenadas de pantalla; la baliza y el jugador se transforman dividiendo entre el tamaño del mundo. Así se ve de un vistazo dónde está la vista.</li>
+        <li><strong>Screen shake y parallax:</strong> un temblor es sumar <code>rnd(2)-1</code> a <code>camx/camy</code> durante unos frames; un fondo con parallax es dibujarlo con <code>camera(camx*0.5, camy*0.5)</code> y luego la cámara real.</li>
+      </ul>
+    </div>
+    <div class="callout tip">
+      <span class="ct">Atajo del manual</span>
+      <p>La forma idiomática de centrar la cámara en un jugador con el mapa del editor son dos líneas: <code>camera(p.x-64, p.y-64)</code> y <code>map()</code>. Añade el <code>mid()</code> de esta receta en cuanto el mapa sea más grande que la pantalla.</p>
+    </div>
+  </article>
+
+  <!-- ======================= p8-anim ======================= -->
+  <article class="recipe pico" id="p8-anim">
+    <div class="recipe-head">
+      <div class="recipe-title-row"><span class="tag pico">PICO-8</span><span class="tag demo">▶ demo</span><h3>Sprites y animación: <code>spr()</code>, frames y <code>flip_x</code></h3></div>
+      <p class="recipe-lead">Un sprite son 8×8 píxeles de la hoja (256 sprites en total). La animación es elegir el índice correcto a tiempo y voltear con un booleano, no con otro sprite. La hoja está en el cartucho descargable: pruébalo en PICO-8.</p>
+    </div>
+    <div class="recipe-body">
+      <div class="demo" data-demo="p8-anim">
+        <div class="screen">
+          <canvas></canvas>
+          <span class="focus-hint">Haz clic · flechas para caminar</span>
+        </div>
+        <div class="demo-hint"><kbd>←↑↓→</kbd> caminar. Al moverse avanza la animación de 4 frames; al pararse vuelve al frame 0. La dirección horizontal activa <code>flip_x</code>.</div>
+        <div class="pad" aria-hidden="true">
+          <div class="pad-dpad">
+            <button type="button" class="u" data-key="ArrowUp">▲</button>
+            <button type="button" class="l" data-key="ArrowLeft">◀</button>
+            <div class="mid"></div>
+            <button type="button" class="r" data-key="ArrowRight">▶</button>
+            <button type="button" class="d" data-key="ArrowDown">▼</button>
+          </div>
+          <span></span>
+          <div class="pad-ab"></div>
+        </div>
+        <div class="demo-bar">
+          <label>Animación <input type="range" data-param="fps" min="2" max="12" step="1" value="8"> <span class="val">8 fps</span></label>
+        </div>
+      </div>
+      <div class="code-panel" data-lang="lua" data-file="animacion.lua" data-cart="p8-anim">
+<pre><code>-- Sprites 0..3 = los 4 frames del personaje.
+-- El .p8 descargable ya trae la hoja de sprites generada;
+-- si lo haces a mano, dibújalos en el editor (F2).
+x,y=56,48
+face=false         -- true = mirando a la izquierda
+frame=0
+timer=0
+
+function _update()
+  local dx=(btn(1) and 1 or 0)-(btn(0) and 1 or 0)
+  local dy=(btn(3) and 1 or 0)-(btn(2) and 1 or 0)
+  if dx!=0 then face=dx<0 end
+  local moving=(dx!=0 or dy!=0)
+
+  if moving then
+    if dx!=0 and dy!=0 then
+      dx*=0.7071
+      dy*=0.7071
+    end
+    x=mid(2,x+dx*1.3,118)
+    y=mid(26,y+dy*1.3,92)
+    -- 8 fotogramas por segundo a 30 fps: 8/30 por tick
+    timer+=8/30
+    if timer>=1 then
+      timer-=1
+      frame=(frame+1)%4
+    end
+  else
+    timer=0
+    frame=0
+  end
+end
+
+function _draw()
+  cls(1)
+  -- spr(n, x, y, w, h, flip_x, flip_y)
+  spr(frame,x,y,1,1,face)
+  print("frame "..frame,4,4,10)
+end</code></pre>
+      </div>
+    </div>
+    <div class="why">
+      <h4>Por qué se hace así</h4>
+      <ul>
+        <li><strong>La hoja de sprites:</strong> 128×128 px = 16 sprites por fila (0..15 arriba, 16..31 debajo…). Los sprites 0..127 son propios; los 128..255 comparten memoria con la mitad inferior del mapa. El sprite 0 es «vacío» para <code>map()</code>.</li>
+        <li><strong><code>spr(n, x, y, w, h, flip_x, flip_y)</code>:</strong> <code>w</code>/<code>h</code> son cuántos sprites de ancho/alto dibujar (por defecto 1×1). <code>flip_x</code> refleja el bloque entero: un solo sprite sirve para izquierda y derecha.</li>
+        <li><strong>El tiempo por frames:</strong> a 30 fps fijos, 8 fps de animación significa avanzar un frame cada 30/8 ≈ 3,75 ticks. Acumular <code>8/30</code> por tick y comparar con 1 funciona igual a cualquier velocidad que pongas en el slider. La alternativa de una línea es <code>frame=flr(t()*8)%4</code>, pero no se para al quedarse quieto.</li>
+        <li><strong>Idle = frame 0 y timer a 0:</strong> al detenerse siempre se vuelve a la pose neutra; así no se queda a mitad de zancada.</li>
+        <li><strong><code>flip_x</code> se decide con el input horizontal</strong> (<code>dx&lt;0</code>), no con la velocidad: si miras a la izquierda y sueltas, sigues mirando a la izquierda. Solo se actualiza al pulsar.</li>
+        <li><strong>Redondea al dibujar:</strong> <code>spr(frame, flr(x), flr(y))</code> evita píxeles «vibrantes» si la posición tiene decimales (aquí la velocidad es 1,3 px, así que en el cart conviene añadir el <code>flr</code>).</li>
+        <li><strong>El zine propone algo aún más corto: animar por estado.</strong> Cave Diver usa sprite 1 si sube, 2 si cae, 3 si está muerto: la física ya dice qué pose toca. Si tu personaje tiene pocas poses, ahorra el temporizador entero.</li>
+      </ul>
+    </div>
+  </article>
+
+  <!-- ======================= p8-shoot ======================= -->
+  <article class="recipe pico" id="p8-shoot">
+    <div class="recipe-head">
+      <div class="recipe-title-row"><span class="tag pico">PICO-8</span><span class="tag demo">▶ demo</span><h3>Disparos, objetos y partículas con tablas</h3></div>
+      <p class="recipe-lead">Cada bala, moneda o enemigo es una tabla dentro de una lista. Se recorre al revés para borrar sin romper índices, y <code>btnp()</code> evita disparar 30 veces por segundo. El mismo patrón sirve para recoger monedas, abrir puertas o lanzar hechizos.</p>
+    </div>
+    <div class="recipe-body">
+      <div class="demo" data-demo="p8-shoot">
+        <div class="screen">
+          <canvas></canvas>
+          <span class="focus-hint">Haz clic · flechas + Z para disparar</span>
+        </div>
+        <div class="demo-hint"><kbd>←↑↓→</kbd> mover · <kbd>Z</kbd> disparar. Las balas se guardan en una tabla; al impactar se borran del revés y el blanco reaparece en otro sitio. Fíjate en las partículas: son tablas con vida propia.</div>
+        <div class="pad" aria-hidden="true">
+          <div class="pad-dpad">
+            <button type="button" class="u" data-key="ArrowUp">▲</button>
+            <button type="button" class="l" data-key="ArrowLeft">◀</button>
+            <div class="mid"></div>
+            <button type="button" class="r" data-key="ArrowRight">▶</button>
+            <button type="button" class="d" data-key="ArrowDown">▼</button>
+          </div>
+          <span></span>
+          <div class="pad-ab">
+            <button type="button" data-key="KeyZ">Z</button>
+          </div>
+        </div>
+        <div class="demo-bar">
+          <button class="btn" type="button" data-param="reset">Reiniciar</button>
+        </div>
+      </div>
+      <div class="code-panel" data-lang="lua" data-file="disparos.lua" data-cart="p8-shoot">
+<pre><code>p={x=64,y=64,dx=1,dy=0}
+bullets={}
+targets={}
+score=0
+cooldown=0
+
+local function spawn()
+  add(targets,{
+    x=16+rnd(96), y=16+rnd(96),
+    vx=rnd(2)-1, vy=rnd(2)-1
+  })
+end
+
+function _init()
+  for i=1,3 do spawn() end
+end
+
+function _update()
+  -- mover en 8 direcciones y recordar hacia dónde miras
+  local dx=(btn(1) and 1 or 0)-(btn(0) and 1 or 0)
+  local dy=(btn(3) and 1 or 0)-(btn(2) and 1 or 0)
+  if dx!=0 or dy!=0 then
+    local len=sqrt(dx*dx+dy*dy)
+    p.dx=dx/len
+    p.dy=dy/len
+    p.x=mid(5,p.x+p.dx*1.7,123)
+    p.y=mid(5,p.y+p.dy*1.7,123)
+  end
+
+  -- disparar: btnp auto-repite (15/4 frames); el cooldown fija la cadencia
+  if cooldown>0 then cooldown-=1 end
+  if btnp(4) and cooldown==0 then
+    add(bullets,{
+      x=p.x+p.dx*5, y=p.y+p.dy*5,
+      dx=p.dx*4.2, dy=p.dy*4.2, life=40
+    })
+    cooldown=7
+  end
+
+  -- balas: hacia atrás porque vamos a borrar
+  for i=#bullets,1,-1 do
+    local b=bullets[i]
+    b.x+=b.dx b.y+=b.dy b.life-=1
+    local hit=false
+    for j=#targets,1,-1 do
+      local t=targets[j]
+      if abs(b.x-t.x)<6 and abs(b.y-t.y)<6 then
+        deli(targets,j)
+        hit=true
+        score+=1
+        spawn()
+        break
+      end
+    end
+    if hit or b.life<=0 or b.x<0 or b.x>127 or b.y<0 or b.y>127 then
+      deli(bullets,i)
+    end
+  end
+
+  -- los blancos rebotan en el borde
+  for t in all(targets) do
+    t.x+=t.vx t.y+=t.vy
+    if t.x<8 or t.x>120 then t.vx=-t.vx end
+    if t.y<8 or t.y>120 then t.vy=-t.vy end
+  end
+end
+
+function _draw()
+  cls(0)
+  for t in all(targets) do
+    rectfill(t.x-4,t.y-4,t.x+3,t.y+3,8)
+    rectfill(t.x-2,t.y-2,t.x-1,t.y-1,7)
+    rectfill(t.x+1,t.y-2,t.x+2,t.y-1,7)
+  end
+  for b in all(bullets) do
+    rectfill(b.x-1,b.y-1,b.x+1,b.y+1,10)
+  end
+  circfill(p.x,p.y,4,12)
+  circfill(p.x,p.y,3,7)
+  print("puntos "..score,4,4,10)
+end</code></pre>
+      </div>
+    </div>
+    <div class="why">
+      <h4>Por qué se hace así</h4>
+      <ul>
+        <li><strong>Tabla de tablas = entidades:</strong> una lista (<code>bullets</code>, <code>targets</code>, <code>coins</code>) y una tabla por elemento. Funciones genéricas que actúan sobre una entidad y un bucle que las aplica. Es el patrón que el zine usa para enemigos y partículas.</li>
+        <li><strong>Recorrer al revés al borrar:</strong> <code>for i=#bullets,1,-1</code>. Si borras el elemento 2 mientras avanzas hacia delante, el 3 pasa a ser el 2 y <em>te saltas uno</em> (o accedes a <code>nil</code>). De atrás hacia adelante, los índices pendientes no cambian. Alternativa: <code>del(lista, elemento)</code> con <code>foreach</code>, como hace el zine, pero cuidando no borrar dos veces el mismo.</li>
+        <li><strong><code>deli(lista, i)</code> vs <code>del(lista, valor)</code>:</strong> <code>del</code> busca por <em>valor</em>; <code>deli</code> borra por <em>índice</em> (y sin índice borra el último). <code>#lista</code> solo es fiable en arrays 1..n sin huecos.</li>
+        <li><strong>Colisión barata:</strong> <code>abs(b.x-t.x)&lt;6 and abs(b.y-t.y)&lt;6</code> es una caja alineada a los ejes (AABB). Para círculos usa distancia al cuadrado: <code>dx*dx+dy*dy &lt; r*r</code> (sin <code>sqrt</code>).</li>
+        <li><strong>Disparar con <code>btnp</code> + cooldown:</strong> <code>btnp(4)</code> auto-repite a los 15 frames y luego cada 4; con <code>cooldown=7</code>, mantener Z dispara cada ~8 frames. Si quieres un disparo exacto por pulsación, usa un flanco con estado (<code>down and not prev_down</code>); si no, deja que la repetición marque la cadencia.</li>
+        <li><strong>Partículas:</strong> en la demo cada impacto crea 9 tablas con posición, velocidad, vida y color; se actualizan con gravedad y se borran cuando <code>life&lt;=0</code>. Es exactamente el sistema de partículas del zine (p. 52): mismo patrón, otro nombre.</li>
+        <li><strong>Interacciones (monedas, puertas, NPC):</strong> el mismo esquema. Una moneda es <code>{x,y}</code> en una lista; al comprobar <code>abs(p.x-c.x)&lt;6</code> haces <code>deli(coins,i)</code>, sumas puntos y suenas <code>sfx()</code>. Para «pulsa E cerca de la puerta», en vez de solapamiento usas <code>btnp(5)</code> + distancia.</li>
+      </ul>
+    </div>
+  </article>
+
+  <!-- ======================= p8-pal ======================= -->
+  <article class="recipe pico" id="p8-pal">
+    <div class="recipe-head">
+      <div class="recipe-title-row"><span class="tag pico">PICO-8</span><span class="tag demo">▶ demo</span><h3>Luz (1): cambia la hora del día con la paleta de pantalla</h3></div>
+      <p class="recipe-lead">PICO-8 no tiene luces ni canal alfa. Su superpoder es recolorear: la paleta de visualización (<code>pal(tabla, 1)</code>) transforma todos los píxeles del frame, incluidos los ya dibujados. Con dos o tres tablas tienes noche, atardecer y flash de daño a coste mínimo.</p>
+    </div>
+    <div class="recipe-body">
+      <div class="demo" data-demo="p8-pal">
+        <div class="screen">
+          <canvas></canvas>
+        </div>
+        <div class="demo-hint">Mueve <strong>Hora</strong> de Día a Noche. Pulsa <strong>¡Golpe!</strong> para lanzar un flash rojo: es la misma técnica, con otra tabla. La demo interpola entre paletas para que la transición sea continua; en PICO-8 se conmuta entre tablas precalculadas.</div>
+        <div class="demo-bar">
+          <label>Hora <input type="range" data-param="time" min="0" max="100" step="1" value="0"></label>
+          <button class="btn" type="button" data-param="flash">¡Golpe!</button>
+        </div>
+      </div>
+      <div class="code-panel" data-lang="lua" data-file="luz_paleta.lua" data-cart="p8-pal">
+<pre><code>-- Remapeos de pantalla: índice de color -> color que se muestra.
+-- Las tablas tienen 16 destinos; el color 0 se escribe al final.
+local dia  ={1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,0}
+local tarde={1,2,2,4,5,6,15,8,10,9,3,13,2,8,14,0}
+local noche={1,2,1,4,5,5,6,2,10,7,3,1,2,8,13,0}
+local fase=1       -- 1 día · 2 atardecer · 3 noche
+local flash=0      -- frames que queda el destello rojo
+
+function _update()
+  if btnp(4) then fase=fase%3+1 end  -- Z: cambia la hora
+  if btnp(5) then flash=6 end        -- X: flash de daño
+  if flash>0 then flash-=1 end
+end
+
+function _draw()
+  -- 1) dibuja la escena con los colores "reales" (día)
+  cls(12)                       -- cielo
+  circfill(100,26,9,10)         -- sol
+  rectfill(12,20,32,24,7)       -- nubes
+  circfill(16,104,26,13)        -- colinas
+  circfill(66,108,32,13)
+  circfill(118,104,30,13)
+  rectfill(0,100,127,127,11)    -- suelo
+  rectfill(0,100,127,100,3)
+  rectfill(14,86,17,102,4)      -- árbol
+  circfill(15,82,10,11)
+  rectfill(40,72,62,102,15)     -- casa
+  rectfill(36,73,66,73,8)       -- tejado
+  rectfill(51,58,51,73,8)
+  rectfill(46,88,52,102,4)      -- puerta
+  rectfill(56,78,61,84,9)       -- ventana
+  circfill(88,90,5,7)           -- cabeza
+  rectfill(83,96,93,106,14)     -- cuerpo
+
+  -- 2) recolorea TODO el frame (incluso lo ya dibujado)
+  if flash>0 then
+    pal({8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8},1)
+  elseif fase==1 then pal(dia,1)
+  elseif fase==2 then pal(tarde,1)
+  else pal(noche,1) end
+end</code></pre>
+      </div>
+    </div>
+    <div class="why">
+      <h4>Por qué se hace así</h4>
+      <ul>
+        <li><strong>La paleta de pantalla es un post-proceso:</strong> se aplica al mostrar el frame, así que no importa con qué color dibujaste: el cielo azul (12) se ve como azul oscuro (1) de noche, el sol amarillo (10) como blanco (7) y la ventana naranja (9) como amarillo brillante (10).</li>
+        <li><strong>Un solo <code>pal(tabla,1)</code> por frame basta:</strong> no hace falta «deshacer» al final; la siguiente llamada a <code>_draw</code> la sobrescribe. Si dibujas la escena cada frame con los colores de día y remapeas al final, cambiar de fase es cambiar una variable.</li>
+        <li><strong>Qué mapear:</strong> elige colores clave (cielo, sol, hierba, casa, jugador) y llévalos a tonos coherentes. Los valores que no quieras tocar se mapean a sí mismos. Mira la tabla de la paleta para elegir destinos con contraste: si todo cae a 1 y 2, no se distingue nada.</li>
+        <li><strong>La demo interpola para que se vea el continuo:</strong> PICO-8 no interpola colores en una tabla. Lo habitual es conmutar entre 3–4 tablas o precalcular tablas intermedias en <code>_init</code> y avanzar por ellas.</li>
+        <li><strong>Flash de daño:</strong> una tabla con todos los índices a 8 (rojo) tiñe la pantalla entera. Para que parpadee <em>solo</em> un enemigo, usa la paleta de dibujo (0) alrededor del <code>spr()</code>: <code>pal(14,7)</code> … <code>spr(enemigo)</code> … <code>pal()</code>. Forzar el reset al final evita que el tinte se filtre al resto del dibujo.</li>
+        <li><strong>El HUD también se recolorea:</strong> con la paleta de pantalla, un texto blanco (7) se vuelve gris (6) de noche. Si el HUD debe quedar legible, déjalo en un color que no cambie o dibújalo después de restaurar la paleta… no se puede: la paleta de pantalla es global. Elige un mapeo que mantenga el contraste del HUD.</li>
+      </ul>
+    </div>
+  </article>
+
+  <!-- ======================= p8-fillp ======================= -->
+  <article class="recipe pico" id="p8-fillp">
+    <div class="recipe-head">
+      <div class="recipe-title-row"><span class="tag pico">PICO-8</span><span class="tag demo">▶ demo</span><h3>Luz (2): tramas y dithering con <code>fillp</code></h3></div>
+      <p class="recipe-lead">Sin canal alfa, la transparencia se finge con tramas de 4×4: dos colores que se mezclan a la vista. Es el truco para sombras suaves, halos de luz y degradados con la paleta fija. Pinta tu propia trama en el laboratorio y mira cómo se aplica a las formas.</p>
+    </div>
+    <div class="recipe-body">
+      <div class="demo" data-demo="p8-fillp">
+        <div class="screen">
+          <canvas></canvas>
+        </div>
+        <div class="demo-hint">Haz clic o arrastra las celdas de la rejilla 4×4 para activar bits. El número <code>0x…</code> es el valor que pasarías a <code>fillp()</code>. Prueba las tramas predefinidas y activa <strong>2º color transparente</strong> para ver la pseudo-transparencia.</div>
+        <div class="demo-bar">
+          <label>A <select data-param="colA"><option value="7" selected>7 · blanco</option><option value="15">15 · melocotón</option><option value="14">14 · rosa</option><option value="10">10 · amarillo</option><option value="11">11 · verde</option><option value="12">12 · azul</option><option value="13">13 · índigo</option><option value="6">6 · gris claro</option><option value="5">5 · gris oscuro</option><option value="4">4 · marrón</option><option value="8">8 · rojo</option><option value="9">9 · naranja</option><option value="0">0 · negro</option><option value="1">1 · azul oscuro</option><option value="2">2 · púrpura</option><option value="3">3 · verde oscuro</option></select></label>
+          <label>B <select data-param="colB"><option value="8" selected>8 · rojo</option><option value="0">0 · negro</option><option value="1">1 · azul oscuro</option><option value="2">2 · púrpura</option><option value="3">3 · verde oscuro</option><option value="4">4 · marrón</option><option value="5">5 · gris oscuro</option><option value="6">6 · gris claro</option><option value="7">7 · blanco</option><option value="9">9 · naranja</option><option value="10">10 · amarillo</option><option value="11">11 · verde</option><option value="12">12 · azul</option><option value="13">13 · índigo</option><option value="14">14 · rosa</option><option value="15">15 · melocotón</option></select></label>
+          <label><input type="checkbox" data-param="transp"> 2º color transparente</label>
+          <label><input type="checkbox" data-param="grid"> Rejilla 4 px</label>
+          <button class="btn" type="button" data-param="p25">25%</button>
+          <button class="btn" type="button" data-param="p50">Damero</button>
+          <button class="btn" type="button" data-param="lines">Rayas</button>
+          <button class="btn" type="button" data-param="p75">75%</button>
+          <button class="btn" type="button" data-param="solid">Sólido</button>
+        </div>
+      </div>
+      <div class="code-panel" data-lang="lua" data-file="luz_tramas.lua" data-cart="p8-fillp">
+<pre><code>-- Tramas de 4x4: 16 bits en orden de lectura (de arriba-izq a abajo-der).
+local p25=0x8421   -- 4 bits en diagonal (25 %)
+local p50=0x33cc   -- 8 bits en damero (50 %)
+local p75=0x7bde   -- 12 bits (75 %)
+
+function _draw()
+  cls(1)
+
+  -- Halo de luz por capas: de fuera hacia dentro, cada vez más denso.
+  -- Donde la trama es 0 NO se pinta: se ve la capa anterior.
+  fillp(p25+0.5) circfill(64,64,34,10)   -- +0.5 activa el bit de transparencia del 2º color
+  fillp(p50+0.5) circfill(64,64,26,10)
+  fillp(p75+0.5) circfill(64,64,19,10)
+  fillp(0)       circfill(64,64,12,10)   -- núcleo sólido
+
+  -- Pseudo-transparencia con el bit 0b0.100 (no pintar el 2º color):
+  fillp(0b0011001111001100.1)
+  rectfill(4,104,60,122,8)
+  fillp(0)                            -- restaurar siempre
+end</code></pre>
+      </div>
+    </div>
+    <div class="why">
+      <h4>Por qué se hace así</h4>
+      <ul>
+        <li><strong>Una trama 4×4 son 16 bits:</strong> cada bit es una celda, en orden de lectura empezando por el bit más alto (32768, 16384, 8192, 4096 / 2048, … / 8, 4, 2, 1). Bit a 1 = color principal; bit a 0 = segundo color (o transparente). <code>0x33cc</code> = damero; <code>0x8421</code> = 4 puntos en diagonal.</li>
+        <li><strong>La trama está anclada a la pantalla,</strong> no a la forma: dos <code>circfill</code> distintos comparten la misma alineación de 4 px. Por eso los degradados y las sombras se ven coherentes entre sí.</li>
+        <li><strong>Halos por acumulación:</strong> al dibujar de fuera hacia dentro, la capa exterior (25%) deja 3 de cada 4 píxeles sin tocar; la siguiente (50%) pinta la mitad de lo que queda y la de 75% casi todo lo demás. El resultado son 4 bandas de densidad: 25% → ~62% → ~91% → sólido (25 + 50% del resto + 75% del resto ≈ 91%). Por eso el centro se ve como un núcleo brillante.</li>
+        <li><strong>Pseudo-transparencia:</strong> el bit <code>0b0.100</code> hace que el segundo color no se dibuje; solo se pintan los bits a 1. Eso deja ver lo que hay debajo sin <code>palt</code> ni sprites: ideal para sombras, niebla, cristales o agua.</li>
+        <li><strong>Qué funciones lo respetan:</strong> <code>circ</code>, <code>circfill</code>, <code>rect</code>, <code>rectfill</code>, <code>oval</code>, <code>ovalfill</code>, <code>pset</code> y <code>line</code>. Para sprites (<code>spr</code>, <code>map</code>, <code>tline</code>) hay que activar el bit <code>0b0.010</code> y configurar la paleta secundaria (<code>pal(12, 0x87, 2)</code>): la trama se aplica a los píxeles cuyo color mapea a dos colores.</li>
+        <li><strong>El segundo color</strong> puede venir en los bits altos del parámetro de color (<code>fillp(pat); circfill(…, 0x4E)</code> = marrón y rosa) o fijarse con la paleta secundaria. El primer color es el <code>col</code> normal de la función.</li>
+        <li><strong>Cuesta CPU:</strong> cada píxel se decide con la trama. Úsalo en áreas pequeñas o en capas contadas, y mide con <code>stat(1)</code>. Y no olvides <code>fillp(0)</code> al terminar: la trama es estado de dibujo persistente (solo <code>reset()</code> o <code>fillp(0)</code> la quitan).</li>
+      </ul>
+    </div>
+  </article>
+
+  <!-- ======================= p8-audio ======================= -->
+  <article class="recipe pico" id="p8-audio">
+    <div class="recipe-head">
+      <div class="recipe-title-row"><span class="tag pico">PICO-8</span><span class="tag plain">referencia</span><h3>Audio, sistema y depuración</h3></div>
+      <p class="recipe-lead">PICO-8 tiene 4 canales de sonido, 64 efectos de hasta 32 notas y 64 patrones de música. Son un presupuesto escaso y fijo: planifícalo como los tokens. Aquí está lo que pide el manual y lo que usan los juegos de verdad.</p>
+    </div>
+    <div class="recipe-body text">
+      <div class="prose">
+        <h4>Disparar sonido</h4>
+        <p><code>sfx(n, canal, offset, largo)</code>. Con <code>canal = -1</code> (por defecto) PICO-8 elige un canal libre; con <code>-2</code> detiene ese sonido en todos los canales. <code>sfx(-1, canal)</code> para lo que suene en ese canal; <code>sfx(-1)</code> lo para todo. <code>music(n, fade_ms, mascara)</code> reserva canales para música con la máscara de bits (por ejemplo <code>7</code> = canales 0, 1 y 2).</p>
+        <h4>Medir y depurar</h4>
+        <ul>
+          <li><code>stat(1)</code> — CPU usada desde el último frame (1.0 = 100 %). <kbd>Ctrl</kbd>+<kbd>P</kbd> lo muestra en pantalla.</li>
+          <li><code>stat(0)</code> — memoria; <code>stat(7)</code> — fps actuales.</li>
+          <li><code>printh(valor)</code> — escribe en la consola del host; ideal para valores que no caben en 128×128.</li>
+          <li><code>assert(cond, "msg")</code> — para mientras desarrollas si algo no se cumple.</li>
+          <li><code>stat(46..57)</code> — qué SFX suena en cada canal (46..49), nota (50..53), patrón (54), total de patrones (55), ticks (56) y si suena música (<code>stat(57)</code>).</li>
+        </ul>
+      </div>
+      <div class="code-panel" data-lang="lua" data-file="audio_sistema.lua">
+<pre><code>-- 4 canales · 64 SFX · 64 patrones de música.
+function _init()
+  music(0, 0, 7)    -- patrón 0 en canales 0,1,2 (máscara 1|2|4)
+end
+
+-- El zine: sfx(0) al saltar, sfx(1) al chocar,
+-- sfx(1) al ganar, sfx(2) al perder.
+function jump()
+  sfx(0)            -- canal -1: PICO-8 elige uno libre
+end
+
+-- Motor: un SFX de una sola nota, retrigger mientras se empuja.
+-- El zine usa sfx(0) (canal automático; instrumento penúltimo, nota grave,
+-- velocidad 06). Para forzarlo a un canal fijo sería sfx(0, 2).
+function thrust_sound()
+  if btn(2) then sfx(0) end
+end
+
+function stop_everything()
+  sfx(-1)           -- detiene todo lo que suena
+  -- sfx(-2) suelta los bucles; music(-1) para la música
+end
+
+function _draw()
+  cls()
+  print("cpu "..stat(1),2,2,6)     -- 1.0 = 100 % de CPU
+  print("fps "..stat(7),2,10,6)
+  print("mem "..stat(0),2,18,6)
+end</code></pre>
+      </div>
+    </div>
+    <div class="why">
+      <h4>Por qué se hace así</h4>
+      <ul>
+        <li><strong>Los canales son el recurso:</strong> música (3 canales) + efectos (1–2 canales) es lo que cabe. La máscara de <code>music()</code> reserva canales para que un <code>sfx()</code> automático no pise la música; si pides un canal explícito, puedes reproducir un efecto encima aunque esté reservado.</li>
+        <li><strong>Retrigger vs bucle:</strong> el efecto de motor del zine se llama cada frame mientras empujas (<code>if btn(2) then sfx(0) end</code>) porque dura una sola nota: suena como un zumbido. Si lo fijas a un canal (p. ej. <code>sfx(0, 2)</code>) también funciona; un SFX largo llamado cada frame se reiniciaría y sonaría entrecortado, así que para eso usa un estado (<code>if not sonando then sfx(...) end</code>).</li>
+        <li><strong>Feedback inmediato:</strong> el zine pone sonido a cada acción importante (salto, choque, motor, victoria/derrota) porque es la mitad del «game feel» y cuesta muy pocos tokens (3 en <code>sfx(0)</code>).</li>
+        <li><strong>Mide antes de optimizar:</strong> <code>stat(1)</code> y <kbd>Ctrl</kbd>+<kbd>P</kbd> son la única verdad sobre si un cart aguanta en una máquina lenta. PICO-8 cobra ~2 ciclos por instrucción de una CPU virtual de 8 MHz, y los built-ins (dibujar sprites, rellenar) también cuestan.</li>
+        <li><strong>Para depurar en serio:</strong> <code>printh()</code> a la consola del host cuando el problema no se ve en pantalla, y <code>assert()</code> para romper pronto cuando una invariante se viola.</li>
+      </ul>
+    </div>
+  </article>
+
+  <!-- ======================= p8-gotchas ======================= -->
+  <article class="recipe pico" id="p8-gotchas">
+    <div class="recipe-head">
+      <div class="recipe-title-row"><span class="tag pico">PICO-8</span><span class="tag plain">lista negra</span><h3>Gotchas de PICO-8</h3></div>
+      <p class="recipe-lead">Los errores que más tiempo cuestan, sacados del manual (§5 «Quirks», §11) y de las APIs documentadas. Si algo se comporta raro, probablemente esté aquí.</p>
+    </div>
+    <div class="grid-cards">
+      <div class="card">
+        <div class="card-kicker">Tiempo y números</div>
+        <ul style="font-size:13.3px;color:var(--muted);padding-left:1.1em;margin:0">
+          <li><code>_update</code> = 30 fps; <code>_update60</code> = 60 fps con la mitad de CPU por frame.</li>
+          <li>No hay floats: punto fijo 16.16, máx ≈ 32767.99999. Un contador +1/frame desborda en ~18 min.</li>
+          <li><code>sin/cos</code> usan 0..1 como vuelta completa, y <code>sin()</code> está invertido (Y crece hacia abajo). <code>atan2</code> da 0..1.</li>
+          <li><code>flr</code>, <code>ceil</code>, <code>mid</code>, <code>min</code>, <code>max</code>, <code>abs</code>, <code>sqrt</code>: no son las de Lua, son las de PICO-8.</li>
+          <li><code>\</code> es división entera: <code>9\2 == 4</code>. <code>sgn(0)</code> devuelve 1, no 0.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-kicker">Entrada</div>
+        <ul style="font-size:13.3px;color:var(--muted);padding-left:1.1em;margin:0">
+          <li><code>btnp()</code> repite a los 15 frames y luego cada 4 (×2 a 60 fps). Ajuste: <code>poke(0x5f5c, n)</code> (retardo inicial; <code>255</code> = sin repetición) y <code>poke(0x5f5d, n)</code> (retardo entre repeticiones).</li>
+          <li><code>btnp()</code> se reinicia al inicio de <code>_update</code>/<code>_update60</code>: úsalo ahí, no en <code>_draw</code>.</li>
+          <li>Un mando físico no pulsa ← y → a la vez; no diseñes alrededor de eso.</li>
+          <li>Ratón/teclado = modo devkit (<code>poke(0x5f2d, flags)</code> + <code>stat(30..39)</code>), experimental. El manual no documenta <code>mouse()</code> ni <code>_btn</code>.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-kicker">Dibujo y color</div>
+        <ul style="font-size:13.3px;color:var(--muted);padding-left:1.1em;margin:0">
+          <li><code>pal(8,1)</code> NO es la paleta de pantalla: es <code>pal(c0=8, c1=1)</code> de dibujo. La de pantalla es <code>pal(tabla,1)</code>.</li>
+          <li><code>pal(tabla,1)</code> persiste hasta <code>pal(1)</code>, <code>pal()</code> o <code>reset()</code>. <code>pal()</code> también resetea <code>palt()</code>.</li>
+          <li>Tablas de paleta: 16 entradas, el índice 0 al final (<code>{c1,…,c15,c0}</code>).</li>
+          <li><code>cls()</code> limpia pantalla y clip, pero NO cámara, paleta ni <code>fillp</code>. Para todo: <code>reset()</code>.</li>
+          <li>La trama de <code>fillp</code> está anclada a la pantalla; recuerda <code>fillp(0)</code> al terminar.</li>
+          <li><code>print</code> sin x,y añade salto de línea y hace scroll por debajo de la línea 122 (salvo <code>poke(0x5f36,0x40)</code>).</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-kicker">Tablas, mapas y sprites</div>
+        <ul style="font-size:13.3px;color:var(--muted);padding-left:1.1em;margin:0">
+          <li>Arrays 1-based. <code>#</code>, <code>all</code>, <code>foreach</code>, <code>add</code>, <code>del</code> solo valen para arrays sin huecos; para el resto, <code>pairs</code>.</li>
+          <li><code>del(t, valor)</code> borra por VALOR; para borrar por índice es <code>deli(t, i)</code>.</li>
+          <li>La mitad inferior de la hoja de sprites y la del mapa comparten memoria. Usa una u otra al principio.</li>
+          <li><code>map()</code> no dibuja el sprite 0 (el «borrador»): <code>poke(0x5f36, 0x8)</code> lo cambia.</li>
+          <li>El argumento <code>layers</code> de <code>map()</code> es una máscara de banderas de sprite, no un número de capa.</li>
+          <li><code>fget(n,f)</code> lee una bandera; <code>fget(n)</code> devuelve el bitfield entero. <code>mget/pget/sget</code> fuera de límites devuelven 0.</li>
+          <li>Cadenas: se extraen con <code>sub(s,i,j)</code>; no se indexan con <code>s[i]</code>.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-kicker">Límites y publicación</div>
+        <ul style="font-size:13.3px;color:var(--muted);padding-left:1.1em;margin:0">
+          <li>8192 tokens por cart; <code>info()</code> muestra tokens y tamaño comprimido.</li>
+          <li>Para <code>.p8.png</code>/<code>.p8.rom</code> el código comprimido debe ser &lt; 15360 bytes (el total es 32k).</li>
+          <li>El editor solo muestra mayúsculas; el código Lua es insensible a mayúsculas/minúsculas.</li>
+          <li>4 canales, 64 SFX, 32 notas por SFX, 64 patrones de música.</li>
+          <li>Los canales reservados por <code>music()</code> sí pueden reproducir <code>sfx()</code> si pides el canal explícitamente.</li>
+          <li>Las dos primeras líneas <code>--</code> del código son el título y el autor del cart.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="callout info">
+      <span class="ct">Lo que el manual v0.2.7 no documenta</span>
+      <p>No busques en el manual oficial <code>mouse()</code>, la matriz de teclado <code>0x5f00..0x5f3d</code>, <code>_btn</code>, <code>_G</code>, <code>ipairs</code>, multitáctil ni funciones de colisión. Para ratón/teclado lo documentado es el modo devkit (<code>poke(0x5f2d, …)</code> + <code>stat(30..39)</code>); para colisiones, <code>mget</code>/<code>fget</code> y tus propias cajas (recetas de tiles y disparos).</p>
+    </div>
+  </article>
+</section>

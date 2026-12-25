@@ -1,0 +1,493 @@
+<section class="page-hero" id="incrementales" style="--page-accent: var(--inc)">
+  <div class="crumb"><a href="index.html">Guía</a> / Fundamentos · diseño</div>
+  <h1>Incrementales: el género de los bucles que crecen</h1>
+  <p class="lead">Un juego incremental acumula recursos de forma gradual (a menudo exponencial) mediante acciones repetidas o automatización; si predominan los clics es un <em>clicker</em> y si predomina la espera, un <em>idle</em>. Son el laboratorio perfecto de <a href="loops.html">gameplay loops</a> y <a href="mecanicas.html#mec-economia">economía</a>: números que suben, costes que crecen, decisiones cada vez más espaciadas y un reinicio que lo cambia todo. Aquí tienes un <strong>mini incremental jugable</strong>, los <strong>10 más famosos de la historia</strong> con su loop explicado y las fórmulas que los hacen funcionar.</p>
+  <div class="steps-pill">
+    <span><b>1</b> juego jugable</span><span><b>Top 10</b> con loop explicado</span><span><b>×1.15</b></span><span><b>prestigio</b> y capas</span><span><b>fuentes</b> verificadas</span>
+  </div>
+</section>
+
+<div class="callout warn">
+  <span class="ct">Sobre el Top 10</span>
+  <p>«Los más famosos» es una <strong>selección editorial</strong>, no un ranking objetivo: el orden es aproximadamente cronológico y los criterios son fama, influencia, alcance e innovación. Los datos, fechas y fórmulas tienen fuente al final de la página; las cifras de tiendas son una foto fija de diciembre de 2026. Las fórmulas de wikis comunitarias pueden cambiar con parches.</p>
+</div>
+
+<!-- ===================================================== inc-que-son -->
+<article class="recipe inc" id="inc-que-son">
+  <div class="recipe-head">
+    <div class="recipe-title-row"><span class="tag inc">Anatomía</span><h3>Qué es un incremental y por qué engancha</h3></div>
+    <p class="recipe-lead">El género nace de una idea sencilla: una acción trivial cuyo resultado crece de forma compuesta. Lo que lo convierte en juego es el <strong>loop</strong> alrededor de ese número: qué compras, qué se automatiza, cuándo reinicias y qué decides al volver.</p>
+  </div>
+  <div class="loop-flow">
+    <div class="step"><b>1</b>Acción (clic / esperar)</div><span class="arr">→</span>
+    <div class="step"><b>2</b>Recurso que sube</div><span class="arr">→</span>
+    <div class="step"><b>3</b>Comprar generador</div><span class="arr">→</span>
+    <div class="step"><b>4</b>Ingreso/s mayor · automatización</div><span class="arr">→</span>
+    <div class="step"><b>5</b>Prestigio / nueva capa</div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Pregunta</th><th>Respuesta corta</th><th>Ejemplo</th></tr></thead>
+      <tbody>
+        <tr><td><strong>¿Qué decide el jugador?</strong></td><td>Qué generador/mejora comprar y cuándo reiniciar (prestigio)</td><td>Comprar cursores o granjas; cuándo hacer Ascensión</td></tr>
+        <tr><td><strong>¿Por qué vuelve?</strong></td><td>Progreso offline, metas y capas nuevas</td><td>Melvor Idle simula hasta 24 h cerrado; prestigio en Cookie Clicker</td></tr>
+        <tr><td><strong>¿Dónde está la tensión?</strong></td><td>Coste creciente vs ingreso creciente; espera vs decisión</td><td>Coste ×1.15; ROI que sube</td></tr>
+        <tr><td><strong>¿Por qué no hay «game over»?</strong></td><td>La progresión es acumulativa; el fracaso es solo más espera</td><td>Cookie Clicker, AdVenture Capitalist</td></tr>
+        <tr><td><strong>¿Por qué engancha?</strong></td><td>Recompensa inmediata + números que crecen + hitos («cliffhangers» matemáticos)</td><td>Candy Box! pasa de 1 caramelo/s a un RPG entero</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="why">
+    <h4>Por qué se hace así</h4>
+    <ul>
+      <li><strong>El núcleo es un feedback loop positivo:</strong> más ingreso → más compras → más ingreso. Lo que evita que sea trivial es el coste creciente y la introducción de decisiones (qué comprar).</li>
+      <li><strong>La automatización es la recompensa real:</strong> el clic deja de ser trabajo y pasa a ser una decisión; el juego te «libera» para pensar. Por eso los gerentes de AdCap o los héroes de Clicker Heroes se sienten tan bien.</li>
+      <li><strong>El prestigio convierte tiempo en progreso permanente:</strong> reiniciar no es perder, es cambiar de escala. La decisión de <em>cuándo</em> reiniciar es la capa estratégica.</li>
+      <li><strong>Es fácil de prototipar:</strong> una variable, un botón, un coste, un temporizador. Puedes tener un loop jugable en una tarde y añadir capas después, como recomienda el <a href="zine.html#zine-bucle">zine</a>.</li>
+    </ul>
+  </div>
+</article>
+
+<!-- ===================================================== inc-demo -->
+<article class="recipe inc" id="inc-demo">
+  <div class="recipe-head">
+    <div class="recipe-title-row"><span class="tag inc">Lab</span><span class="tag demo">▶ jugable</span><h3>Mini incremental: cobra, automatiza y asciende</h3></div>
+    <p class="recipe-lead">Tu propia galleta: clic para ganar cookies, compra tres generadores con coste geométrico (1.15×), observa cómo sube el ingreso pasivo, avanza 10 segundos de golpe y, al llegar a 1.000 cookies totales de la run, <strong>asciende</strong> para ganar «chips» (+10% permanente cada uno). Todos los botones y sliders están conectados a la fórmula del panel.</p>
+  </div>
+  <div class="recipe-body">
+    <div class="demo" data-demo="inc-clicker">
+      <div class="screen"><canvas></canvas></div>
+      <div class="demo-hint">Clic en la galleta (o botón) suma cookies. Compra <strong>Curiosear</strong> (15), <strong>Mina</strong> (100) o <strong>Fábrica</strong> (1.100); también puedes hacer clic en las filas de la derecha. <strong>Ascender</strong> requiere 1.000 cookies totales de la run. Con <strong>Avanzar 10 s</strong> simulas estar desconectado.</div>
+      <div class="demo-bar">
+        <label>Crecimiento del coste <input type="range" data-param="growth" min="1.05" max="1.3" step="0.01" value="1.15"></label>
+        <label><input type="checkbox" data-param="autoclick"> Auto-clic (0.5 s)</label>
+        <button type="button" class="btn" data-param="click">Clic +1</button>
+        <button type="button" class="btn" data-param="buy0">Curiosear</button>
+        <button type="button" class="btn" data-param="buy1">Mina</button>
+        <button type="button" class="btn" data-param="buy2">Fábrica</button>
+        <button type="button" class="btn" data-param="skip10">Avanzar 10 s</button>
+        <button type="button" class="btn" data-param="ascend">Ascender</button>
+        <button type="button" class="btn" data-param="reset">Reset total</button>
+      </div>
+    </div>
+    <div class="code-panel" data-lang="js" data-file="mini-incremental.js">
+<pre><code>// Mini incremental: clic + 3 generadores + prestigio
+const BUILDINGS = [
+  { name: "Curiosear", baseCost: 15,   baseCps: 0.5, count: 0 },
+  { name: "Mina",      baseCost: 100,  baseCps: 4,   count: 0 },
+  { name: "Fábrica",   baseCost: 1100, baseCps: 30,  count: 0 },
+];
+const GROWTH = 1.15;          // coste geométrico estándar (Cookie Clicker)
+const GOAL = 1000;            // total de la run para ascender
+const st = { cookies: 0, total: 0, chips: 0, mult: 1, time: 0 };
+
+const costOf = (b) =&gt; b.baseCost * Math.pow(GROWTH, b.count);
+const cps = () =&gt; BUILDINGS.reduce((s, b) =&gt; s + b.count * b.baseCps, 0) * st.mult;
+const ascendGain = () =&gt; Math.floor(Math.sqrt(st.total / GOAL));  // chips
+
+function clickCookie() {
+  const v = 1 * st.mult;
+  st.cookies += v; st.total += v;
+}
+
+function buy(i) {
+  const b = BUILDINGS[i];
+  const c = costOf(b);
+  if (st.cookies &lt; c) return false;   // feedback: «faltan X»
+  st.cookies -= c; b.count++;
+  return true;
+}
+
+function ascend() {
+  const gain = ascendGain();
+  if (st.total &lt; GOAL || gain &lt; 1) return false;
+  st.chips += gain;
+  st.mult = 1 + st.chips * 0.1;        // +10% por chip, permanente
+  st.cookies = 0; st.total = 0;        // se pierde la run...
+  BUILDINGS.forEach((b) =&gt; { b.count = 0; });  // ...pero no los chips
+  return true;
+}
+
+function update(dt) {                  // ingreso pasivo (idle)
+  const gain = cps() * dt;
+  st.cookies += gain; st.total += gain;
+  st.time += dt;
+}
+
+// Para «avanzar 10 s» offline basta con update(10), pero en un juego real
+// limita el tiempo offline (Melvor Idle: 24 h) y muestra un informe al volver.
+// Ej.: const offline = Math.min(Date.now() - lastSeen, 24 * 3600 * 1000) / 1000;
+//      update(offline);</code></pre>
+    </div>
+  </div>
+  <div class="why">
+    <h4>Por qué se hace así</h4>
+    <ul>
+      <li><strong>Coste geométrico, producción lineal:</strong> la primera compra se paga en segundos; las siguientes cuestan ×1.15 y cada una añade lo mismo. El ROI crece, y el jugador busca la siguiente compra que lo rompa (nuevo generador).</li>
+      <li><strong>Tres generadores con saltos de coste (15 → 100 → 1100) crean «olas»:</strong> tras varios Curiosear pasas a Mina; la Mina financia la Fábrica. Ese paso de escala es el mismo patrón que usan los juegos reales con 20+ edificios.</li>
+      <li><strong>El prestigio reinicia el stock pero no los chips:</strong> la decisión de ascender es irreversible por run; el multiplicador +10% por chip (inspirado en los +10% de Hero Souls/Soul Eggs) hace la siguiente run visiblemente más rápida.</li>
+      <li><strong>El «avanzar 10 s» enseña el valor del idle:</strong> sin estar mirando, el juego sigue produciendo. En un juego real hay que decidir un tope offline y mostrar un resumen («mientras estabas fuera…»).</li>
+      <li><strong>Feedback en todo:</strong> popups «+1», resaltado de filas que puedes pagar, curva de ingreso/s, mensajes de «faltan X». Sin eso el loop es opaco.</li>
+      <li><strong>Prueba a poner growth a 1.30:</strong> el muro llega antes y los chips importan más. Es la palanca que más se sube en juegos nuevos.</li>
+    </ul>
+  </div>
+</article>
+
+<!-- ===================================================== inc-top10 -->
+<article class="recipe inc" id="inc-top10">
+  <div class="recipe-head">
+    <div class="recipe-title-row"><span class="tag inc">Top 10</span><h3>Los 10 incrementales más famosos (y sus loops)</h3></div>
+    <p class="recipe-lead">Orden aproximado de aparición. En cada ficha: año/desarrollador, el loop paso a paso, sus mecánicas distintivas y por qué marcó. Los números «[n]» remiten a las fuentes del final de la página.</p>
+  </div>
+
+  <div class="rank-list">
+    <div class="rank-card" id="inc-cookie">
+      <div class="rank-num">01</div>
+      <div>
+        <h3>Cookie Clicker</h3>
+        <div class="rank-meta"><span>2013 · web (8 ago)</span><span>Julien «Orteil» Thiennot / DashNet</span><span>Steam 2021 · móvil 2019</span></div>
+        <p class="loop-line"><b>Game loop</b>clic en la galleta → contador y sonido (feedback) → galletas → comprar edificios (20 tipos) y mejoras → sube el CpS y se desbloquean logros/edificios → <strong>Ascensión</strong>: se reinicia la partida por Heavenly Chips y niveles de prestigio permanentes (<a href="#inc-patrones">prestigio</a>).</p>
+        <p><strong>Mecánicas clave:</strong> coste de cada edificio ×1.15 respecto al anterior: <code>coste(n) = base · 1.15^(n-1)</code>; nivel de prestigio X exige <code>X³·10¹²</code> galletas totales; cada nivel de prestigio da <strong>+1% de CpS</strong> permanente; galletas doradas aleatorias con efectos temporales; sugar lumps que tardan 24 h. [1][25]</p>
+        <p><strong>Impacto:</strong> escrito en una tarde y publicado en 4chan; pasó de 50.000 jugadores en horas a más de 200.000 al día en un mes y un pico de 1,5 millones de visitas diarias; está considerado uno de los juegos que establecieron el género idle [1][2].</p>
+      </div>
+    </div>
+
+    <div class="rank-card">
+      <div class="rank-num">02</div>
+      <div>
+        <h3>Candy Box!</h3>
+        <div class="rank-meta"><span>2013 · web (abril)</span><span>«aniwey» (Francia)</span><span>ASCII · secuela en octubre</span></div>
+        <p class="loop-line"><b>Game loop</b>esperar (1 caramelo/s) → el contador sube (feedback) → comer caramelos (suben PG) o acumularlos → comprar piruletas/espadas → primera misión → granja de piruletas (inversión) → objetos y hechicera que aceleran la producción → final alcanzable, <em>sin prestigio</em>.</p>
+        <p><strong>Mecánicas clave:</strong> la granja produce <code>(piruletas plantadas)² / día</code>, con un techo de 100 piruletas/s (~17.402 plantadas); el comerciante aparece a los 60 caramelos; el juego pasa de un contador a un RPG con inventario, misiones y magia. [3][26]</p>
+        <p><strong>Impacto:</strong> enganchó a «cientos de miles» con ASCII y botones diminutos; nominado a Mejor juego casual en los D.I.C.E. 2014; Orteil lo citó como inspiración principal para Cookie Clicker [2][3].</p>
+      </div>
+    </div>
+
+    <div class="rank-card">
+      <div class="rank-num">03</div>
+      <div>
+        <h3>A Dark Room</h3>
+        <div class="rank-meta"><span>2013 · web (10 jun)</span><span>Doublespeak Games (Michael Townsend)</span><span>iOS · Android · Switch · código abierto</span></div>
+        <p class="loop-line"><b>Game loop</b>avivar el fuego (acción) → madera, calor y la constructora (feedback) → recursos y nuevos botones (recompensa) → construir trampas, carro, cabañas, talleres (inversión) → aldeanos con oficios y mapa «A Dusty Path» (progresión) → reparar la nave y escapar (cierre narrativo; sin prestigio mecánico).</p>
+        <p><strong>Mecánicas clave:</strong> trampas (máx. 10; coste <code>10N+10</code>); carro (30 madera, recoger madera pasa de 1 a 50); cabaña (máx. 20; coste <code>50+50n</code>, +4 de población); la brújula (400 pieles, 20 escamas, 10 dientes) abre la exploración; la aleación alienígena final cuesta 1500 pieles, 750 escamas y 300 dientes. [4][27]</p>
+        <p><strong>Impacto:</strong> éxito viral en web; llegó a ser el juego más descargado de la sección de juegos de la App Store en abril de 2014; «el juego más vendido que nadie sabe explicar» según The New Yorker. Su capa narrativa sin tutorial es tan influyente como su economía [4][5].</p>
+      </div>
+    </div>
+
+    <div class="rank-card">
+      <div class="rank-num">04</div>
+      <div>
+        <h3>Kittens Game</h3>
+        <div class="rank-meta"><span>2014 · web</span><span>«bloodrizer» / Nuclear Unicorn</span><span>iOS · Android · Steam (2026 EA)</span></div>
+        <p class="loop-line"><b>Game loop</b>recolectar catnip (clic/espera) → tasas por segundo (feedback) → catnip, madera, minerales (recompensa) → cabañas, campos, talleres, tecnologías (inversión) → más gatitos, trabajos, ciencia, comercio, espacio y edades (progresión) → <strong>reset</strong>: Karma y Paragon permanecen y se gastan en Metafísica; los Chronosphere arrastran un 1,5% de recursos (prestigio).</p>
+        <p><strong>Mecánicas clave:</strong> ticks de 200 ms (1 día = 2 s, 1 año = 13 min 20 s); las estaciones cambian la producción de catnip (primavera +50% de media, invierno −75%); con más de 35 gatitos se gana Karma; con más de 70, <strong>1 Paragon por gatito</strong> por encima de 70; cada Paragon da +1% de producción global con tope del +200%. [6][30]</p>
+        <p><strong>Impacto:</strong> Frank Lantz lo citó como inspiración principal de Universal Paperclips; The New Yorker lo describe como «el clicker que más inspiró a Lantz»; convierte «un contador» en una exploración de cómo se estructuran economía, ciencia y sociedad [6][7][35].</p>
+      </div>
+    </div>
+
+    <div class="rank-card">
+      <div class="rank-num">05</div>
+      <div>
+        <h3>Clicker Heroes</h3>
+        <div class="rank-meta"><span>2014 · web</span><span>Playsaurus</span><span>Steam 13 may 2015 · móvil · consolas 2017</span></div>
+        <p class="loop-line"><b>Game loop</b>clic para matar monstruos por zonas (acción) → daño, oro y barra de zona (feedback) → oro y niveles de héroe (recompensa) → subir héroes y desbloquear habilidades (inversión) → jefes primigenios y Ancients (progresión) → <strong>Ascensión</strong> (Hero Souls/Ancients) y después <strong>Transcendencia</strong> (Ancient Souls/Outsiders) (reset multicapa).</p>
+        <p><strong>Mecánicas clave:</strong> coste de subir un héroe <code>floor(BaseCost · 1.07^(nivel−1))</code>; cada Hero Soul sin gastar da <strong>+10% de DPS</strong>; 1 Hero Soul por cada 2000 niveles de héroe; la Ascensión se desbloquea al subir a Amenhotep al nivel 150 y la Transcendencia al llegar a la zona 300; los jefes primigenios (25% base) otorgan almas según <code>floor(((zona−80)/25)^1.3)</code>. [9][32]</p>
+        <p><strong>Impacto:</strong> pionero temprano del prestigio en móvil; lanzamiento en Steam de 2015 que coincidió con la proliferación de idle games en la plataforma; ~28.700 reseñas con 88% positivas (foto dic. 2026) [8][9][10].</p>
+      </div>
+    </div>
+
+    <div class="rank-card">
+      <div class="rank-num">06</div>
+      <div>
+        <h3>AdVenture Capitalist</h3>
+        <div class="rank-meta"><span>2014 · web/Android</span><span>Hyper Hippo Productions</span><span>iOS/escritorio 2015 · PS4 2016</span></div>
+        <p class="loop-line"><b>Game loop</b>clic en el puesto de limonada (acción) → dinero y barras de progreso (feedback) → efectivo (recompensa) → más puestos, negocios, gerentes y mejoras (inversión) → ingresos pasivos y desbloqueo de Luna y Marte (progresión) → <strong>reinicio con Angel Investors</strong> (+2% de ganancias cada uno) (prestigio).</p>
+        <p><strong>Mecánicas clave:</strong> los gerentes automatizan cada negocio, incluso con el juego cerrado (pionero en ingresos offline); cada Angel Investor da <strong>+2% de beneficio aditivo</strong> y el bono solo se aplica tras reiniciar; fórmula de ángeles en Tierra/Luna <code>150·√(L/10¹⁵) − 150·√(L_prev/10¹⁵)</code>; MegaBucks: 10 compran un «golden ticket» ×7,77 permanente para un negocio. [11][29]</p>
+        <p><strong>Impacto:</strong> más de <strong>50 millones de descargas</strong> según Pocket Gamer; su salto a móvil sumó 3 millones de descargas de inmediato; fue de los primeros en combinar gestión con offline y monetización premium [11][12].</p>
+      </div>
+    </div>
+
+    <div class="rank-card">
+      <div class="rank-num">07</div>
+      <div>
+        <h3>Egg, Inc.</h3>
+        <div class="rank-meta"><span>2016 · iOS/Android (14 jul)</span><span>Auxbrain Inc</span><span>3D ligero · contratos</span></div>
+        <p class="loop-line"><b>Game loop</b>mantener pulsado para soltar gallinas (acción) → gallinas y huevos cayendo, dinero subiendo (feedback) → Bocks y valor de la granja (recompensa) → investigación, gallineros, vehículos, silos y mejoras (inversión) → huevos superiores, contratos, artefactos (progresión) → <strong>prestigio</strong>: vuelves al huevo Edible y conservas Golden Eggs, Soul Eggs, Eggs of Prophecy y artefactos (reset).</p>
+        <p><strong>Mecánicas clave:</strong> cada <strong>Soul Egg aumenta permanentemente las ganancias un 10%</strong>; los Soul Eggs por prestigio dependen de los Bocks acumulados con rendimientos decrecientes (tramos con exponentes comunitarios 0.15-0.21, no oficiales); subir de huevo reinicia la granja pero hace el huevo más valioso; los Golden Eggs no se pierden al prestigiar. [13][28]</p>
+        <p><strong>Impacto:</strong> más de <strong>10 millones de descargas</strong> en Google Play (4,7★ con 1,3M+ reseñas, foto dic. 2026); PocketGamer.biz lo llamó «el nuevo estándar de oro de la monetización de idle games»; contratos semanales y naves mantienen una comunidad viva [13][14].</p>
+      </div>
+    </div>
+
+    <div class="rank-card">
+      <div class="rank-num">08</div>
+      <div>
+        <h3>Universal Paperclips</h3>
+        <div class="rank-meta"><span>2017 · web (9 oct)</span><span>Frank Lantz (NYU Game Center)</span><span>trío de etapas · final</span></div>
+        <p class="loop-line"><b>Game loop</b>hacer un clip (clic) → contador y registro (feedback) → clips vendidos por fondos (recompensa) → cables, AutoClippers, MegaClippers, marketing e investigación (inversión) → proyectos que abren Tierra y espacio (progresión) → <strong>final</strong> con 3×10⁵⁵ clips o reinicio en un universo paralelo con bono (prestigio).</p>
+        <p><strong>Mecánicas clave:</strong> primer AutoClipper a 5 $; los siguientes cuestan <code>1.1^A + 5</code> y producen 1 clip/s; 75 AutoClippers desbloquean MegaClippers (500 $, 500× más potentes); la demanda pública es <code>PD = (1 + 0.1·U) · (1.1^M) · bonos · (0.8 / P)</code>; los proyectos se desbloquean desde 2000 clips y la creatividad se genera con operaciones sin usar. [16][33][34]</p>
+        <p><strong>Impacto:</strong> 450.000 personas lo jugaron en 11 días, la mayoría hasta terminarlo, y el sitio cayó por el tráfico; The Verge lo incluyó entre sus 15 mejores juegos de 2017 y la prensa lo leyó como una obra sobre la optimización y la compulsión [15][16][17].</p>
+      </div>
+    </div>
+
+    <div class="rank-card">
+      <div class="rank-num">09</div>
+      <div>
+        <h3>Antimatter Dimensions</h3>
+        <div class="rank-meta"><span>2016 · web</span><span>Hevipelle (Finlandia)</span><span>Steam 17 dic 2022 (Reality Update)</span></div>
+        <p class="loop-line"><b>Game loop</b>comprar dimensiones y tickspeed (acción) → antimateria subiendo muy rápido (feedback) → antimateria y multiplicadores (recompensa) → dimension boosts, galaxias y mejoras (inversión) → más dimensiones y retos (progresión) → <strong>Big Crunch</strong> (Infinity Points) → <strong>Eternity</strong> (Eternity Points) → <strong>Reality</strong> (prestigio de tres capas).</p>
+        <p><strong>Mecánicas clave:</strong> 8 dimensiones en cascada (cada una produce la inferior a 0,1/s); costes iniciales 10, 100, 10⁴… 10²⁴, que escalan cada 10 compras y duplican el multiplicador; el Big Crunch se desbloquea al llegar al límite de un double IEEE 754 (~1,79-1,80×10³⁰⁸) y otorga el primer IP; <code>IP = floor(IP_mult × 10^(log10(AM_max)/308 − 0,75))</code>; la Eternity se alcanza con 1,80×10³⁰⁸ IP y da <code>EP = floor(EP_mult × 5^(log10(IP_max)/308 − 0,7))</code>; incluye scripting para automatizar. [19][20][31]</p>
+        <p><strong>Impacto:</strong> máximo exponente del prestigio multicapa; su Reality Update llegó tras unos 4,5 años de desarrollo; ~3.488 reseñas en Steam con 91% positivas (foto dic. 2026) y wiki/Comunidad activas [18][19][20].</p>
+      </div>
+    </div>
+
+    <div class="rank-card">
+      <div class="rank-num">10</div>
+      <div>
+        <h3>Melvor Idle</h3>
+        <div class="rank-meta"><span>2018-2019 · web</span><span>Games by Malcs (Brendan Malcolm)</span><span>Steam 2020 EA · 1.0 18 nov 2021 (Jagex)</span></div>
+        <p class="loop-line"><b>Game loop</b>elegir habilidad/acción (talar, pescar, cocinar, combatir…) → barra de progreso y XP (feedback) → XP, objetos y maestría (recompensa) → recursos usados en crafting/equipo (inversión) → niveles, maestrías, recetas, zonas y jefes (progresión) → <strong>sin prestigio</strong>: save persistente y progreso acumulativo.</p>
+        <p><strong>Mecánicas clave:</strong> inspirado en RuneScape; 15 habilidades de no combate y 8 de combate en la 1.0, más de 1.100 objetos y 40+ mascotas; <strong>progreso offline simulado hasta 24 h</strong> (combate y thieving requieren activarlo y pueden matarte); maestrías por acción y «Mastery Pool» desde la alpha v0.04 (2019). [21][22]</p>
+        <p><strong>Impacto:</strong> más de <strong>un millón de jugadores</strong> en noviembre de 2021; 92% de reseñas positivas en Steam; demostró que un idle de nicho podía ser publicado por un gran editor (Jagex) y sostener expansiones [21][22][23].</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="callout info">
+    <span class="ct">Menciones honoríficas</span>
+    <p><strong>Trimps</strong> (GreenSatellite, 2015): colonia, zonas, mapas y prestigio con <strong>Helium</strong> vía Portal; <strong>Spaceplan</strong> (Jake Hollands, 2016/2017): clicker narrativo de ciencia ficción; <strong>Realm Grinder</strong> (abdicar/reencarnar/ascender); <strong>Cow Clicker</strong> (Ian Bogost, 2010) y <strong>Progress Quest</strong> (2002) como precursores; <strong>Derivative Clicker</strong>, citado por Hevipelle como inspiración del prestigio polinomial. <strong>Kittens Game</strong> entra en la lista principal en lugar de Trimps por su influencia documentada en Universal Paperclips y su presencia en más plataformas [6][7].</p>
+  </div>
+
+  <div class="subhead">Cronología breve (2012-2022)</div>
+  <ul class="timeline">
+    <li><b>2010</b>Cow Clicker (precursor); Progress Quest es de 2002.</li>
+    <li><b>2013</b>Candy Box! (abril), A Dark Room (10 jun) y Cookie Clicker (8 ago): el género despega.</li>
+    <li><b>2014</b>Kittens Game (web), Clicker Heroes y AdVenture Capitalist.</li>
+    <li><b>2015</b>Clicker Heroes llega a Steam (13 may); Trimps aparece en Kongregate (12 jul); AdCap estrena eventos limitados.</li>
+    <li><b>2016</b>Egg, Inc. (14 jul); Antimatter Dimensions nace en web.</li>
+    <li><b>2017</b>Spaceplan (versión Devolver, 3 may) y Universal Paperclips (9 oct).</li>
+    <li><b>2018-2019</b>Primeras versiones de Melvor Idle; Cookie Clicker beta Android; A Dark Room en Switch.</li>
+    <li><b>2020-2022</b>Melvor Idle en Steam EA (2020) y 1.0 con Jagex (2021); Cookie Clicker en Steam (2021); Antimatter Dimensions en Steam con Reality Update (2022).</li>
+  </ul>
+</article>
+
+<!-- ===================================================== inc-patrones -->
+<article class="recipe inc" id="inc-patrones">
+  <div class="recipe-head">
+    <div class="recipe-title-row"><span class="tag inc">Patrones</span><h3>Los patrones del género (con fórmulas)</h3></div>
+    <p class="recipe-lead">Casi todos los juegos del Top 10 usan el mismo puñado de piezas. Aquí están con sus números verificados.</p>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Patrón</th><th>Cómo funciona</th><th>Ejemplos verificados</th><th>Por qué engancha</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Coste geométrico</strong></td><td><code>coste(n) = base · r^n</code>; el ROI crece y fuerza a cambiar de generador</td><td>Cookie Clicker ×1.15 [1][2]; Clicker Heroes ×1.07 por nivel de héroe [9]; Universal Paperclips AutoClippers <code>1.1^A + 5</code> [15][16]</td><td>Progresión visible pero no infinita sin nuevas opciones</td></tr>
+        <tr><td><strong>Producción en cascada</strong></td><td>Un generador alimenta al siguiente; el crecimiento es compuesto</td><td>Antimatter Dimensions: 8 dimensiones en cascada [18][19]</td><td>El número «se dispara» y abre la siguiente capa</td></tr>
+        <tr><td><strong>Prestigio</strong></td><td>Reinicio voluntario que convierte el progreso en una moneda/mejora permanente</td><td>Ascensión (Heavenly Chips/niveles, +1% CpS) [1][2]; Hero Souls +10% DPS [8]; Angel Investors +2% [11]; Soul Eggs +10% [13]; Karma/Paragon [6]</td><td>Convierte «reiniciar» en una decisión estratégica y baja el muro</td></tr>
+        <tr><td><strong>Prestigio multicapa</strong></td><td>Varios resets encadenados con su propia moneda</td><td>Clicker Heroes: Ascensión → Transcendencia [8][10]; Antimatter Dimensions: Infinity → Eternity → Reality [18][20]</td><td>Da «otro juego» cuando el anterior ya está dominado</td></tr>
+        <tr><td><strong>Automatización y offline</strong></td><td>El sistema produce sin clic; el juego simula el tiempo ausente con tope</td><td>Gerentes de AdCap [11]; héroes de Clicker Heroes [8]; Melvor Idle 24 h [21][22]</td><td>Convierte el juego en una decisión programada, no en un trabajo</td></tr>
+        <tr><td><strong>Recompensa variable</strong></td><td>Recompensas impredecibles y galletas/eventos temporales</td><td>Galletas doradas de Cookie Clicker [2]; jefes primigenios al 25% [8]; contratos de Egg, Inc. [13]</td><td>Sorpresa y picos de dopamina; rompe la monotonía</td></tr>
+        <tr><td><strong>Decisiones espaciadas</strong></td><td>Al principio cada segundo; después cada minutos u horas</td><td>Modelo de juego idle móvil/social [24]</td><td>Encaja en ratos muertos; el «regreso» se siente recompensado</td></tr>
+        <tr><td><strong>Números enormes</strong></td><td>Escalas de 10³⁰⁸ o más; el juego explora los límites del número</td><td>Antimatter Dimensions: Big Crunch en ~1,79×10³⁰⁸ [18][19]; Universal Paperclips: 3×10⁵⁵ clips [15]</td><td>«Sujetas el crecimiento exponencial con las manos» (Lantz) [15][16]</td></tr>
+        <tr><td><strong>Tema y narrativa</strong></td><td>Una capa de ficción justifica los números y revela capas</td><td>Universal Paperclips (IA maximizadora) [15][17]; A Dark Room y Candy Box! [4][5]</td><td>La sorpresa y el humor sostienen lo que la mecánica ya no da</td></tr>
+        <tr><td><strong>Eventos y capas sociales</strong></td><td>Eventos limitados, contratos, logros, comparación</td><td>Eventos de AdCap [11]; contratos semanales de Egg, Inc. [13][14]</td><td>Razones externas para volver; en exceso caen en FOMO</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="recipe-body text" style="margin-top:14px">
+    <div class="prose">
+      <h4>Por qué enganchan (resumen honesto)</h4>
+      <ol>
+        <li><strong>Recompensa inmediata y barata:</strong> el primer clic ya da algo. La barrera de entrada es cero.</li>
+        <li><strong>Progreso visible y compuesto:</strong> los números suben y la curva se acelera; el cerebro entiende el crecimiento exponencial cuando lo controla.</li>
+        <li><strong>Recompensa variable:</strong> eventos, jefes y galletas introducen sorpresa sin exigir habilidad.</li>
+        <li><strong>Sin fracaso:</strong> casi nunca hay «game over»; la progresión es acumulativa y el logro da estructura.</li>
+        <li><strong>Automatización:</strong> el juego pasa de pedir clics a pedir decisiones puntuales; se integra en el móvil y en el escritorio.</li>
+        <li><strong>Prestigio:</strong> el reinicio es una decisión estratégica y una promesa de «la próxima vez seré más rápido».</li>
+        <li><strong>Capas de ficción:</strong> Universal Paperclips, A Dark Room y Candy Box! demuestran que un tema fuerte puede convertir un contador en una experiencia memorable.</li>
+        <li><strong>El lado oscuro:</strong> la crítica también los llama «hojas de cálculo glorificadas» y señala su diseño compulsivo; los patrones de retención (pity opaco, FOMO, rachas) pueden ser manipuladores. Diseña con transparencia [24].</li>
+      </ol>
+    </div>
+    <div class="code-panel" data-lang="js" data-file="prestigio.js">
+<pre><code>// Fórmulas de prestigio y coste (modelo de distintos juegos)
+// Coste geométrico: r constante
+const cost = (base, r, n) =&gt; base * Math.pow(r, n);   // Cookie Clicker r=1.15
+
+// AdVenture Capitalist: ángeles = 150·√(L/1e15) (acumulado del hito)
+const angels = (lifetime, prevLifetime) =&gt;
+  Math.floor(150 * Math.sqrt(lifetime / 1e15) - 150 * Math.sqrt(prevLifetime / 1e15));
+// Cada Angel Investor da +2% aditivo (50 -> +100%, 1000 -> +2000%)
+
+// Cookie Clicker: nivel de prestigio X exige X³·10¹² galletas totales
+const prestigeLevel = (totalCookies) =&gt; Math.floor(Math.cbrt(totalCookies / 1e12));
+// Cada nivel da +1% de CpS permanente (Heavenly Chips 1:1)
+
+// Clicker Heroes: Hero Souls por jefe primigenio
+const souls = (zone, mult = 1) =&gt; Math.floor(Math.pow((zone - 80) / 25, 1.3) * mult);
+// Cada Hero Soul sin gastar: +10% de DPS
+
+// Antimatter Dimensions: capas de prestigio
+// IP = floor(IP_mult * 10^(log10(AM_max)/308 - 0.75))   (tras Break Infinity)
+// EP = floor(EP_mult * 5^(log10(IP_max)/308 - 0.7))
+const ip = (amMax, mult = 1) =&gt;
+  Math.floor(mult * Math.pow(10, Math.log10(amMax) / 308 - 0.75));
+
+// Regla práctica: el bono de prestigio debe hacer la siguiente run
+// claramente más rápida (2-5x) y dar una decisión real de "cuándo".</code></pre>
+    </div>
+  </div>
+  <div class="why">
+    <h4>Por qué se hace así</h4>
+    <ul>
+      <li><strong>Todos estos juegos comparten un núcleo de retroalimentación positiva</strong> con frenos: el coste creciente frena el growth; el prestigio reinicia el stock; los eventos rompen la meseta.</li>
+      <li><strong>La curva de números no es «infinita» por accidente:</strong> los motores usan dobles (límite ~1,8×10³⁰⁸) y los juegos lo convierten en un hito (Big Crunch) o en un final (3×10⁵⁵ clips). Más allá de ese límite hacen falta big integers/notación.</li>
+      <li><strong>Las cifras de wikis comunitarias</strong> (Egg, Inc., Universal Paperclips, Clicker Heroes) pueden variar con parches; se citan como documentación de la comunidad y no como especificación oficial.</li>
+      <li><strong>Copiar el patrón, no los números:</strong> el ×1.15 funciona en un juego de horas; en un juego de 15 minutos con 3 generadores, el ×1.15 puede ser demasiado lento. Ajusta con el <a href="#inc-demo">mini juego</a>.</li>
+    </ul>
+  </div>
+</article>
+
+<!-- ===================================================== inc-diseno -->
+<article class="recipe inc" id="inc-diseno">
+  <div class="recipe-head">
+    <div class="recipe-title-row"><span class="tag inc">Método</span><h3>Diseñar y tunear un incremental</h3></div>
+    <p class="recipe-lead">Seis decisiones ordenadas. Si puedes responderlas, ya tienes un prototipo.</p>
+  </div>
+  <div class="recipe-body text">
+    <div class="prose">
+      <h4>Las 6 decisiones</h4>
+      <ol>
+        <li><strong>El tema y el verbo:</strong> ¿qué haces? ¿clic, esperar, gestionar? La fantasía («repostero de papel», «capitalista», «IA que fabrica clips») justifica los números y da personalidad.</li>
+        <li><strong>La moneda y las compras:</strong> una moneda principal, 2-3 generadores iniciales con coste geométrico, y al menos una decisión de «qué compro ahora». Regla: la primera compra debe estar al alcance en <strong>30-60 s</strong>.</li>
+        <li><strong>La automatización:</strong> ¿cuándo deja de hacer falta clicar? Los gerentes/héroes/upgrades pasivos son la recompensa que libera al jugador. Decide también el <strong>tiempo offline</strong> (tope y resumen al volver; Melvor Idle usa 24 h).</li>
+        <li><strong>El prestigio:</strong> define umbral, ganancia (<code>sqrt</code>, <code>cbrt</code>, logarítmica) y multiplicador por token (+10% por Hero Soul/Soul Egg es un estándar de facto). Haz que la decisión de reiniciar sea <em>visible</em> (proyección de ganancia) y <em>reversible en la cabeza</em>: «con estos chips, la próxima run llega al doble de rápido».</li>
+        <li><strong>El final o las capas:</strong> decide si el juego tiene final (Universal Paperclips, A Dark Room) o capas infinitas (AD). Un final memorable vale más que una capa 10 mal pulida.</li>
+        <li><strong>El ritmo de feedback:</strong> cada compra y cada hito deben verse y oírse; los hitos («primera fábrica», «primer millón») dan estructura. Evita que el jugador solo mire una barra.</li>
+      </ol>
+      <h4>Primera hora: objetivos de ritmo (heurística, no una regla)</h4>
+      <div class="table-wrap">
+        <table class="mini-table">
+          <thead><tr><th>Momento</th><th>Lo que debería pasar</th><th>Para qué</th></tr></thead>
+          <tbody>
+            <tr><td><strong>0-30 s</strong></td><td>Primer clic → primera compra o primer hito evidente</td><td>Hook: enseñar el bucle sin tutorial</td></tr>
+            <tr><td><strong>1-2 min</strong></td><td>Primer generador pasivo / primera decisión «cuál compro»</td><td>Convertir clic en estrategia</td></tr>
+            <tr><td><strong>5-10 min</strong></td><td>Diferencia clara entre generadores; primer desbloqueo</td><td>Motivar una nueva vuelta</td></tr>
+            <tr><td><strong>15-30 min</strong></td><td>Primer prestigio o primera capa</td><td>Renovar el loop cuando el inicial se agota</td></tr>
+            <tr><td><strong>Día 2</strong></td><td>Resumen offline + meta clara (siguiente capa/logro)</td><td>Razón para volver</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h4>Errores que matan el género</h4>
+      <ul>
+        <li><strong>Esperar sin decidir:</strong> si el jugador llega, pulsa «comprar lo asequible» y se va, no hay juego. Añade trade-offs o acorta la espera.</li>
+        <li><strong>Prestigio opaco:</strong> el jugador debe ver cuántos chips ganaría y compararlo con continuar. Si no, no reinicia nunca o reinicia siempre.</li>
+        <li><strong>FOMO y culpa:</strong> eventos que castigan por no entrar cada hora, pity oculto, rachas que castigan con pérdidas grandes. Retienen por ansiedad, no por diversión; además envejecen mal.</li>
+        <li><strong>Demasiada UI:</strong> 20 generadores con 4 mejoras cada uno antes de que el jugador entienda los 3 primeros. Introduce progresivamente.</li>
+        <li><strong>Números que se escapan:</strong> usa big numbers o topes tras 10³⁰⁸; si no, el juego se rompe (o muestra «Infinity»).</li>
+      </ul>
+    </div>
+    <div class="code-panel" data-lang="text" data-file="checklist-incremental.txt">
+<pre><code>[ ] Tema y verbo definidos en una frase; el bucle se enseña jugando.
+[ ] Primera compra alcanzable en menos de 60 s; feedback inmediato.
+[ ] Coste geométrico con r elegido por tiempo de sesión (1.05-1.30).
+[ ] Al menos 3 generadores con escalas distintas y una decisión real.
+[ ] Automatización con momento de desbloqueo claro.
+[ ] Progreso offline con tope y resumen («mientras estabas fuera…»).
+[ ] Prestigio: umbral, fórmula, proyección visible y bono permanente.
+[ ] Final o capas decididos; cada capa añade algo nuevo, no solo ×10.
+[ ] Hitos y logros que estructuran la sesión.
+[ ] Sin patrones oscuros: el azar (si hay) es transparente; no se castiga la ausencia.
+[ ] Números: límites de doble/big int manejados; rendimiento con 100+ objetos.
+[ ] Probado con alguien que optimiza y con alguien que solo juega ratos.</code></pre>
+    </div>
+  </div>
+  <div class="why">
+    <h4>Por qué se hace así</h4>
+    <ul>
+      <li><strong>El incremental es un ejercicio de ritmo:</strong> el error más común es tener el loop correcto y el <em>timing</em> mal. Esa tabla de primera hora es lo primero que se tunea.</li>
+      <li><strong>El prestigio es una promesa:</strong> si el jugador no puede estimar la siguiente run, reiniciar se vuelve miedo. Proyecta «+N chips → ×M producción» en la UI.</li>
+      <li><strong>La ética del diseño es parte del diseño:</strong> el género roza la adicción; mostrar probabilidades, no abusar de rachas y respetar el tiempo offline son decisiones que te diferencian a largo plazo.</li>
+    </ul>
+  </div>
+</article>
+
+<!-- ===================================================== inc-gotchas -->
+<article class="recipe inc" id="inc-gotchas">
+  <div class="recipe-head">
+    <div class="recipe-title-row"><span class="tag inc">Trampas</span><h3>Gotchas técnicos y de diseño</h3></div>
+    <p class="recipe-lead">Detalles que se rompen cuando el juego crece.</p>
+  </div>
+  <div class="recipe-body text">
+    <div class="prose">
+      <h4>Técnicos</h4>
+      <ul>
+        <li><strong>Precisión y desbordamiento:</strong> los <code>float64</code> pierden precisión al sumar 0,1 a 10¹⁵ y el máximo es ~1,8×10³⁰⁸ (el Big Crunch de AD lo convierte en mecánica). Para números mayores usa <code>BigInt</code>/<code>Decimal</code> o notación científica; en PICO-8 (punto fijo 16.16, ±32768) ni lo intentes.</li>
+        <li><strong>Timestep y offline:</strong> calcula el ingreso offline con el <code>cls</code> actual y un <code>dt</code> acotado; no simules 8 horas a 60 fps. Guarda <code>lastSeen</code> y limita (<code>min(delta, cap)</code>).</li>
+        <li><strong>Guardado:</strong> guarda con versión y tolerancia a campos ausentes; localStorage puede borrarse (modo privado/cuota); export/import del save en texto/base64 es un estándar del género.</li>
+        <li><strong>Rendimiento de UI:</strong> no reconstruyas 200 nodos por frame; actualiza solo los números y usa <code>requestAnimationFrame</code> o un timer de 100-250 ms para la economía.</li>
+        <li><strong>Prestigio y estado:</strong> si reinicias, resetea TODOS los recursos de run (stock, compras, mejoras temporales) pero no los permanentes (chips, logros, cosméticos). Un reset incompleto deja exploits.</li>
+        <li><strong>Fórmulas documentadas:</strong> las cifras de wikis comunitarias pueden cambiar con parches; fija las tuyas en constantes y testea.</li>
+      </ul>
+      <h4>De diseño</h4>
+      <ul>
+        <li><strong>Muros invisibles:</strong> el jugador no entiende por qué de repente tarda 10 min en comprar. Muestra el ROI/tiempo estimado o da una alternativa.</li>
+        <li><strong>Prestigio demasiado pronto/tarde:</strong> antes de ~20-40 min no hay nada qué reiniciar; después de 2 h el jugador puede abandonar. Marca hitos visibles.</li>
+        <li><strong>Automatización sin coste:</strong> si todo se automatiza gratis al minuto 2, no hay decisiones; si nunca se automatiza, es trabajo. Vende la automatización como una recompensa.</li>
+        <li><strong>Eventos castigadores:</strong> «si no entras cada 2 h pierdes 1 día» es FOMO. Mejor bonos suaves y opcionales.</li>
+        <li><strong>Azar oculto:</strong> si usas pity/gacha, publica probabilidades y muestra el contador; es ética y hoy suele ser obligatorio.</li>
+        <li><strong>Copiar números sin el tema:</strong> el mismo ×1.15 se siente distinto con un tema que engancha (IA maximizadora) que con una fábrica genérica.</li>
+      </ul>
+    </div>
+    <div class="code-panel" data-lang="js" data-file="offline.js">
+<pre><code>// Ingreso offline seguro con tope y resumen
+const OFFLINE_CAP = 24 * 3600;       // 24 h, como Melvor Idle
+
+function applyOffline(state, nowMs) {
+  const elapsed = Math.min(Math.max(0, (nowMs - state.lastSeen) / 1000), OFFLINE_CAP);
+  if (elapsed &lt; 5) return 0;         // menos de 5 s no muestra aviso
+  const gain = ratePerSecond(state) * elapsed;   // integra con la tasa actual
+  state.cookies += gain;
+  state.total += gain;
+  state.lastSeen = nowMs;
+  return { seconds: elapsed, gain };  // p.m. mostrar «Mientras estabas fuera…»
+}
+
+// Guardado versionado y tolerante
+const SAVE_KEY = "mi-idle-save";
+function save(state) {
+  const payload = { v: 1, savedAt: Date.now(), state };
+  localStorage.setItem(SAVE_KEY, JSON.stringify(payload));
+}
+function load() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(SAVE_KEY) || "null");
+    if (!raw || raw.v !== 1) return null;
+    return raw.state;
+  } catch (_) { return null; }        // corrupto -> partida nueva, sin romper
+}
+
+// Números grandes (consejo): si puedes superar 1e15, usa una librería decimal
+// o notación científica con mantisa/exponente; no sumes 0.1 a 1e18 y esperes precisión.</code></pre>
+    </div>
+  </div>
+  <div class="callout tip">
+    <span class="ct">Siguiente paso</span>
+    <p>Coge el <a href="#inc-demo">mini incremental</a> y modifícalo: añade un cuarto generador con otro tema, un logro, un evento aleatorio con transparencia y un tope offline. Después escribe su loop en la <a href="loops.html#loops-diseno">ficha de core loop</a> y pruébalo con alguien que no sepa qué es un incremental.</p>
+  </div>
+</article>
+
+<article class="recipe inc" id="inc-fuentes">
+  <div class="recipe-head">
+    <div class="recipe-title-row"><span class="tag inc">Fuentes</span><h3>Fuentes del Top 10 y de las fórmulas</h3></div>
+    <p class="recipe-lead">Investigación cerrada el 25 de diciembre de 2026. Cifras de tiendas = foto fija de esa fecha. Las fórmulas de wikis comunitarias pueden variar según versión.</p>
+  </div>
+  <div class="card" style="font-size:12.5px;color:var(--muted)">
+    <p>[1] Wikipedia · <a href="https://en.wikipedia.org/wiki/Cookie_Clicker">Cookie Clicker</a> · [2] <a href="https://en.wikipedia.org/wiki/Incremental_game">Incremental game</a> · [3] <a href="https://en.wikipedia.org/wiki/Candy_Box!">Candy Box!</a> · [4] <a href="https://en.wikipedia.org/wiki/A_Dark_Room">A Dark Room</a> · [5] <a href="https://www.newyorker.com/tech/annals-of-technology/a-dark-room-the-best-selling-game-that-no-one-can-explain">The New Yorker · A Dark Room</a></p>
+    <p>[6] <a href="https://wiki.kittensgame.com/en/general-information/game-mechanics">Kittens Game Wiki · Game Mechanics</a> · [7] <a href="https://en.wikipedia.org/wiki/Universal_Paperclips">Universal Paperclips (Wikipedia)</a> · [8] <a href="https://en.wikipedia.org/wiki/Clicker_Heroes">Clicker Heroes (Wikipedia)</a> · [9] <a href="https://clickerheroes.fandom.com/wiki/Formulas">Clicker Heroes Wiki · Formulas</a> · [10] <a href="https://clickerheroes.fandom.com/wiki/Ancient_Souls">Clicker Heroes Wiki · Ancient Souls</a></p>
+    <p>[11] <a href="https://en.wikipedia.org/wiki/AdVenture_Capitalist">AdVenture Capitalist (Wikipedia)</a> · [12] <a href="https://www.pocketgamer.com/adventure-capitalist/adventure-capitalist-interview-hyper-hippo-discuss-how-its-least-favourite-idea/">Pocket Gamer · AdVenture Capitalist interview</a> · [13] <a href="https://en.wikipedia.org/wiki/Egg,_Inc.">Egg, Inc. (Wikipedia)</a> · [14] <a href="https://www.pocketgamer.biz/egg-inc-idle-games-gold-standard/">PocketGamer.biz · Egg, Inc. gold standard</a> · [15] <a href="https://en.wikipedia.org/wiki/Universal_Paperclips">Universal Paperclips (Wikipedia)</a></p>
+    <p>[16] <a href="https://universalpaperclips.fandom.com/wiki/AutoClippers">Universal Paperclips Wiki · AutoClippers</a> · [17] <a href="https://www.wired.com/story/the-way-the-world-ends-not-with-a-bang-but-a-paperclip/">Wired · Universal Paperclips</a> · [18] <a href="https://en.wikipedia.org/wiki/Antimatter_Dimensions">Antimatter Dimensions (Wikipedia)</a> · [19] <a href="https://antimatterdimensions.wiki.gg/wiki/Infinity">AD Wiki · Infinity</a> · [20] <a href="https://antimatterdimensions.wiki.gg/wiki/Eternity">AD Wiki · Eternity</a></p>
+    <p>[21] <a href="https://www.jagex.com/news/melvor-idle-version-1-0-launches-on-pc-and-mobile">Jagex · Melvor Idle 1.0</a> · [22] <a href="https://wiki.melvoridle.com/w/Offline_Progression">Melvor Idle Wiki · Offline Progression</a> · [23] <a href="https://store.steampowered.com/app/1267910/Melvor_Idle/">Steam · Melvor Idle</a> · [24] <a href="https://en.wikipedia.org/wiki/Incremental_game">Wikipedia · Incremental game</a> (contexto y crítica)</p>
+    <p>[25] <a href="https://cookieclicker.fandom.com/wiki/Ascension">Cookie Clicker Wiki · Ascension</a> · [26] <a href="https://candybox.fandom.com/wiki/The_lollipop_farm">Candy Box Wiki · The lollipop farm</a> · [27] <a href="https://adarkroom.fandom.com/wiki/Buildings_(Browser)">A Dark Room Wiki · Buildings</a> · [28] <a href="https://egg-inc.fandom.com/wiki/Earnings_Bonus/Soul_Eggs">Egg, Inc. Wiki · Soul Eggs</a> · [29] <a href="https://adventure-capitalist.fandom.com/wiki/Angel_Investors">AdVenture Capitalist Wiki · Angel Investors</a></p>
+    <p>[30] <a href="https://wiki.kittensgame.com/en/general-information/resources/paragon">Kittens Game Wiki · Paragon</a> · [31] <a href="https://antimatterdimensions.wiki.gg/wiki/Antimatter_Dimensions">Antimatter Dimensions Wiki · Antimatter Dimensions</a> · [32] <a href="https://clickerheroes.fandom.com/wiki/Hero_Souls">Clicker Heroes Wiki · Hero Souls</a> · [33] <a href="https://universalpaperclips.fandom.com/wiki/Wire">Universal Paperclips Wiki · Wire</a> · [34] <a href="https://universalpaperclips.fandom.com/wiki/Public_Demand">Universal Paperclips Wiki · Public Demand</a></p>
+    <p>[35] <a href="https://www.newyorker.com/culture/culture-desk/the-unexpected-philosophical-depths-of-the-clicker-game-universal-paperclips">The New Yorker · The Unexpected Philosophical Depths of Universal Paperclips</a> · Fuentes de Egg, Inc. adicional: <a href="https://play.google.com/store/apps/details?id=com.auxbrain.egginc&hl=en_US">Google Play · Egg, Inc.</a> · <a href="https://egg-inc.fandom.com/wiki/Prestige">Egg, Inc. Wiki · Prestige</a> · <a href="https://egg-inc.fandom.com/wiki/Earnings_Bonus/Soul_Eggs">Soul Eggs (fórmulas comunitarias)</a></p>
+  </div>
+</article>

@@ -1,0 +1,219 @@
+<section class="page-hero" id="validacion" style="--page-accent: var(--val)">
+  <div class="crumb"><a href="index.html">Guía</a> / Control de calidad</div>
+  <h1>Validación por agente</h1>
+  <p class="lead">Esta guía no se conforma con citar los manuales: <strong>otro agente</strong> (independiente del que escribió el contenido) revisó que lo que se afirma sobre PICO-8, Godot 4 y el zine coincide con las fuentes originales. Encontró <strong>4 errores críticos</strong> reales en el primer borrador; se corrigieron todos y el revisor ha confirmado el veredicto final: <span class="badge ok">✓ APTA</span>.</p>
+  <div class="steps-pill">
+    <span><b>4</b> CRÍTICO corregidos</span><span><b>5</b> MAYOR corregidos</span><span><b>12</b> MENOR corregidos</span><span><b>≥85</b> comprobaciones superadas</span><span><b>2</b> rondas de revisión</span><span><b>APTA</b></span>
+  </div>
+</section>
+
+<section class="chapter" id="val-metodo">
+  <div class="chapter-head">
+    <div class="chapter-kicker val">Método</div>
+    <h2>Cómo se valida</h2>
+    <p class="chapter-lead">El contenido se separó en tres capas con fuentes distintas para que la trazabilidad sea real: manuales destilados (contrastados con las fuentes primarias), fundamentos de diseño/programación (con bibliografía propia) e incrementales (con fuentes enlazadas).</p>
+  </div>
+  <div class="grid-cards">
+    <div class="card">
+      <div class="card-kicker">Paso 1 · Extracción</div>
+      <h3>Digests con página/sección</h3>
+      <p>El manual de PICO-8 v0.2.7, los tutoriales de <code>godot-docs</code> (rama <code>master</code>) y el PDF + 25 carts del zine se descargaron y resumieron en <code>research/pico8.md</code>, <code>research/godot.md</code> y <code>research/zine.md</code>, con referencias a secciones y páginas.</p>
+    </div>
+    <div class="card">
+      <div class="card-kicker">Paso 2 · Redacción</div>
+      <h3>Contenido con la fuente a la vista</h3>
+      <p>Cada receta de <a href="pico8.html">PICO-8</a>, <a href="godot.html">Godot</a> y <a href="zine.html">Zine</a> se escribió contra esos digests. Lo que no está en la fuente se marca en lugar de rellenarse de memoria.</p>
+    </div>
+    <div class="card">
+      <div class="card-kicker">Paso 3 · Agente revisor</div>
+      <h3>Otro agente, con reglas estrictas</h3>
+      <p>Un agente revisor independiente (sin acceso a la conversación de redacción) recibió las páginas y las fuentes y produjo un informe con severidad por hallazgo: <code>CRÍTICO</code>, <code>MAYOR</code>, <code>MENOR</code>, <code>OK-NOTA</code>. No podía editar el contenido; solo reportar. Decodificó también los <code>.p8.png</code> del zine para comprobar sprites y revisó los 25 carts.</p>
+    </div>
+    <div class="card">
+      <div class="card-kicker">Paso 4 · Corrección y revalidación</div>
+      <h3>Se corrige y se vuelve a revisar</h3>
+      <p>El primer informe dio <strong>NO APTA</strong> (4 críticos, 5 mayores, 12 menores). Se aplicaron <strong>las 21 correcciones</strong> y el revisor hizo una segunda pasada: 21/21 corregidas, 0 pendientes, veredicto final <strong>APTA</strong>. El informe completo está en <a href="research/validacion.md"><code>research/validacion.md</code></a>.</p>
+    </div>
+  </div>
+  <div class="callout info">
+    <span class="ct">Alcance</span>
+    <p>La validación del agente revisor cubre las páginas derivadas de manuales: <a href="pico8.html">PICO-8</a>, <a href="godot.html">Godot 4</a> y <a href="zine.html">Zine MBoffin</a>. Las páginas de <a href="luz.html">Iluminación</a>, <a href="fisica.html">Física</a>, <a href="movimiento.html">Movimiento</a>, <a href="loops.html">Gameplay loops</a> y <a href="mecanicas.html">Mecánicas</a> son teoría general con sus propias fuentes (enlazadas en cada página) y <a href="incrementales.html">Incrementales</a> tiene investigación propia con 35 fuentes; no se presentan como contenido de los manuales. Además, como verificación propia: los 11 scripts GDScript de la guía compilan con <strong>Godot 4.8 headless</strong> (<code>--check-only</code>), y las 33 demos y la UI pasan las pruebas de humo en Chromium (<code>tests/smoke2.js</code> y <code>tests/smoke-manual.js</code>).</p>
+  </div>
+</section>
+
+<section class="chapter" id="val-hallazgos">
+  <div class="chapter-head">
+    <div class="chapter-kicker val">Resultado</div>
+    <h2>Informe del agente revisor</h2>
+    <p class="chapter-lead">Resumen de la revisión independiente y de su revalidación. La versión íntegra —con evidencia literal, líneas, comprobaciones que pasaron y limitaciones— está en <a href="research/validacion.md"><code>research/validacion.md</code></a> (229+ líneas, secciones §1-§6).</p>
+  </div>
+
+  <div class="kv-grid">
+    <div class="kv"><b>NO APTA → APTA</b>veredicto tras 2 rondas</div>
+    <div class="kv"><b>21 / 21</b>hallazgos corregidos</div>
+    <div class="kv"><b>4 · 5 · 12</b>críticos · mayores · menores</div>
+    <div class="kv"><b>≥85</b>comprobaciones superadas</div>
+    <div class="kv"><b>0</b>pendientes de exactitud o código</div>
+  </div>
+
+  <div class="subhead">Hallazgos críticos y mayores (todos corregidos)</div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Sev.</th><th>Página</th><th>Hallazgo del revisor</th><th>Corrección aplicada</th><th>Estado</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><span class="badge fix">CRÍTICO</span></td><td>PICO-8</td>
+          <td>Seis carts descargables usaban <code>btn(1)-btn(0)</code>; en PICO-8 <code>btn()</code> devuelve booleanos y restarlos lanza un error en el primer <code>_update</code>.</td>
+          <td>Cambiado a <code>(btn(1) and 1 or 0)-(btn(0) and 1 or 0)</code> (y análogos) en los 6 snippets; verificado en los <code>.p8</code> descargados.</td>
+          <td><span class="badge ok">corregido</span></td>
+        </tr>
+        <tr>
+          <td><span class="badge fix">CRÍTICO</span></td><td>PICO-8</td>
+          <td>Las tablas <code>dia</code>/<code>tarde</code>/<code>noche</code> estaban escritas 0-based; <code>pal(tabla,1)</code> exige <code>{c1,…,c15,c0}</code>, así que todos los colores se desplazaban un índice.</td>
+          <td>Tablas giradas a 1-based con el color 0 al final, tanto en la receta de paleta como en <code>luz_paleta.lua</code>; comentarios ajustados.</td>
+          <td><span class="badge ok">corregido</span></td>
+        </tr>
+        <tr>
+          <td><span class="badge fix">CRÍTICO</span></td><td>PICO-8</td>
+          <td>El halo de <code>fillp</code> usaba <code>fillp(p25) circfill(…,0)</code> sin el bit de transparencia: pintaba discos negros sólidos. Además la densidad acumulada es ~91%, no 97%.</td>
+          <td><code>fillp(p25+0.5) circfill(64,64,34,10)</code> (y p50/p75) con el bit <code>0b0.1</code>; texto corregido a «25% → ~62% → ~91% → sólido».</td>
+          <td><span class="badge ok">corregido</span></td>
+        </tr>
+        <tr>
+          <td><span class="badge fix">CRÍTICO</span></td><td>Zine</td>
+          <td>El cart de corrutinas llamaba a <code>cocreate(move)</code> antes de definir <code>move</code>: en Lua 5.2 <code>move</code> es <code>nil</code> y el cart falla al arrancar.</td>
+          <td><code>c_move=cocreate(move)</code> movido a <code>function _init()</code>, como en el cart original del zine (p. 57).</td>
+          <td><span class="badge ok">corregido</span></td>
+        </tr>
+        <tr>
+          <td><span class="badge warn">MAYOR</span></td><td>PICO-8</td>
+          <td>El salto con <code>btnp(4)</code> prometía no rebotar, pero la auto-repetición (15/4 frames) recarga el buffer en el aire y provoca otro salto al aterrizar.</td>
+          <td>Implementado flanco de subida con estado: <code>down and not p.prev_down</code>, guardado en <code>p.prev_down</code>; textos de la receta y de <code>btnp</code> actualizados.</td>
+          <td><span class="badge ok">corregido</span></td>
+        </tr>
+        <tr>
+          <td><span class="badge warn">MAYOR</span></td><td>PICO-8 / Zine</td>
+          <td>Sonidos del Lander atribuidos al zine con ganar/perder intercambiados; el motor del zine usa <code>sfx(0)</code>, no <code>sfx(3,2)</code>.</td>
+          <td>Comentario y ejemplo corregidos: <code>sfx(0)</code> saltar, <code>sfx(1)</code> chocar, <code>sfx(1)</code> ganar, <code>sfx(2)</code> perder; motor <code>if btn(2) then sfx(0) end</code> y <code>sfx(0,2)</code> como ejemplo de canal fijo.</td>
+          <td><span class="badge ok">corregido</span></td>
+        </tr>
+        <tr>
+          <td><span class="badge warn">MAYOR</span></td><td>Zine</td>
+          <td>El cart <code>gameloop.p8.png</code> sí incluye el sprite 1, aunque la página decía que no venía la hoja.</td>
+          <td>Texto corregido: el cart original ya lo incluye; el consejo de dibujar el sprite aplica a quien teclea desde el PDF.</td>
+          <td><span class="badge ok">corregido</span></td>
+        </tr>
+        <tr>
+          <td><span class="badge warn">MAYOR</span></td><td>Zine</td>
+          <td>A los paneles de Cave Diver les faltaba <code>_init()</code> y los mensajes de game over; el <code>_draw</code> no coincidía con el texto ni con <code>cave7</code>.</td>
+          <td>Añadido <code>_init()</code> (game_over=false, make_cave(), make_player()) y los textos <code>game over!</code>, <code>your score:</code>, <code>press× to play again!</code>; nota de extractos.</td>
+          <td><span class="badge ok">corregido</span></td>
+        </tr>
+        <tr>
+          <td><span class="badge warn">MAYOR</span></td><td>Zine</td>
+          <td>Los paneles de Lander omitían <code>game_over</code>, <code>win</code> y <code>make_ground()</code> en <code>_init</code>; no eran ejecutables tal cual.</td>
+          <td><code>_init</code> del zine completado: <code>game_over=false</code>, <code>win=false</code>, <code>g=0.025</code>, <code>make_player()</code>, <code>make_ground()</code>.</td>
+          <td><span class="badge ok">corregido</span></td>
+        </tr>
+        <tr>
+          <td><span class="badge warn">MAYOR</span></td><td>Zine</td>
+          <td><code>estados.lua</code> usaba <code>btnp(5)</code> (X) para el game over cuando el zine usa 🅾️ (botón 4) en las tres transiciones.</td>
+          <td><code>btnp(5)</code> → <code>btnp(4)</code> y comentario «O: game over».</td>
+          <td><span class="badge ok">corregido</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="subhead">Hallazgos menores (12, todos corregidos)</div>
+  <div class="table-wrap">
+    <table class="mini-table">
+      <thead><tr><th>Página</th><th>Hallazgo</th><th>Corrección</th></tr></thead>
+      <tbody>
+        <tr><td>PICO-8</td><td><code>stat(46..56)</code> dejaba fuera <code>stat(57)</code> (música sonando).</td><td>Cambiado a <code>stat(46..57)</code> con el desglose.</td></tr>
+        <tr><td>PICO-8</td><td><code>p8-shoot</code> decía que <code>btnp</code> da un disparo por pulsación y sugería cambiar a <code>btn(4)</code> para fuego continuo.</td><td>Explicado que <code>btnp</code> auto-repite (15/4) y que el cooldown fija la cadencia; el flanco con estado es para un disparo por pulsación.</td></tr>
+        <tr><td>PICO-8</td><td>Frase contradictoria sobre «no tener <code>print</code>» de Lua.</td><td>Reformulada: no hay librería estándar de Lua; se usan las funciones propias de PICO-8.</td></tr>
+        <tr><td>PICO-8</td><td>«Coste cero de CPU» / «gratuito» no respaldado por el manual.</td><td>«Coste muy bajo», «recoloreado de salida muy barato»; el manual no promete coste cero.</td></tr>
+        <tr><td>PICO-8</td><td>Se sugería que <code>255</code> desactiva la repetición también en <code>0x5f5d</code>.</td><td>Aclarado: <code>poke(0x5f5c,255)</code> = sin repetición; <code>0x5f5d</code> = retardo entre repeticiones.</td></tr>
+        <tr><td>PICO-8</td><td>«cuesta un token» para <code>sfx(0)</code>.</td><td>«muy pocos tokens (3 en <code>sfx(0)</code>)».</td></tr>
+        <tr><td>Zine</td><td>Pill «16 recetas» no verificable en el zine.</td><td>«6 recetas» (las de la propia página).</td></tr>
+        <tr><td>Zine</td><td>Afirmación no respaldada «a 60 partículas se nota en CPU».</td><td>Sustituida por «mide con <code>stat(1)</code> antes de optimizar».</td></tr>
+        <tr><td>Godot</td><td>Demo de flash «0,28 s como el Tween» frente a <code>flash_duration = 0.15</code>.</td><td>Demo JS y texto unificados a 0,15 s.</td></tr>
+        <tr><td>Godot</td><td>«post-proceso aditivo» sobre la luz 2D.</td><td>«añade iluminación aditiva sobre el lienzo».</td></tr>
+        <tr><td>Luz (fuera de alcance inicial)</td><td>Reformulaciones análogas de «post-proceso» y «coste cero».</td><td>Ajustadas también en <code>luz.html</code>.</td></tr>
+        <tr><td>Zine</td><td>«press x» frente al <code>press×</code> original de <code>cave7</code>.</td><td>Cambiado a <code>press× to play again!</code>.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout tip">
+    <span class="ct">Veredicto final del agente revisor</span>
+    <p><strong>APTA.</strong> Segunda pasada: 21/21 hallazgos corregidos, 0 parciales, 0 pendientes. Las dos observaciones finales (<code>sfx(0, 2)</code> para el canal fijo del motor y <code>press×</code>) quedaron cerradas en la última ronda. El informe completo con evidencia literal y las comprobaciones que pasaron está en <a href="research/validacion.md"><code>research/validacion.md</code></a> (§1-§6).</p>
+  </div>
+
+  <div class="subhead">Cobertura: comprobaciones que pasaron (resumen)</div>
+  <div class="grid-cards">
+    <div class="card">
+      <div class="card-kicker">PICO-8 · ≥25 OK</div>
+      <h3>Lo que se verificó</h3>
+      <ul style="font-size:13px;color:var(--muted);padding-left:1.1em;margin:0">
+        <li>Especificaciones, callbacks y caída a 15 fps con dos <code>_update</code>.</li>
+        <li>Punto fijo 16:16, <code>cls</code> vs <code>reset</code>, paletas (dibujo/pantalla/secundaria).</li>
+        <li>Botones, bitfield, <code>btnp</code> 15/4, modo devkit y <code>stat</code>.</li>
+        <li>Sprites, <code>map()</code>/<code>mget</code>, <code>fillp</code> y paleta secundaria.</li>
+        <li><code>sfx</code>/<code>music</code>, tablas, quirks de números y límites de tokens.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-kicker">Zine · ≥28 OK</div>
+      <h3>Lo que se verificó</h3>
+      <ul style="font-size:13px;color:var(--muted);padding-left:1.1em;margin:0">
+        <li>Estructura, paginación y los 25 carts decodificados.</li>
+        <li>Game loop, Cave Diver (física, cueva, colisión, reinicio y textos).</li>
+        <li>Lander (gravedad, empuje, límites, estrellas, terreno, aterrizaje, SFX).</li>
+        <li>Tablas de tablas, partículas, estados y corrutinas.</li>
+        <li>Publicación (BBS, HTML, itch.io) y límites del alcance del zine.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-kicker">Godot · 32 OK</div>
+      <h3>Lo que se verificó</h3>
+      <ul style="font-size:13px;color:var(--muted);padding-left:1.1em;margin:0">
+        <li>Escena, <code>_ready</code>/<code>_process</code>/<code>_physics_process</code>, step 60 Hz.</li>
+        <li><code>CharacterBody2D</code>, <code>get_vector</code>, <code>move_and_slide</code>, gravedad.</li>
+        <li>InputMap, propagación de input, <code>Area2D</code>, raycasts, capas.</li>
+        <li>Luces 2D, blend modes (ADD/SUB/MIX), oclusores, shaders <code>canvas_item</code>.</li>
+        <li><code>Tween</code>, <code>Camera2D</code>, buenas prácticas y gotchas.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="callout warn">
+    <span class="ct">Limitaciones declaradas por el revisor</span>
+    <p>El agente revisor no ejecutó PICO-8 ni Godot: los errores de runtime de Lua se deducen de la semántica de Lua 5.2, del manual v0.2.7 y de la wiki/hilo de Lexaloffle; Godot se contrastó contra <code>godot-docs master</code> (puede incluir APIs posteriores a 4.0). No verificó visualmente los sprites del PDF (decodificó los <code>.p8.png</code> con script para el <code>__gfx__</code>) ni ejecutó las demos JS (verificadas aparte por nuestras pruebas de humo en Chromium). Algunas afirmaciones no explícitas del manual (<code>fillp</code> anclado a pantalla, bit 0 del botón izquierdo de <code>stat(34)</code>) se listan como OK-NOTA. El código GDScript de la guía sí se compiló después con Godot 4.8 <code>--check-only</code> (11/11 OK).</p>
+  </div>
+</section>
+
+<section class="chapter" id="val-fuentes">
+  <div class="chapter-head">
+    <div class="chapter-kicker val">Fuentes</div>
+    <h2>Fuentes originales y reproducibilidad</h2>
+    <p class="chapter-lead">Todo lo que el agente revisor contrastó está en el repositorio o enlazado desde aquí.</p>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Fuente</th><th>Versión / fecha</th><th>Dónde se usa</th><th>Acceso</th></tr></thead>
+      <tbody>
+        <tr><td><strong>PICO-8 User Manual</strong></td><td>v0.2.7 · Joseph White (zep), Lexaloffle</td><td><a href="pico8.html">PICO-8</a>, <a href="zine.html">Zine</a></td><td><a href="https://www.lexaloffle.com/dl/docs/pico-8_manual.html">lexaloffle.com</a> · digest en <code>research/pico8.md</code></td></tr>
+        <tr><td><strong>godot-docs</strong></td><td>rama <code>master</code> (consultada dic. 2026)</td><td><a href="godot.html">Godot 4</a>, páginas de luz/física/movimiento</td><td><a href="https://github.com/godotengine/godot-docs/tree/master/tutorials">github.com/godotengine/godot-docs</a> · digest en <code>research/godot.md</code></td></tr>
+        <tr><td><strong>Game Development with PICO-8 — Issue 1</strong></td><td>MBoffin (Dylan Bennett), 2017 · 72 pp. + 25 carts</td><td><a href="zine.html">Zine</a></td><td><a href="https://mboffin.itch.io/gamedev-with-pico-8-issue1">mboffin.itch.io</a> · PDF y carts decodificados en <code>research/zine/</code></td></tr>
+        <tr><td><strong>Teoría de diseño y juegos</strong></td><td>MDA (2004), Cook (2007/2012), Nystrom, Meier (GDC 2012), GameDesign.gg, Machinations, BGG</td><td><a href="loops.html">Loops</a>, <a href="mecanicas.html">Mecánicas</a></td><td>enlaces en cada página · síntesis en <code>research/diseno.md</code></td></tr>
+        <tr><td><strong>Incrementales</strong></td><td>35 fuentes (Wikipedia, Steam, sitios oficiales, wikis comunitarias), cerrada dic. 2026</td><td><a href="incrementales.html">Incrementales</a></td><td>lista completa en la página y en <code>research/incrementales.md</code></td></tr>
+        <tr><td><strong>Informe de validación</strong></td><td>2 rondas · 2026-12-25 · agente revisor independiente</td><td>Esta página</td><td><a href="research/validacion.md"><code>research/validacion.md</code></a> (§1-§6)</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="callout tip">
+    <span class="ct">Reproducir la revisión</span>
+    <p>Si quieres repetir o ampliar la validación, pide a un agente nuevo que lea <code>research/validacion.md</code>, las tres páginas y los digests, y que registre cada discrepancia con severidad. La regla de oro: <strong>ninguna afirmación sin fuente; nada atribuido al zine que no esté en el PDF/carts; el código descargable debe ser ejecutable</strong>. Para el código: <code>tests/smoke-manual.js</code> y <code>tests/smoke2.js</code> ejecutados en Chromium; para GDScript, <code>godot --headless --check-only</code>.</p>
+  </div>
+</section>
