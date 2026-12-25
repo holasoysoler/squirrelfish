@@ -126,10 +126,98 @@
     });
   }
 
+  /* ---------- comparativa Unity vs Godot ---------- */
+  function initCompare() {
+    $$('[data-compare]').forEach((widget) => {
+      const bars = {};
+      $$('[data-cmp]', widget).forEach((bar) => {
+        bars[bar.dataset.cmp] = bar;
+        $$('.filter-btn', bar).forEach((btn) => {
+          btn.addEventListener('click', () => {
+            $$('.filter-btn', bar).forEach((b) => b.classList.toggle('active', b === btn));
+            bar.dataset.value = btn.dataset.cmpVal;
+            render();
+          });
+        });
+        const active = bar.querySelector('.filter-btn.active') || bar.querySelector('.filter-btn');
+        if (active) bar.dataset.value = active.dataset.cmpVal;
+      });
+      const out = widget.querySelector('[data-cmp-out]');
+      if (!out) return;
+
+      const label = (key) => {
+        const bar = bars[key];
+        if (!bar) return '';
+        const active = bar.querySelector('.filter-btn.active') || bar.querySelector('.filter-btn');
+        return active ? active.textContent.trim() : '';
+      };
+
+      const render = () => {
+        const scope = bars.scope?.dataset.value || '2d';
+        const target = bars.target?.dataset.value || 'pc';
+        const team = bars.team?.dataset.value || 'solo';
+        const priority = bars.priority?.dataset.value || 'open';
+        const score = { unity: 0, godot: 0 };
+        const add = (who, n) => { score[who] += n; };
+
+        if (scope === '2d') add('godot', 2);
+        if (scope === '3d-small') add('godot', 1);
+        if (scope === '3d-large') add('unity', 3);
+        if (target === 'mobile') add('unity', 5);
+        if (target === 'console') add('unity', 5);
+        if (target === 'web') add('godot', 1);
+        if (team === 'solo') add('godot', 1);
+        if (team === 'studio') add('unity', 1);
+        if (priority === 'open') add('godot', 2);
+        if (priority === 'ecosystem') add('unity', 3);
+        if (priority === 'perf') add('unity', 2);
+        if (priority === 'learn') add('godot', 1);
+
+        const winner = score.godot > score.unity ? 'godot' : score.unity > score.godot ? 'unity' : 'tie';
+        const reasons = [];
+        if (scope === '2d') reasons.push('El 2D es el terreno más directo de Godot 4: nodos 2D, <code>TileMapLayer</code>, física 2D y luces 2D sin arrastrar conceptos 3D.');
+        if (scope === '3d-small') reasons.push('Godot 4 puede 3D indie de scope controlado; Road to Vostok es el caso de referencia.');
+        if (scope === '3d-large') reasons.push('Para 3D grande, Unity o Unreal tienen más ecosistema, herramientas y casos de producción.');
+        if (target === 'mobile') reasons.push('En móvil F2P, Unity integra ads, IAP, analytics y SDKs con mucha menos fricción.');
+        if (target === 'console') reasons.push('Las consolas siguen necesitando en Unity un soporte oficial y pipelines rodados; en Godot suele requerir portadora o trabajo propio.');
+        if (target === 'web') reasons.push('Godot exporta a web y es ligero; Unity también, pero con más peso y dependencias.');
+        if (team === 'solo') reasons.push('Un solo dev gana con un editor ligero y control total; Godot reduce fricción y coste.');
+        if (team === 'studio') reasons.push('Un estudio grande gana con el mercado laboral, el soporte y el ecosistema de Unity.');
+        if (priority === 'open') reasons.push('La licencia MIT de Godot elimina royalties, splash obligatorio y riesgo de cambios de reglas.');
+        if (priority === 'ecosystem') reasons.push('El Asset Store, los plugins y la comunidad de Unity ahorran horas de producción.');
+        if (priority === 'perf') reasons.push('Para rendimiento y escala masiva, Unity tiene más camino recorrido con C#/DOTS; Godot cubre bien juegos pequeños con C#/GDExtension.');
+        if (priority === 'learn') reasons.push('Godot es más ligero y directo para empezar; Unity tiene más tutoriales y ofertas laborales.');
+        if (scope === '3d-small' && target === 'pc' && team === 'solo' && priority === 'open') {
+          reasons.push('Es exactamente el perfil de <strong>Road to Vostok</strong>: 3D indie, PC-first, solo dev y prioridad a licencia abierta. Tardó ~615 horas en portar desde Unity.');
+        }
+
+        const title = winner === 'godot' ? 'Godot 4' : winner === 'unity' ? 'Unity' : 'Empate técnico';
+        const tag = winner === 'godot'
+          ? '<span class="mda-tag" style="border-color:var(--godot);color:var(--godot)">Godot 4</span>'
+          : winner === 'unity'
+            ? '<span class="mda-tag" style="border-color:var(--pico);color:var(--pico)">Unity</span>'
+            : '<span class="mda-tag">Godot 4</span><span class="mda-tag">Unity</span>';
+        const summary = winner === 'godot'
+          ? 'Tu combinación empuja hacia Godot 4. Revisa igualmente el soporte de consolas/móvil si lo necesitas más adelante.'
+          : winner === 'unity'
+            ? 'Tu combinación empuja hacia Unity. Si el riesgo de licencia te preocupa, valora Godot 4 para un proyecto futuro o de scope más pequeño.'
+            : 'No hay una ventaja clara: elige por el ecosistema que ya conoces y por la plataforma que más te importa.';
+
+        out.innerHTML =
+          `<h4>Recomendación</h4><div class="cmp-score">${tag}<span class="mda-tag">Godot ${score.godot}</span><span class="mda-tag">Unity ${score.unity}</span></div>` +
+          `<p><strong>${title}.</strong> ${summary}</p>` +
+          `<h4>Por qué</h4><ul class="cmp-list">${reasons.map((r) => `<li>${r}</li>`).join('')}</ul>` +
+          `<p class="small dim">Perfil: ${label('scope')} · ${label('target')} · ${label('team')} · ${label('priority')}.</p>`;
+      };
+      render();
+    });
+  }
+
   function init() {
     initTabs();
     initFilters();
     initMDA();
+    initCompare();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

@@ -158,6 +158,21 @@ const PAGES = [
     ],
   },
   {
+    id: 'comparativa', file: 'comparativa.html', label: 'Unity vs Godot 4', title: 'Unity vs Godot 4 · Guía de Game Dev',
+    desc: 'Comparativa honesta de Unity y Godot 4 por ejes: licencia, lenguaje, 2D, 3D, móvil, consolas, ecosistema, rendimiento y mercado laboral. Incluye selector de proyecto y el caso Road to Vostok, un FPS 3D de un solo desarrollador que pasó de Unity a Godot 4.',
+    content: 'comparativa', js: [],
+    anchors: [
+      A('comparativa', 'Unity vs Godot 4'),
+      A('cmp-veredicto', 'Veredicto'),
+      A('cmp-tabla', 'Tabla por ejes'),
+      A('cmp-selector', 'Selector de proyecto', true),
+      A('cmp-vostok', 'Caso Road to Vostok'),
+      A('cmp-elegir', 'Guía por proyecto'),
+      A('cmp-migrar', 'Cambiar de motor'),
+      A('cmp-fuentes', 'Fuentes'),
+    ],
+  },
+  {
     id: 'zine', file: 'zine.html', label: 'Zine MBoffin', title: 'Zine MBoffin · Guía de Game Dev',
     desc: 'Resumen del zine Game Development with PICO-8 — Issue 1 de MBoffin: bucle, Cave Diver, Lunar Lander jugable, tablas, partículas, estados, corrutinas y publicación.',
     content: 'zine', js: ['engine', 'demos-pico'],
@@ -215,6 +230,7 @@ const NAV = [
     label: 'Manuales y zine', dot: 'pico', items: [
       { label: 'PICO-8 · manual', href: 'pico8.html', page: 'pico8', play: true },
       { label: 'Godot 4 · tutoriales', href: 'godot.html', page: 'godot', play: true },
+      { label: 'Unity vs Godot 4', href: 'comparativa.html', page: 'comparativa' },
       { label: 'Zine · MBoffin', href: 'zine.html', page: 'zine', play: true },
     ],
   },

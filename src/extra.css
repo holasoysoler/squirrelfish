@@ -232,6 +232,18 @@
 .mini-table { font-size: 12.5px; }
 .mini-table th, .mini-table td { padding: 6px 8px; }
 
+/* comparativa de motores */
+.cmp-group { margin-bottom: 12px; }
+.cmp-label { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--dim); }
+.cmp-group .filter-bar { margin: 5px 0 0; }
+.cmp-score { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0 9px; }
+.cmp-score .mda-tag { font-size: 11px; }
+.cmp-out p { margin: 0 0 7px; }
+.cmp-out p:last-child { margin-bottom: 0; }
+.cmp-list { margin: 0; padding-left: 18px; font-size: 12.8px; }
+.cmp-list li { margin: 3px 0; }
+#cmp-vostok .rank-card .game-shot { max-width: 680px; }
+
 /* validación */
 .check-item { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 8px; margin: 8px 0; font-size: 13.5px; color: var(--muted); }
 .check-item .ck { color: var(--green); font-weight: 700; }

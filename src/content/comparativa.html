@@ -1,0 +1,266 @@
+<section class="page-hero" id="comparativa" style="--page-accent: var(--godot)">
+  <div class="crumb"><a href="index.html">Guía</a> / Motores · Unity vs Godot 4</div>
+  <h1>Unity vs <em>Godot 4</em></h1>
+  <p class="lead">La comparativa honesta: no cuál es «mejor» en abstracto, sino qué te da cada motor según el tipo de juego, el equipo, la plataforma y el riesgo de licencia. Incluye una tabla por ejes, un selector de proyecto y el <a href="#cmp-vostok">caso Road to Vostok</a>: un FPS 3D de un solo desarrollador que pasó de Unity a Godot 4.</p>
+  <div class="steps-pill">
+    <span><b>2</b> motores</span><span><b>10</b> ejes comparados</span><span><b>3D</b> caso real</span><span><b>MIT</b> vs licencia propietaria</span><span><b>selector</b> interactivo</span>
+  </div>
+</section>
+
+<div class="callout tip">
+  <span class="ct">Respuesta corta</span>
+  <p><strong>Godot 4</strong> gana en 2D, apertura, coste cero y control del motor. <strong>Unity</strong> gana en ecosistema, móvil comercial, consolas, 3D con muchos assets y mercado laboral. <strong>Godot 4 sí sirve para 3D</strong> — Road to Vostok es la prueba —, pero el 3D grande, las consolas y el móvil con SDKs siguen siendo terreno de Unity o Unreal.</p>
+</div>
+
+<!-- ===================================================== cmp-veredicto -->
+<article class="recipe godot" id="cmp-veredicto">
+  <div class="recipe-head">
+    <div class="recipe-title-row"><span class="tag plain">Veredicto</span><h3>Qué significa «mejor» en cada caso</h3></div>
+    <p class="recipe-lead">Un motor no se elige por una feature aislada: se elige por el coste total de terminar y mantener el juego durante años. Ahí pesan la licencia, el ecosistema, la plataforma objetivo y las horas que ya tienes invertidas.</p>
+  </div>
+  <div class="grid-cards" style="grid-template-columns: repeat(auto-fit, minmax(250px, 1fr))">
+    <div class="card">
+      <div class="card-kicker" style="color:var(--godot)">Elige Godot 4 si…</div>
+      <ul>
+        <li>Haces <strong>2D</strong> o un 3D indie de scope controlado.</li>
+        <li>Quieres licencia <strong>MIT</strong>, sin royalties ni splash obligatorio.</li>
+        <li>Valoras <strong>control</strong>: puedes leer y modificar el motor.</li>
+        <li>Tu plataforma principal es <strong>PC</strong>; consolas, más adelante.</li>
+        <li>Prefieres un editor ligero y un proyecto de texto fácil de versionar.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-kicker" style="color:var(--pico)">Elige Unity si…</div>
+      <ul>
+        <li>Tu negocio es <strong>móvil F2P</strong> con ads, IAP y analytics.</li>
+        <li>Necesitas <strong>consolas</strong> con soporte oficial y pipelines rodados.</li>
+        <li>Haces <strong>3D</strong> con muchos assets, plugins y herramientas de terceros.</li>
+        <li>Quieres contratar rápido gente que ya conozca el motor.</li>
+        <li>El <strong>Asset Store</strong> y los tutoriales te ahorran semanas.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-kicker" style="color:var(--zine)">Elige Unreal si…</div>
+      <ul>
+        <li>Buscas <strong>3D de alto nivel</strong> y gran escala visual.</li>
+        <li>Tu equipo ya domina C++ y el pipeline de Unreal.</li>
+        <li>El rendimiento y la fidelidad gráfica son el criterio principal.</li>
+        <li>No te importa un editor más pesado y un ecosistema más cerrado.</li>
+      </ul>
+    </div>
+  </div>
+</article>
+
+<!-- ===================================================== cmp-tabla -->
+<article class="recipe godot" id="cmp-tabla">
+  <div class="recipe-head">
+    <div class="recipe-title-row"><span class="tag plain">Comparativa</span><h3>Unity vs Godot 4, eje por eje</h3></div>
+    <p class="recipe-lead">Sin fanatismo: «empate» también es una respuesta. La última columna es la consecuencia práctica para decidir.</p>
+  </div>
+  <div class="table-wrap">
+    <table class="mini-table">
+      <thead><tr><th>Eje</th><th>Unity</th><th>Godot 4</th><th>Qué implica</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Licencia</strong></td><td>Propietaria; gratis con límites de ingresos/financiación y condiciones que han cambiado varias veces.</td><td>MIT: sin royalties, sin splash obligatorio, sin límites.</td><td>Para proyectos largos, el riesgo de que cambien las reglas pesa más que una feature.</td></tr>
+        <tr><td><strong>Lenguaje</strong></td><td>C# y herramientas visuales; gran ecosistema .NET.</td><td>GDScript (tipo Python, muy integrado), C# y C++ vía GDExtension.</td><td>GDScript acelera prototipos; C#/C++ cubren rendimiento y código existente.</td></tr>
+        <tr><td><strong>2D</strong></td><td>Funciona, pero arrastra conceptos 3D (cámaras, coordenadas, prefabs).</td><td>Muy directo: nodos 2D, <code>TileMapLayer</code>, física 2D, luces 2D, señales.</td><td>Para 2D pequeño/mediano, Godot suele ser más limpio y rápido de arrancar.</td></tr>
+        <tr><td><strong>3D</strong></td><td>Más maduro, más assets, más plugins y más casos de producción.</td><td>Godot 4 mejoró mucho (Forward+, Mobile, Compatibility), pero tiene menos ecosistema 3D.</td><td>Godot puede 3D; Unity/Unreal tienen más rodaje en 3D grande.</td></tr>
+        <tr><td><strong>Ecosistema</strong></td><td>Asset Store enorme, tutoriales, plugins, respuestas, freelancers.</td><td>Más pequeño, pero crece rápido; mucho asset/tutorial en itch, GitHub y la comunidad.</td><td>El ecosistema ahorra horas; es el mayor argumento de Unity.</td></tr>
+        <tr><td><strong>Móvil</strong></td><td>Estándar de facto; ads, IAP, analytics y SDKs bien integrados.</td><td>Exporta a móvil, pero integrar SDKs de terceros suele requerir más trabajo manual.</td><td>Si vives de F2P móvil, Unity sigue siendo la apuesta segura.</td></tr>
+        <tr><td><strong>Consolas</strong></td><td>Soporte oficial y rodado para Switch/PS/Xbox.</td><td>Requiere portadora externa o trabajo propio; no es «exportar y listo».</td><td>Para consolas, Godot aún no es la ruta de mínima fricción.</td></tr>
+        <tr><td><strong>Iteración</strong></td><td>Editor pesado, pero con Inspector, Prefabs, Timeline, Animator, Shader Graph.</td><td>Editor ligero, escenas de texto, arranque rápido, muy cómodo para prototipos y jams.</td><td>Godot acelera el ciclo corto; Unity ofrece más herramientas integradas para producción.</td></tr>
+        <tr><td><strong>Rendimiento</strong></td><td>C# + DOTS/ECS para escalar mucho; buen rendimiento general.</td><td>GDScript es más lento que C# para lógica intensiva; C#/GDExtension lo acercan.</td><td>Para simulación masiva, Unity tiene más camino recorrido; para juegos pequeños, ambos sobran.</td></tr>
+        <tr><td><strong>Control y transparencia</strong></td><td>Motor cerrado; dependes de la hoja de ruta y licencia de Unity.</td><td>Abierto; puedes auditar, parchear y adaptar el motor.</td><td>Clave para proyectos de años, modding o requisitos técnicos propios.</td></tr>
+        <tr><td><strong>Comunidad y empleo</strong></td><td>Mucha más oferta laboral y más gente que lo conoce.</td><td>Comunidad creciente, fuerte en indie, 2D, jams y educación; menos ofertas que Unity.</td><td>Si necesitas contratar o trabajar en estudios, Unity abre más puertas.</td></tr>
+        <tr><td><strong>Estabilidad / upgrades</strong></td><td>Upgrades dolorosos, paquetes que se rompen, deuda técnica.</td><td>Godot 4 rompió compatibilidad con 3.x y aún hay cambios; conviene fijar versión.</td><td>Ninguno es gratis de actualizar: planifica el coste de mantenimiento.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="callout warn">
+    <span class="ct">Ojo con la licencia de Unity</span>
+    <p>Los términos de Unity han cambiado varias veces y la <em>Runtime Fee</em> de 2023 provocó una crisis de confianza. Antes de decidir, revisa la licencia vigente y el plan que te corresponde; no bases la decisión en un titular viejo.</p>
+  </div>
+</article>
+
+<!-- ===================================================== cmp-selector -->
+<article class="recipe godot" id="cmp-selector">
+  <div class="recipe-head">
+    <div class="recipe-title-row"><span class="tag plain">Interactivo</span><h3>¿Qué motor encaja con tu proyecto?</h3></div>
+    <p class="recipe-lead">Elige las cuatro variables y mira el veredicto. Es una heurística, no un oráculo: sirve para ordenar la discusión y para ver qué palanca pesa más en tu caso.</p>
+  </div>
+  <div class="recipe-body single">
+    <div class="mda-grid" data-compare>
+      <div>
+        <div class="cmp-group">
+          <div class="cmp-label">1 · Qué quieres hacer</div>
+          <div class="filter-bar" data-cmp="scope">
+            <button type="button" class="filter-btn active" data-cmp-val="2d">2D / pixel art</button>
+            <button type="button" class="filter-btn" data-cmp-val="3d-small">3D indie</button>
+            <button type="button" class="filter-btn" data-cmp-val="3d-large">3D grande / AAA</button>
+          </div>
+        </div>
+        <div class="cmp-group">
+          <div class="cmp-label">2 · Plataforma principal</div>
+          <div class="filter-bar" data-cmp="target">
+            <button type="button" class="filter-btn active" data-cmp-val="pc">PC / Steam</button>
+            <button type="button" class="filter-btn" data-cmp-val="mobile">Móvil F2P</button>
+            <button type="button" class="filter-btn" data-cmp-val="console">Consolas</button>
+            <button type="button" class="filter-btn" data-cmp-val="web">Web</button>
+          </div>
+        </div>
+        <div class="cmp-group">
+          <div class="cmp-label">3 · Equipo</div>
+          <div class="filter-bar" data-cmp="team">
+            <button type="button" class="filter-btn active" data-cmp-val="solo">Solo dev</button>
+            <button type="button" class="filter-btn" data-cmp-val="small">Equipo pequeño</button>
+            <button type="button" class="filter-btn" data-cmp-val="studio">Estudio grande</button>
+          </div>
+        </div>
+        <div class="cmp-group">
+          <div class="cmp-label">4 · Prioridad</div>
+          <div class="filter-bar" data-cmp="priority">
+            <button type="button" class="filter-btn active" data-cmp-val="open">Licencia abierta / control</button>
+            <button type="button" class="filter-btn" data-cmp-val="ecosystem">Ecosistema / assets</button>
+            <button type="button" class="filter-btn" data-cmp-val="perf">Rendimiento / escala</button>
+            <button type="button" class="filter-btn" data-cmp-val="learn">Facilidad para aprender</button>
+          </div>
+        </div>
+      </div>
+      <div class="mda-out" data-cmp-out>
+        <p class="mda-empty">Calculando recomendación…</p>
+      </div>
+    </div>
+  </div>
+  <div class="why">
+    <h4>Por qué esta heurística tiene sentido</h4>
+    <ul>
+      <li><strong>El tipo de proyecto manda:</strong> 2D o 3D de scope pequeño cambian el coste de herramientas y contenido; 3D grande empuja hacia motores con más pipeline.</li>
+      <li><strong>La plataforma decide el ecosistema:</strong> móvil F2P y consolas viven de SDKs y soporte oficial; PC indie puede permitirse más libertad.</li>
+      <li><strong>El equipo cambia la respuesta:</strong> un solo dev valora autonomía y velocidad; un estudio grande valora contratación, soporte y pipelines.</li>
+      <li><strong>La licencia es una feature de largo plazo:</strong> si el proyecto va a vivir años, la incertidumbre de un cambio de reglas es un coste real.</li>
+    </ul>
+  </div>
+</article>
+
+<!-- ===================================================== cmp-vostok -->
+<article class="recipe godot" id="cmp-vostok">
+  <div class="recipe-head">
+    <div class="recipe-title-row"><span class="tag plain">Caso real</span><h3>Road to Vostok: de Unity a Godot 4 en un FPS 3D</h3></div>
+    <p class="recipe-lead">El contraejemplo que corrige el mito de «Godot solo es para 2D». Un FPS de supervivencia 3D, realista y hardcore, hecho por un solo desarrollador en Godot 4. Es la mejor prueba de que el techo de Godot en 3D es más alto de lo que sugiere su fama.</p>
+  </div>
+  <div class="recipe-body single">
+    <div class="rank-list">
+      <div class="rank-card">
+        <div class="rank-num">RtV</div>
+        <div class="rank-body">
+          <h3>Road to Vostok</h3>
+          <figure class="game-shot">
+            <img src="assets/comparativa/road-to-vostok.jpg" alt="Captura de Road to Vostok: FPS 3D de supervivencia en una zona fronteriza entre Finlandia y Rusia" loading="lazy">
+            <figcaption>Road to Vostok (2026). Captura de la tienda de Steam. <a href="https://store.steampowered.com/app/1963610/Road_to_Vostok/" target="_blank" rel="noopener">Ver ficha</a></figcaption>
+          </figure>
+          <div class="rank-meta">
+            <span>Antti Leinonen / Road to Vostok Ltd.</span><span>Finlandia</span><span>solo dev + contratos puntuales</span><span>PC (Windows/Linux)</span>
+          </div>
+          <p class="tech-line"><b>Hecho con:</b> Godot 4 (MIT). <b>Antes:</b> Unity. <b>Género:</b> FPS de supervivencia hardcore 3D, single-player.</p>
+          <div class="loop-line"><b>La decisión</b> En septiembre de 2023, tras el anuncio de la Unity Runtime Fee, Antti decidió migrar el proyecto a Godot. La migración se completó en unas 615 horas de trabajo y el proyecto quedó 100 % portado. Road to Vostok entró en Early Access en Steam el 7 de abril de 2026.</div>
+          <div class="loop-line"><b>Por qué Godot</b> La FAQ oficial lo explica sin rodeos: <em>«Road to Vostok uses free and open-source Godot Engine. Godot is chosen for this project since it provides long-term development stability and unlimited customization thanks to its open-source MIT license.»</em></div>
+          <div class="kv-grid">
+            <div class="kv"><b>615 h</b>coste del port Unity → Godot</div>
+            <div class="kv"><b>7 abr 2026</b>Early Access en Steam</div>
+            <div class="kv"><b>PC</b>Windows y Linux primero</div>
+            <div class="kv"><b>1.0</b>consolas después del lanzamiento completo</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="timeline">
+      <li><b>2022</b> Antti trabaja a tiempo completo en Road to Vostok; el proyecto nace en Unity.</li>
+      <li><b>sep 2023</b> Unity anuncia la <em>Runtime Fee</em>; se tambalea la confianza en la licencia.</li>
+      <li><b>nov 2023</b> Anuncia el cambio a Godot. Reconoce que conoce las limitaciones de Godot y aun así lo elige.</li>
+      <li><b>2024</b> El port se completa tras ~615 horas; sigue puliendo el FPS en Godot.</li>
+      <li><b>7 abr 2026</b> Road to Vostok entra en Early Access en Steam (PC), con buen arranque de jugadores.</li>
+    </div>
+
+    <div class="why">
+      <h4>Qué enseña este caso</h4>
+      <ul>
+        <li><strong>Godot 4 puede hacer 3D comercial:</strong> no es un motor «solo 2D». Road to Vostok es un FPS 3D realista en producción comercial.</li>
+        <li><strong>La licencia pesa como una feature:</strong> para un proyecto de años, la estabilidad a largo plazo y el control del motor pueden valer más que una herramienta concreta.</li>
+        <li><strong>El scope se adapta al motor:</strong> single-player, PC-first, sin multijugador, consolas solo después de 1.0. No está forzando a Godot a un pipeline para el que no está cómodo.</li>
+        <li><strong>El port tiene un precio:</strong> 615 horas no son gratis. Cambiar de motor a mitad de proyecto es una decisión cara y solo se justifica si el riesgo de quedarse es mayor.</li>
+      </ul>
+    </div>
+
+    <div class="callout info">
+      <span class="ct">Qué NO demuestra</span>
+      <p>Que Godot sea mejor que Unity para todo el mundo. Road to Vostok no es un AAA con cientos de personas, ni un juego móvil con SDKs, ni un lanzamiento simultáneo en consolas. Demuestra que <strong>Godot 4 es una opción seria para 3D indie con scope controlado</strong>, no que haya desaparecido la ventaja de ecosistema de Unity o Unreal.</p>
+    </div>
+  </div>
+</article>
+
+<!-- ===================================================== cmp-elegir -->
+<article class="recipe godot" id="cmp-elegir">
+  <div class="recipe-head">
+    <div class="recipe-title-row"><span class="tag plain">Decisión</span><h3>Guía rápida por tipo de proyecto</h3></div>
+    <p class="recipe-lead">Si tu caso cae en una de estas filas, empieza por la opción de la derecha y solo cámbiala si tienes una razón concreta.</p>
+  </div>
+  <div class="table-wrap">
+    <table class="mini-table">
+      <thead><tr><th>Proyecto</th><th>Primera opción</th><th>Por qué</th></tr></thead>
+      <tbody>
+        <tr><td>Juego 2D pequeño, jam o prototipo</td><td><strong>Godot 4</strong> (o PICO-8 si es jam)</td><td>Arranque rápido, 2D nativo, licencia abierta.</td></tr>
+        <tr><td>Indie 3D de scope controlado en PC</td><td><strong>Godot 4</strong></td><td>Ya hay casos comerciales; coste cero y control del motor.</td></tr>
+        <tr><td>Móvil F2P con ads/IAP</td><td><strong>Unity</strong></td><td>SDKs, analytics y monetización integrados; mercado laboral.</td></tr>
+        <tr><td>Consolas (Switch/PS/Xbox)</td><td><strong>Unity</strong> (o Unreal)</td><td>Soporte oficial y pipelines de exportación rodados.</td></tr>
+        <tr><td>3D grande con muchos assets y plugins</td><td><strong>Unity</strong> o <strong>Unreal</strong></td><td>Ecosistema 3D, herramientas y escala de producción.</td></tr>
+        <tr><td>Proyecto open source o modificable</td><td><strong>Godot 4</strong></td><td>MIT; puedes auditar, adaptar y redistribuir el motor.</td></tr>
+        <tr><td>Estudio que necesita contratar rápido</td><td><strong>Unity</strong></td><td>Más gente con experiencia y más ofertas en el mercado.</td></tr>
+        <tr><td>FPS/3D realista de un solo dev, PC-first</td><td><strong>Godot 4</strong></td><td>El caso Road to Vostok: scope controlado + licencia estable.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</article>
+
+<!-- ===================================================== cmp-migrar -->
+<article class="recipe godot" id="cmp-migrar">
+  <div class="recipe-head">
+    <div class="recipe-title-row"><span class="tag plain">Cambio de motor</span><h3>¿Merece la pena migrar de Unity a Godot?</h3></div>
+    <p class="recipe-lead">Road to Vostok lo hizo, pero pagó 615 horas. La pregunta correcta no es «¿es Godot mejor?», sino «¿el riesgo de quedarme en Unity es mayor que el coste de migrar?».</p>
+  </div>
+  <div class="why">
+    <h4>Checklist antes de migrar</h4>
+    <ul>
+      <li><strong>Motivo real:</strong> ¿licencia, coste, control técnico, consolas, rendimiento? Si es solo curiosidad, no migres a mitad de proyecto.</li>
+      <li><strong>Coste de port:</strong> scripts, shaders, assets, plugins, física, UI, guardado, builds. Multiplica por dos lo que crees.</li>
+      <li><strong>Plataformas:</strong> si necesitas consolas o SDKs móviles, Godot te va a costar más que Unity.</li>
+      <li><strong>Scope:</strong> si tu juego es 3D grande o multijugador con equipos, Godot aún tiene menos rodaje.</li>
+      <li><strong>Momento:</strong> migra antes de tener contenido masivo o comunidad; hacerlo en Early Access es mucho más caro.</li>
+      <li><strong>Licencia:</strong> si el riesgo de plataforma es la razón principal, Godot MIT es una respuesta válida y documentada.</li>
+    </ul>
+  </div>
+</article>
+
+<!-- ===================================================== cmp-fuentes -->
+<article class="recipe godot" id="cmp-fuentes">
+  <div class="recipe-head">
+    <div class="recipe-title-row"><span class="tag plain">Fuentes</span><h3>De dónde sale esta comparativa</h3></div>
+    <p class="recipe-lead">La comparativa es síntesis propia; los datos del caso Road to Vostok son de fuentes primarias y prensa especializada.</p>
+  </div>
+  <div class="why">
+    <h4>Fuentes del caso Road to Vostok</h4>
+    <ul>
+      <li><a href="https://roadtovostok.com/" target="_blank" rel="noopener">roadtovostok.com</a> — FAQ oficial: motor, licencia MIT, plataformas, fecha de Early Access y modelo de desarrollo.</li>
+      <li><a href="https://store.steampowered.com/app/1963610/Road_to_Vostok/" target="_blank" rel="noopener">Steam · Road to Vostok</a> — ficha, capturas y fecha de lanzamiento.</li>
+      <li><a href="https://www.pcgamer.com/hardcore-survival-shooter-road-to-vostok-is-looking-really-good-after-switching-engines-from-unity-to-godot" target="_blank" rel="noopener">PC Gamer</a> — port completo y ~615 horas de trabajo.</li>
+      <li><a href="https://www.patreon.com/roadtovostok/posts/dev-update-28-09-89970111" target="_blank" rel="noopener">Dev Update 28/09/2023</a> — el desarrollador reconoce las limitaciones de Godot y explica la decisión.</li>
+      <li><a href="https://automaton-media.com/articles/newsjp/20230929-266624/" target="_blank" rel="noopener">AUTOMATON</a> — contexto del cambio tras la Unity Runtime Fee.</li>
+    </ul>
+    <h4>Fuentes generales de la comparativa</h4>
+    <ul>
+      <li><a href="https://godotengine.org/license/" target="_blank" rel="noopener">Godot · licencia MIT</a> y <a href="https://docs.godotengine.org/" target="_blank" rel="noopener">documentación oficial</a>.</li>
+      <li><a href="https://unity.com/pricing" target="_blank" rel="noopener">Unity · pricing y licencias</a> (revisa siempre los términos vigentes).</li>
+      <li>Experiencia y páginas de la guía: <a href="godot.html">Godot 4</a>, <a href="pico8.html">PICO-8</a> y <a href="chuleta.html#cheat-cross">chuleta PICO-8 ↔ Godot</a>.</li>
+    </ul>
+  </div>
+</article>
