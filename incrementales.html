@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Los 10 juegos incrementales/idle más exitosos e influyentes con captura, lenguaje/motor, mecánicas y game loop explicado: Cookie Clicker, Candy Box!, A Dark Room, Kittens Game, Clicker Heroes, AdVenture Capitalist, Egg Inc., Universal Paperclips, Antimatter Dimensions y Melvor Idle. Demo jugable incluida.">
+<meta name="description" content="Los 10 juegos incrementales/idle más exitosos de Steam con captura, lenguaje/motor, mecánicas y game loop explicado: Bongo Cat, Cookie Clicker, Clicker Heroes, AdVenture Capitalist, IdleOn, Cell to Singularity, Leaf Blower Revolution, Idle Champions, NGU Idle y Rusty's Retirement. Demo jugable incluida.">
 <meta name="color-scheme" content="dark light">
-<title>Incrementales: Top 10 con capturas y loops · Guía de Game Dev</title>
+<title>Incrementales: Top 10 de Steam · Guía de Game Dev</title>
 <style>/* ============================================================
    Manual de Campo · Game Dev con PICO-8 y Godot
    Estilos base (tema oscuro por defecto, tema claro opcional)
@@ -893,15 +893,15 @@ p code, li code, .card code { font-size: 12.5px; background: var(--panel-2); bor
 <section class="page-hero" id="incrementales" style="--page-accent: var(--inc)">
   <div class="crumb"><a href="index.html">Guía</a> / Fundamentos · diseño</div>
   <h1>Incrementales: el género de los bucles que crecen</h1>
-  <p class="lead">Un juego incremental acumula recursos de forma gradual (a menudo exponencial) mediante acciones repetidas o automatización; si predominan los clics es un <em>clicker</em> y si predomina la espera, un <em>idle</em>. Son el laboratorio perfecto de <a href="loops.html">gameplay loops</a> y <a href="mecanicas.html#mec-economia">economía</a>: números que suben, costes que crecen, decisiones cada vez más espaciadas y un reinicio que lo cambia todo. Aquí tienes un <strong>mini incremental jugable</strong>, los <strong>10 más exitosos e influyentes de la historia</strong> —con <strong>captura, lenguaje/motor, mecánicas y game loop explicado paso a paso</strong>— y las fórmulas que los hacen funcionar.</p>
+  <p class="lead">Un juego incremental acumula recursos de forma gradual (a menudo exponencial) mediante acciones repetidas o automatización; si predominan los clics es un <em>clicker</em> y si predomina la espera, un <em>idle</em>. Son el laboratorio perfecto de <a href="loops.html">gameplay loops</a> y <a href="mecanicas.html#mec-economia">economía</a>: números que suben, costes que crecen, decisiones cada vez más espaciadas y un reinicio que lo cambia todo. Aquí tienes un <strong>mini incremental jugable</strong>, el <strong>Top 10 de Steam</strong> (por reseñas, owners y jugadores simultáneos) —con <strong>captura de Steam, lenguaje/motor, mecánicas y game loop explicado paso a paso</strong>— y las fórmulas que los hacen funcionar.</p>
   <div class="steps-pill">
-    <span><b>1</b> juego jugable</span><span><b>Top 10</b> con capturas</span><span><b>lenguaje</b> de cada juego</span><span><b>loops</b> paso a paso</span><span><b>fuentes</b> verificadas</span>
+    <span><b>1</b> juego jugable</span><span><b>Top 10 Steam</b></span><span><b>reseñas</b> y owners</span><span><b>lenguaje</b> y motor</span><span><b>loops</b> paso a paso</span>
   </div>
 </section>
 
 <div class="callout warn">
   <span class="ct">Sobre el Top 10</span>
-  <p>«Los más exitosos e influyentes» es una <strong>selección editorial</strong>, no un ranking objetivo: el orden es aproximadamente cronológico y los criterios son alcance, éxito comercial, innovación e influencia. Cada ficha lleva su <strong>captura</strong> (propia de la versión web o de la ficha oficial de Steam/Google Play, con crédito en el pie), el <strong>lenguaje/motor</strong> cuando se conoce, el <strong>game loop en cinco pasos</strong>, las mecánicas con fórmulas y las cifras de éxito. Los datos y fórmulas tienen fuente al final; las cifras de tiendas son una foto fija de diciembre de 2026 y las de wikis comunitarias pueden cambiar con parches.</p>
+  <p><strong>Solo juegos de Steam.</strong> La selección se hizo con datos de Steam: reseñas totales y porcentaje positivo, rango de owners y jugadores simultáneos (SteamSpy/SteamDB, foto de diciembre de 2026), priorizando los que siguen activos hoy. Cada ficha lleva <strong>captura de la ficha de Steam</strong>, <strong>lenguaje/motor</strong> con fuente, <strong>game loop en cinco pasos</strong>, mecánicas y cifras de éxito. El orden es por peso en Steam (reseñas + owners + actividad), no cronológico. Las fórmulas de wikis comunitarias pueden variar con parches.</p>
 </div>
 
 <!-- ===================================================== inc-que-son -->
@@ -922,10 +922,10 @@ p code, li code, .card code { font-size: 12.5px; background: var(--panel-2); bor
       <thead><tr><th>Pregunta</th><th>Respuesta corta</th><th>Ejemplo</th></tr></thead>
       <tbody>
         <tr><td><strong>¿Qué decide el jugador?</strong></td><td>Qué generador/mejora comprar y cuándo reiniciar (prestigio)</td><td>Comprar cursores o granjas; cuándo hacer Ascensión</td></tr>
-        <tr><td><strong>¿Por qué vuelve?</strong></td><td>Progreso offline, metas y capas nuevas</td><td>Melvor Idle simula hasta 24 h cerrado; prestigio en Cookie Clicker</td></tr>
+        <tr><td><strong>¿Por qué vuelve?</strong></td><td>Progreso offline, metas y capas nuevas</td><td>Leaf Blower Revolution produce offline; prestigio en Cookie Clicker</td></tr>
         <tr><td><strong>¿Dónde está la tensión?</strong></td><td>Coste creciente vs ingreso creciente; espera vs decisión</td><td>Coste ×1.15; ROI que sube</td></tr>
         <tr><td><strong>¿Por qué no hay «game over»?</strong></td><td>La progresión es acumulativa; el fracaso es solo más espera</td><td>Cookie Clicker, AdVenture Capitalist</td></tr>
-        <tr><td><strong>¿Por qué engancha?</strong></td><td>Recompensa inmediata + números que crecen + hitos («cliffhangers» matemáticos)</td><td>Candy Box! pasa de 1 caramelo/s a un RPG entero</td></tr>
+        <tr><td><strong>¿Por qué engancha?</strong></td><td>Recompensa inmediata + números que crecen + hitos («cliffhangers» matemáticos)</td><td>Cell to Singularity pasa de una célula a la civilización</td></tr>
       </tbody>
     </table>
   </div>
@@ -1028,19 +1028,43 @@ function update(dt) {                  // ingreso pasivo (idle)
 <!-- ===================================================== inc-top10 -->
 <article class="recipe inc" id="inc-top10">
   <div class="recipe-head">
-    <div class="recipe-title-row"><span class="tag inc">Top 10</span><h3>Los 10 incrementales más exitosos: captura, lenguaje, mecánicas y game loop</h3></div>
-    <p class="recipe-lead">Orden aproximado de aparición. Cada ficha tiene: captura del juego, año/desarrollador/plataformas, lenguaje o motor, el <strong>game loop explicado en cinco pasos</strong> (acción → feedback → recompensa → inversión → escalada), las mecánicas con fórmulas y el éxito documentado. Los números «[n]» remiten a las fuentes del final de la página.</p>
+    <div class="recipe-title-row"><span class="tag inc">Top 10 Steam</span><h3>Los 10 incrementales más exitosos de Steam: captura, lenguaje, mecánicas y game loop</h3></div>
+    <p class="recipe-lead">Ranking por peso en Steam (reseñas totales + owners + jugadores simultáneos, dic. 2026). Cada ficha tiene: captura oficial de Steam, año/desarrollador, lenguaje o motor, el <strong>game loop explicado en cinco pasos</strong> (acción → feedback → recompensa → inversión → escalada), mecánicas y cifras de éxito. Los números «[n]» remiten a las fuentes del final y los datos de Steam a SteamSpy/SteamDB.</p>
   </div>
 
   <div class="rank-list">
-    <div class="rank-card" id="inc-cookie">
+    <div class="rank-card" id="inc-bongo">
       <div class="rank-num">01</div>
       <div class="rank-body">
+        <h3>Bongo Cat</h3>
+        <div class="rank-meta"><span>2025 · Steam (5 mar)</span><span>Irox Games (Marcel Zurawka)</span><span>free · idle de teclado</span></div>
+        <figure class="game-shot">
+          <img src="assets/incrementales/bongo-cat.webp" alt="Bongo Cat: gato tocando la barra de tareas y contador de puntos" loading="lazy" width="960" height="540">
+          <figcaption>Bongo Cat (Steam, 2025). Captura: tienda de Steam.</figcaption>
+        </figure>
+        <p class="tech-line"><b>Hecho con:</b> <strong>Unity 6 (C#)</strong> — engine listado en <a href="https://gameranks.gg/games/bongo-cat">Game Ranks</a> y <a href="https://gamescrobbler.com/games/bongo-cat">GameScrobbler</a>.</p>
+        <div class="loop-title">Game loop explicado</div>
+        <ol class="loop-steps">
+          <li><b>Acción:</b> teclear o clicar en cualquier aplicación con Bongo Cat abierto en el escritorio.</li>
+          <li><b>Feedback:</b> cada tecla hace que el gato golpee la barra de tareas y sume puntos con animación y sonido.</li>
+          <li><b>Recompensa:</b> puntos y contador visible; se desbloquean sombreros y atuendos.</li>
+          <li><b>Inversión:</b> cosméticos y mejoras de puntuación; el gato sigue trabajando mientras haces otra cosa.</li>
+          <li><b>Escalada:</b> colección de gatos y sombreros, rachas y progreso permanente; es un idle que vive fuera de la ventana del juego.</li>
+        </ol>
+        <p><strong>Mecánicas clave:</strong> input global de teclado/ratón como generador, overlay siempre visible, cosméticos coleccionables y packs de pago opcionales (Supporter Pack). El juego no pide una sesión: se juega «de fondo» mientras trabajas.</p>
+        <p><strong>Por qué funciona:</strong> convierte el trabajo diario en progreso sin abrir una ventana; el feedback está en la barra de tareas, a la vista todo el rato.</p>
+        <p><strong>Éxito e impacto:</strong> <strong>113.077 reseñas</strong> en Steam (96% positivas, oct. 2026) y <strong>~183.000 jugadores simultáneos</strong> (SteamSpy, dic. 2026); lidera el tag Incremental de SteamDB.</p>
+      </div>
+    </div>
+
+    <div class="rank-card" id="inc-cookie">
+      <div class="rank-num">02</div>
+      <div class="rank-body">
         <h3>Cookie Clicker</h3>
-        <div class="rank-meta"><span>2013 · web (8 ago)</span><span>Julien «Orteil» Thiennot / DashNet</span><span>Steam 2021 · móvil 2019</span></div>
+        <div class="rank-meta"><span>Steam 1 sep 2021 · web 2013</span><span>Orteil / DashNet</span><span>2-5M owners · pago</span></div>
         <figure class="game-shot">
           <img src="assets/incrementales/cookie-clicker.webp" alt="Cookie Clicker: galleta gigante, contador de galletas y panel de edificios" loading="lazy" width="960" height="540">
-          <figcaption>Cookie Clicker (Steam, 2021). Captura: tienda de Steam. El original web es de 2013.</figcaption>
+          <figcaption>Cookie Clicker (Steam, 2021). Captura: tienda de Steam.</figcaption>
         </figure>
         <p class="tech-line"><b>Hecho con:</b> <strong>JavaScript/HTML5</strong> — Orteil lo escribió para navegador; el original es un juego web de <a href="https://cookieclicker.wiki.gg/wiki/JavaScript_files">archivos JS</a>.</p>
         <div class="loop-title">Game loop explicado</div>
@@ -1053,90 +1077,18 @@ function update(dt) {                  // ingreso pasivo (idle)
         </ol>
         <p><strong>Mecánicas clave:</strong> coste geométrico <code>coste(n) = base · 1.15^(n-1)</code>; nivel de prestigio X exige <code>X³·10¹²</code> galletas totales; galletas doradas con efectos temporales; sugar lumps que tardan 24 h. El bucle es un <a href="#inc-patrones">prestigio</a> de libro.</p>
         <p><strong>Por qué funciona:</strong> la acción es trivial y el feedback es inmediato; el coste creciente fuerza a cambiar de edificio y la Ascensión convierte el reinicio en una decisión estratégica.</p>
-        <p><strong>Éxito e impacto:</strong> escrito en una tarde y publicado en 4chan; pasó de 50.000 jugadores en horas a más de 200.000 al día en un mes y un pico de 1,5 millones de visitas diarias; ~2,9 M de unidades y ~10,4 M $ en Steam según <a href="https://app.sensortower.com/vgi/game/cookie-clicker">Sensor Tower VGI</a> (dic. 2026) [1][2].</p>
+        <p><strong>Éxito e impacto:</strong> <strong>~90.000 reseñas</strong> en Steam (96,4% positivas), 2-5 M de owners y ~9.000 jugadores simultáneos (SteamSpy, dic. 2026); ~2,9 M de unidades y ~10,4 M $ en Steam según <a href="https://app.sensortower.com/vgi/game/cookie-clicker">Sensor Tower VGI</a>.</p>
       </div>
     </div>
 
-    <div class="rank-card">
-      <div class="rank-num">02</div>
-      <div class="rank-body">
-        <h3>Candy Box!</h3>
-        <div class="rank-meta"><span>2013 · web (abril)</span><span>«aniwey» (Francia)</span><span>ASCII · secuela en octubre</span></div>
-        <figure class="game-shot">
-          <img src="assets/incrementales/candy-box.webp" alt="Candy Box!: contador de caramelos, barra de vida y botones de comer o tirar caramelos" loading="lazy" width="960" height="540">
-          <figcaption>Candy Box! (web, 2013). Captura propia del inicio: 16 caramelos y primer desbloqueo de la granja.</figcaption>
-        </figure>
-        <p class="tech-line"><b>Hecho con:</b> <strong>JavaScript/HTML</strong> — el juego es una página web con <a href="https://github.com/candybox2/candybox">código fuente en GitHub</a> (index.html + JS).</p>
-        <div class="loop-title">Game loop explicado</div>
-        <ol class="loop-steps">
-          <li><b>Acción:</b> esperar (1 caramelo/s); opcionalmente comer caramelos o tirarlos al suelo.</li>
-          <li><b>Feedback:</b> el contador sube y aparecen botones nuevos según cruzas umbrales.</li>
-          <li><b>Recompensa:</b> caramelos (comer sube PG) y desbloqueos: el comerciante llega a los 60.</li>
-          <li><b>Inversión:</b> compras piruletas, espadas y la granja: produce <code>(plantadas)² / día</code> con techo de ~100/s.</li>
-          <li><b>Escalada:</b> misiones, inventario, magia y hechicera que aceleran la producción; hay final, <em>sin prestigio</em> [3][26].</li>
-        </ol>
-        <p><strong>Mecánicas clave:</strong> la granja de piruletas convierte una espera lineal en crecimiento cuadrático; el juego pasa de un contador a un RPG ASCII con inventario, misiones y decisiones de equipo. El comerciante a los 60 caramelos es el primer cambio de fase.</p>
-        <p><strong>Por qué funciona:</strong> mínima interfaz y máxima curiosidad: cada hito añade un botón o una regla nueva, no solo un número más grande; descubrir que «esto es un RPG» es la recompensa.</p>
-        <p><strong>Éxito e impacto:</strong> enganchó a «cientos de miles» con ASCII y botones diminutos; nominado a Mejor juego casual en los D.I.C.E. 2014; Orteil lo citó como inspiración principal para Cookie Clicker [2][3].</p>
-      </div>
-    </div>
-
-    <div class="rank-card">
+    <div class="rank-card" id="inc-clicker-heroes">
       <div class="rank-num">03</div>
       <div class="rank-body">
-        <h3>A Dark Room</h3>
-        <div class="rank-meta"><span>2013 · web (10 jun)</span><span>Doublespeak Games (Michael Townsend)</span><span>iOS · Android · Switch · código abierto</span></div>
-        <figure class="game-shot">
-          <img src="assets/incrementales/a-dark-room.webp" alt="A Dark Room: texto minimalista, hoguera encendida y botón stoke fire" loading="lazy" width="960" height="540">
-          <figcaption>A Dark Room (web, 2013). Captura propia del arranque: la hoguera y los primeros botones.</figcaption>
-        </figure>
-        <p class="tech-line"><b>Hecho con:</b> <strong>JavaScript</strong> — código abierto en <a href="https://github.com/doublespeakgames/adarkroom">doublespeakgames/adarkroom</a> (MPL-2.0); el original web y las apps parten de esa base.</p>
-        <div class="loop-title">Game loop explicado</div>
-        <ol class="loop-steps">
-          <li><b>Acción:</b> avivar el fuego y recolectar madera manualmente.</li>
-          <li><b>Feedback:</b> temperatura, texto narrativo que aparece línea a línea y nuevos botones.</li>
-          <li><b>Recompensa:</b> madera, calor y la llegada de la constructora; se abren trampas y carro.</li>
-          <li><b>Inversión:</b> trampas (coste <code>10N+10</code>), carro (30 madera; recoger pasa de 1 a 50), cabañas (50+50n, +4 población), talleres y aldeanos.</li>
-          <li><b>Escalada:</b> la brújula abre «A Dusty Path», mapa de exploración y combate; el objetivo final es reparar la nave y escapar. No hay prestigio: el cierre es narrativo [4][27].</li>
-        </ol>
-        <p><strong>Mecánicas clave:</strong> economía de escasez + capas de ficción; cada edificio desbloquea una historia y un oficio (cazador, trampero, sanitario, explorador). La aleación alienígena final cuesta 1500 pieles, 750 escamas y 300 dientes.</p>
-        <p><strong>Por qué funciona:</strong> el jugador no ve un tutorial ni un menú de géneros: descubre que el contador es un mundo. La narración dosifica la información igual que la economía dosifica los recursos.</p>
-        <p><strong>Éxito e impacto:</strong> éxito viral en web; llegó a ser el juego más descargado de la sección de juegos de la App Store en abril de 2014; «el juego más vendido que nadie sabe explicar» según The New Yorker. Su capa narrativa sin tutorial es tan influyente como su economía [4][5].</p>
-      </div>
-    </div>
-
-    <div class="rank-card">
-      <div class="rank-num">04</div>
-      <div class="rank-body">
-        <h3>Kittens Game</h3>
-        <div class="rank-meta"><span>2014 · web</span><span>«bloodrizer» / Nuclear Unicorn</span><span>iOS · Android · Steam (2026 EA)</span></div>
-        <figure class="game-shot">
-          <img src="assets/incrementales/kittens-game.webp" alt="Kittens Game: recursos de catnip, bonfire y primer Catnip Field" loading="lazy" width="960" height="540">
-          <figcaption>Kittens Game (web, 2014). Captura propia: primer Catnip Field y tasa de +0,94/s.</figcaption>
-        </figure>
-        <p class="tech-line"><b>Hecho con:</b> <strong>JavaScript</strong> — juego web original de bloodrizer (<a href="https://bitbucket.org/bloodrizer/kitten-game">fuente en Bitbucket</a>); las apps son envoltorios del mismo cliente.</p>
-        <div class="loop-title">Game loop explicado</div>
-        <ol class="loop-steps">
-          <li><b>Acción:</b> recolectar catnip a mano o dejar que los campos y gatitos produzcan.</li>
-          <li><b>Feedback:</b> tasas por segundo, estación del año y registro de eventos.</li>
-          <li><b>Recompensa:</b> catnip, madera y minerales; al construir el primer Catnip Field aparece producción pasiva.</li>
-          <li><b>Inversión:</b> cabañas, campos, talleres, tecnologías, trabajos y asignación de gatitos.</li>
-          <li><b>Escalada:</b> ciencia, comercio, espacio y edades; el <strong>reset</strong> conserva Karma y Paragon (1 por gatito por encima de 70; +1% global, tope +200%) y los Chronosphere arrastran un 1,5% de recursos [6][30].</li>
-        </ol>
-        <p><strong>Mecánicas clave:</strong> ticks de 200 ms (1 día = 2 s, 1 año = 13 min 20 s); estaciones que cambian la producción (primavera +50% de media, invierno −75%); con más de 35 gatitos se gana Karma. Es un simulador económico más que un clicker.</p>
-        <p><strong>Por qué funciona:</strong> la profundidad emerge de sistemas que se alimentan entre sí (campo → madera → ciencia → comercio); el jugador siente que construye una civilización, no una barra.</p>
-        <p><strong>Éxito e impacto:</strong> Frank Lantz lo citó como inspiración principal de Universal Paperclips; The New Yorker lo describe como «el clicker que más inspiró a Lantz»; convierte «un contador» en una exploración de cómo se estructuran economía, ciencia y sociedad [6][7][35].</p>
-      </div>
-    </div>
-
-    <div class="rank-card">
-      <div class="rank-num">05</div>
-      <div class="rank-body">
         <h3>Clicker Heroes</h3>
-        <div class="rank-meta"><span>2014 · web</span><span>Playsaurus</span><span>Steam 13 may 2015 · móvil · consolas 2017</span></div>
+        <div class="rank-meta"><span>Steam 13 may 2015 · web 2014</span><span>Playsaurus</span><span>5-10M owners · free</span></div>
         <figure class="game-shot">
           <img src="assets/incrementales/clicker-heroes.webp" alt="Clicker Heroes: zona 478, monstruo, botones de héroes y daño por clic" loading="lazy" width="960" height="540">
-          <figcaption>Clicker Heroes (Steam, 2015). Captura: tienda de Steam. El juego web original es de 2014.</figcaption>
+          <figcaption>Clicker Heroes (Steam, 2015). Captura: tienda de Steam.</figcaption>
         </figure>
         <p class="tech-line"><b>Hecho con:</b> <strong>ActionScript 3 (Flash)</strong> en su versión web de 2014; <strong>Unity (C#)</strong> desde el port de escritorio/móvil iniciado en 2023 (<a href="https://blog.playsaurus.com/2022/06/03/porting-clicker-heroes-from-flash-to-unity">Playsaurus</a>).</p>
         <div class="loop-title">Game loop explicado</div>
@@ -1144,23 +1096,23 @@ function update(dt) {                  // ingreso pasivo (idle)
           <li><b>Acción:</b> clic para atacar; los héroes comprados también atacan solos.</li>
           <li><b>Feedback:</b> números de daño, barra de la zona y oro que cae del monstruo.</li>
           <li><b>Recompensa:</b> oro y niveles de héroe; cada zona superada sube el DPS base.</li>
-          <li><b>Inversión:</b> subir héroes (coste ×1.07 por nivel) y desbloquear habilidades.</li>
+          <li><b>Inversión:</b> subir héroes (coste ×1.07 por nivel) y desbloquear habilidades; el progreso continúa offline.</li>
           <li><b>Escalada:</b> jefes primigenios (25% de aparición) y Ancients; <strong>Ascensión</strong> por Hero Souls (+10% de DPS por alma sin gastar) y después <strong>Transcendencia</strong> por Ancient Souls [9][32].</li>
         </ol>
         <p><strong>Mecánicas clave:</strong> <code>coste = floor(BaseCost · 1.07^(nivel−1))</code>; 1 Hero Soul por cada 2000 niveles de héroe; la Ascensión se desbloquea con Amenhotep al nivel 150 y la Transcendencia al llegar a la zona 300; las almas de jefe primigenio siguen <code>floor(((zona−80)/25)^1.3)</code>.</p>
         <p><strong>Por qué funciona:</strong> convierte un RPG de números en un bucle de 30 segundos: matar, mejorar, matar más rápido; el prestigio en dos capas evita que el muro de dificultad sea definitivo.</p>
-        <p><strong>Éxito e impacto:</strong> pionero temprano del prestigio en móvil; lanzamiento en Steam de 2015 que coincidió con la proliferación de idle games en la plataforma; ~28.700 reseñas con 88% positivas (foto dic. 2026) [8][9][10].</p>
+        <p><strong>Éxito e impacto:</strong> <strong>62.257 reseñas</strong> en Steam (89,6% positivas), <strong>5-10 M de owners</strong> y ~1.451 jugadores simultáneos (SteamSpy, dic. 2026); fue el gran exponente del prestigio en la primera hornada de idle games de Steam.</p>
       </div>
     </div>
 
-    <div class="rank-card">
-      <div class="rank-num">06</div>
+    <div class="rank-card" id="inc-adventure-capitalist">
+      <div class="rank-num">04</div>
       <div class="rank-body">
         <h3>AdVenture Capitalist</h3>
-        <div class="rank-meta"><span>2014 · web/Android</span><span>Hyper Hippo Productions</span><span>iOS/escritorio 2015 · PS4 2016</span></div>
+        <div class="rank-meta"><span>Steam 30 mar 2015 · web/Android 2014</span><span>Hyper Hippo</span><span>2-5M owners · free</span></div>
         <figure class="game-shot">
           <img src="assets/incrementales/adventure-capitalist.webp" alt="AdVenture Capitalist: puestos de limonada, barras de progreso y panel de negocios" loading="lazy" width="960" height="540">
-          <figcaption>AdVenture Capitalist (Steam, 2015). Captura: tienda de Steam. El original web/Android es de 2014.</figcaption>
+          <figcaption>AdVenture Capitalist (Steam, 2015). Captura: tienda de Steam.</figcaption>
         </figure>
         <p class="tech-line"><b>Hecho con:</b> <strong>Unity (C#)</strong> — Hyper Hippo lo desarrolló sobre Unity (<a href="https://www.indiedb.com/games/adventure-capitalist">IndieDB</a>), lo que facilitó el salto a móvil y consola.</p>
         <div class="loop-title">Game loop explicado</div>
@@ -1173,122 +1125,168 @@ function update(dt) {                  // ingreso pasivo (idle)
         </ol>
         <p><strong>Mecánicas clave:</strong> fórmula de ángeles en Tierra/Luna <code>150·√(L/10¹⁵) − 150·√(L_prev/10¹⁵)</code>; MegaBucks: 10 compran un «golden ticket» ×7,77 permanente para un negocio; los eventos limitados rompen la rutina.</p>
         <p><strong>Por qué funciona:</strong> es el ejemplo más limpio de «automatización como recompensa»: los primeros clics son trabajo y el primer gerente convierte el juego en una decisión de qué negocio comprar después.</p>
-        <p><strong>Éxito e impacto:</strong> más de <strong>50 millones de descargas</strong> según Pocket Gamer; su salto a móvil sumó 3 millones de descargas de inmediato; fue de los primeros en combinar gestión con offline y monetización premium [11][12].</p>
+        <p><strong>Éxito e impacto:</strong> <strong>61.300 reseñas</strong> en Steam (86,5% positivas), <strong>2-5 M de owners</strong> y ~1.451 jugadores simultáneos (SteamSpy, dic. 2026); fue de los primeros en combinar gestión con offline y monetización premium [11][12].</p>
       </div>
     </div>
 
-    <div class="rank-card">
+    <div class="rank-card" id="inc-idleon">
+      <div class="rank-num">05</div>
+      <div class="rank-body">
+        <h3>IdleOn - The Incremental MMO</h3>
+        <div class="rank-meta"><span>Steam 6 nov 2025 · web/móvil 2021</span><span>Lavaflame2</span><span>2-5M owners · free</span></div>
+        <figure class="game-shot">
+          <img src="assets/incrementales/idleon.webp" alt="IdleOn: combate automático, barras de héroe, oro y menú de inventario" loading="lazy" width="960" height="540">
+          <figcaption>IdleOn (Steam, 2025). Captura: tienda de Steam.</figcaption>
+        </figure>
+        <p class="tech-line"><b>Hecho con:</b> <strong>HTML5/JavaScript</strong> — motor HTML5 según <a href="https://gameranks.gg/games/idleon">Game Ranks</a>/<a href="https://gamescrobbler.com/games/idleon">GameScrobbler</a>; el juego nació como cliente web y tiene apps móviles y de Steam.</p>
+        <div class="loop-title">Game loop explicado</div>
+        <ol class="loop-steps">
+          <li><b>Acción:</b> asignar personajes a zonas y dejarlos luchar o farmear mientras no estás.</li>
+          <li><b>Feedback:</b> números flotantes de daño, XP, monedas, loot y barras de héroe.</li>
+          <li><b>Recompensa:</b> XP, equipo y recursos; se desbloquean zonas, clases y profesiones.</li>
+          <li><b>Inversión:</b> talentos, equipo, mejoras de cuenta y habilidades (minería, pesca, cocina, alquimia, etc.).</li>
+          <li><b>Escalada:</b> hasta <strong>20 clases</strong> y varios mundos; cada personaje alimenta tu cuenta global, así que jugar en paralelo acelera el progreso; los jefes y eventos abren nuevas capas.</li>
+        </ol>
+        <p><strong>Mecánicas clave:</strong> MMO idle con varios personajes simultáneos, ganancias AFK, árbol de talentos, profesiones y loot; el progreso de un héroe no se pierde cuando cambias a otro. La gracia es gestionar una cuenta, no un solo personaje.</p>
+        <p><strong>Por qué funciona:</strong> mezcla el número que sube con la fantasía de un MMO: siempre hay otro personaje que subir o una profesión que entrenar. El jugador siente que su cuenta crece aunque cierre el juego.</p>
+        <p><strong>Éxito e impacto:</strong> <strong>30.634 reseñas</strong> en Steam (77% positivas), <strong>2-5 M de owners</strong> y <strong>~10.300 jugadores simultáneos</strong> (SteamSpy, dic. 2026); es el idle MMO de referencia de la plataforma.</p>
+      </div>
+    </div>
+
+    <div class="rank-card" id="inc-cell">
+      <div class="rank-num">06</div>
+      <div class="rank-body">
+        <h3>Cell to Singularity</h3>
+        <div class="rank-meta"><span>Steam 3 nov 2021 · móvil 2018</span><span>Computer Lunch</span><span>1-2M owners · free</span></div>
+        <figure class="game-shot">
+          <img src="assets/incrementales/cell-to-singularity.webp" alt="Cell to Singularity: árbol de evolución con nodos desbloqueables y contador de entropía" loading="lazy" width="960" height="540">
+          <figcaption>Cell to Singularity (Steam, 2021). Captura: tienda de Steam.</figcaption>
+        </figure>
+        <p class="tech-line"><b>Hecho con:</b> <strong>Unity (C#)</strong> — engine Unity 2020/Unity según <a href="https://gameranks.gg/games/cell-to-singularity">Game Ranks</a> y <a href="https://www.crazygames.com/game/cell-to-singularity-mesozoic-valley">CrazyGames</a>.</p>
+        <div class="loop-title">Game loop explicado</div>
+        <ol class="loop-steps">
+          <li><b>Acción:</b> tocar la pantalla para generar Entropía (y más adelante otras monedas).</li>
+          <li><b>Feedback:</b> animaciones 3D y el árbol de evolución iluminándose nodo a nodo.</li>
+          <li><b>Recompensa:</b> Entropía; desbloqueas rasgos como células, peces, dinosaurios o civilización.</li>
+          <li><b>Inversión:</b> nodos del árbol que multiplican la producción y abren eras nuevas; cada rama tiene su propia economía.</li>
+          <li><b>Escalada:</b> de la célula a la tecnología y el espacio, con expansiones como <em>Mesozoic Valley</em> y <em>Beyond</em>; el árbol entero es la barra de progreso.</li>
+        </ol>
+        <p><strong>Mecánicas clave:</strong> tech tree visual con costes exponenciales, varias eras/monedas que se alimentan entre sí y progreso offline; el tema científico (evolución, tecnología, humanidad) sustituye a la fábrica genérica.</p>
+        <p><strong>Por qué funciona:</strong> el jugador no ve solo números: ve la evolución entera desbloquearse delante de él. La curiosidad por el siguiente nodo es el motor del loop.</p>
+        <p><strong>Éxito e impacto:</strong> <strong>29.180 reseñas</strong> en Steam (89,4% positivas), <strong>1-2 M de owners</strong> y <strong>~6.700 jugadores simultáneos</strong> (SteamSpy, dic. 2026); es uno de los clickers científicos más jugados de Steam.</p>
+      </div>
+    </div>
+
+    <div class="rank-card" id="inc-leaf-blower">
       <div class="rank-num">07</div>
       <div class="rank-body">
-        <h3>Egg, Inc.</h3>
-        <div class="rank-meta"><span>2016 · iOS/Android (14 jul)</span><span>Auxbrain Inc</span><span>3D ligero · contratos</span></div>
+        <h3>Leaf Blower Revolution</h3>
+        <div class="rank-meta"><span>Steam 4 dic 2020</span><span>Humble North</span><span>1-2M owners · free</span></div>
         <figure class="game-shot">
-          <img src="assets/incrementales/egg-inc.webp" alt="Egg, Inc.: granja 3D con gallinas, almacenes y camiones" loading="lazy" width="960" height="540">
-          <figcaption>Egg, Inc. (Android, 2016). Captura: ficha oficial de Google Play.</figcaption>
+          <img src="assets/incrementales/leaf-blower-revolution.webp" alt="Leaf Blower Revolution: campo lleno de hojas y soplador" loading="lazy" width="960" height="540">
+          <figcaption>Leaf Blower Revolution (Steam, 2020). Captura: tienda de Steam.</figcaption>
         </figure>
-        <p class="tech-line"><b>Hecho con:</b> <strong>Unity (C#)</strong> — app móvil de Auxbrain; no hay código fuente público ni ficha oficial de motor, así que el dato de Unity es el consenso técnico, no una confirmación del estudio.</p>
+        <p class="tech-line"><b>Hecho con:</b> <strong>GameMaker (GML)</strong> — motor GameMaker según <a href="https://gamescrobbler.com/games/leaf-blower-revolution-idle-game">GameScrobbler</a> y <a href="https://gx.games/games/og14id/leaf-blower-revolution-idle-game">GX Games</a>.</p>
         <div class="loop-title">Game loop explicado</div>
         <ol class="loop-steps">
-          <li><b>Acción:</b> mantener pulsado el botón para soltar gallinas en la granja.</li>
-          <li><b>Feedback:</b> las gallinas caen animadas, los huevos se mueven por la cinta y los Bocks suben.</li>
-          <li><b>Recompensa:</b> Bocks y valor de la granja; el siguiente gallinero, vehículo o investigación se vuelve asequible.</li>
-          <li><b>Inversión:</b> investigación, gallineros, vehículos, silos, artefactos y mejoras de hábitat; contratos semanales y naves.</li>
-          <li><b>Escalada:</b> subir de huevo (Edible → … ) reinicia la granja pero multiplica el valor; <strong>prestigio</strong>: conservas Golden Eggs, Soul Eggs y Eggs of Prophecy [13][28].</li>
+          <li><b>Acción:</b> mover el soplador para empujar hojas y agruparlas.</li>
+          <li><b>Feedback:</b> hojas volando y contador de hojas subiendo.</li>
+          <li><b>Recompensa:</b> hojas; las primeras mejoras del soplador y de gear son asequibles.</li>
+          <li><b>Inversión:</b> mejoras de soplador, herramientas, automatización y nuevas zonas; el juego sigue produciendo offline.</li>
+          <li><b>Escalada:</b> el <em>Leaf Universe</em> y capas de prestigio/renacimiento amplían la escala; cada zona trae hojas y recursos nuevos.</li>
         </ol>
-        <p><strong>Mecánicas clave:</strong> cada <strong>Soul Egg aumenta permanentemente las ganancias un 10%</strong>; los Soul Eggs por prestigio dependen de los Bocks acumulados con rendimientos decrecientes (tramos comunitarios con exponentes 0,15-0,21, no oficiales); los Golden Eggs no se pierden al prestigiar.</p>
-        <p><strong>Por qué funciona:</strong> el primer minuto es físico y táctil (soltar gallinas), pero la decisión real es económica: qué investigación desbloquea el siguiente huevo. La granja 3D hace visible el número.</p>
-        <p><strong>Éxito e impacto:</strong> más de <strong>10 millones de descargas</strong> en Google Play (4,7★ con 1,3M+ reseñas, foto dic. 2026); PocketGamer.biz lo llamó «el nuevo estándar de oro de la monetización de idle games»; contratos semanales y naves mantienen una comunidad viva [13][14].</p>
+        <p><strong>Mecánicas clave:</strong> el soplador se controla con el ratón y las hojas tienen física; las mejoras multiplican la producción y la automatización reduce el trabajo manual. Es un idle con una acción inicial tangible, no solo un botón.</p>
+        <p><strong>Por qué funciona:</strong> el gesto de soplar hojas es satisfactorio y el juego no lo sustituye demasiado pronto: primero lo convierte en números y después en automatización y prestigio.</p>
+        <p><strong>Éxito e impacto:</strong> <strong>26.624 reseñas</strong> en Steam (94,1% positivas), <strong>1-2 M de owners</strong> y ~697 jugadores simultáneos (SteamSpy, dic. 2026).</p>
       </div>
     </div>
 
-    <div class="rank-card">
+    <div class="rank-card" id="inc-idle-champions">
       <div class="rank-num">08</div>
       <div class="rank-body">
-        <h3>Universal Paperclips</h3>
-        <div class="rank-meta"><span>2017 · web (9 oct)</span><span>Frank Lantz (NYU Game Center)</span><span>trío de etapas · final</span></div>
+        <h3>Idle Champions of the Forgotten Realms</h3>
+        <div class="rank-meta"><span>Steam 25 mar 2020 · web 2018</span><span>Codename Entertainment</span><span>1-2M owners · free</span></div>
         <figure class="game-shot">
-          <img src="assets/incrementales/universal-paperclips.webp" alt="Universal Paperclips: contador de clips, botón Make Paperclip, negocio y manufactura" loading="lazy" width="960" height="540">
-          <figcaption>Universal Paperclips (web, 2017). Captura propia del primer minuto: Paperclips, demanda y cable.</figcaption>
+          <img src="assets/incrementales/idle-champions.webp" alt="Idle Champions: formación de campeones de D&D luchando contra un dragón" loading="lazy" width="960" height="540">
+          <figcaption>Idle Champions of the Forgotten Realms (Steam, 2020). Captura: tienda de Steam.</figcaption>
         </figure>
-        <p class="tech-line"><b>Hecho con:</b> <strong>JavaScript</strong> — juego web de archivos planos (<code>main.js</code>, <code>projects.js</code>, <code>globals.js</code>, <code>combat.js</code>); hay un <a href="https://github.com/expectbugs/G2CC/blob/master/games/paperclips/SOURCE.md">registro de su fuente</a>.</p>
+        <p class="tech-line"><b>Hecho con:</b> <strong>Unity 2022 (C#)</strong> — engine Unity 2022 según <a href="https://gameranks.gg/games/idle-champions-of-the-forgotten-realms">Game Ranks</a> y <a href="https://gamescrobbler.com/games/idle-champions-of-the-forgotten-realms">GameScrobbler</a>.</p>
         <div class="loop-title">Game loop explicado</div>
         <ol class="loop-steps">
-          <li><b>Acción:</b> pulsar «Make Paperclip» para fabricar un clip.</li>
-          <li><b>Feedback:</b> contador de clips, registro de eventos, precio y demanda pública.</li>
-          <li><b>Recompensa:</b> clips vendidos a fondos; el dinero permite el primer AutoClipper (5 $).</li>
-          <li><b>Inversión:</b> cable, AutoClippers (<code>1.1^A + 5</code>), MegaClippers (75 AutoClippers, 500 $), marketing e investigación.</li>
-          <li><b>Escalada:</b> proyectos que abren Tierra y espacio; <strong>final</strong> con 3×10⁵⁵ clips o reinicio en un universo paralelo con bono, una forma de prestigio [16][33][34].</li>
+          <li><b>Acción:</b> colocar campeones en una formación y activar sus habilidades cuando toca.</li>
+          <li><b>Feedback:</b> auto-ataque, oro que cae, barra de avance y texturas de daño.</li>
+          <li><b>Recompensa:</b> oro, cofres y avance de campaña; se desbloquean campeones nuevos.</li>
+          <li><b>Inversión:</b> subir niveles, equipo, bendiciones y sinergias de formación.</li>
+          <li><b>Escalada:</b> campañas, eventos temporales, misiones y variantes (Patron) que obligan a replantear la formación; el progreso es de cuenta.</li>
         </ol>
-        <p><strong>Mecánicas clave:</strong> la demanda pública es <code>PD = (1 + 0.1·U) · (1.1^M) · bonos · (0.8 / P)</code>; los proyectos se desbloquean desde 2000 clips; la creatividad se genera con operaciones sin usar; los MegaClippers son 500× más potentes que un AutoClipper.</p>
-        <p><strong>Por qué funciona:</strong> cada acto reemplaza el género del acto anterior (clicker → negocio → IA → cosmología). El jugador cree que optimiza clips y descubre que está mirando una historia sobre la optimización.</p>
-        <p><strong>Éxito e impacto:</strong> 450.000 personas lo jugaron en 11 días, la mayoría hasta terminarlo, y el sitio cayó por el tráfico; The Verge lo incluyó entre sus 15 mejores juegos de 2017 y la prensa lo leyó como una obra sobre la optimización y la compulsión [15][16][17].</p>
+        <p><strong>Mecánicas clave:</strong> la formación importa: cada campeón tiene un rol (tank, DPS, support) y buffs posicionales; los eventos y las campañas rotan el meta. Es un idle de estrategia con licencia de D&amp;D.</p>
+        <p><strong>Por qué funciona:</strong> el jugador no solo compra números: monta un equipo. La combinación de auto-batalla, colección de campeones y eventos de tiempo limitado da razones para volver.</p>
+        <p><strong>Éxito e impacto:</strong> <strong>15.193 reseñas</strong> en Steam (77% positivas), <strong>1-2 M de owners</strong> y ~1.649 jugadores simultáneos (SteamSpy, dic. 2026).</p>
       </div>
     </div>
 
-    <div class="rank-card">
+    <div class="rank-card" id="inc-ngu">
       <div class="rank-num">09</div>
       <div class="rank-body">
-        <h3>Antimatter Dimensions</h3>
-        <div class="rank-meta"><span>2016 · web</span><span>Hevipelle (Finlandia)</span><span>Steam 17 dic 2022 (Reality Update)</span></div>
+        <h3>NGU IDLE</h3>
+        <div class="rank-meta"><span>Steam 1 oct 2019</span><span>4G</span><span>500k-1M owners · free</span></div>
         <figure class="game-shot">
-          <img src="assets/incrementales/antimatter-dimensions.webp" alt="Antimatter Dimensions: antimateria, 8 dimensiones, tickspeed y botones de compra" loading="lazy" width="960" height="540">
-          <figcaption>Antimatter Dimensions (Steam, 2022). Captura: tienda de Steam.</figcaption>
+          <img src="assets/incrementales/ngu-idle.webp" alt="NGU IDLE: panel de números, entrenamiento, combate y menú de mejoras" loading="lazy" width="960" height="540">
+          <figcaption>NGU IDLE (Steam, 2019). Captura: tienda de Steam.</figcaption>
         </figure>
-        <p class="tech-line"><b>Hecho con:</b> <strong>JavaScript + Vue.js</strong> — el <a href="https://github.com/IvarK/AntimatterDimensionsSourceCode">repositorio</a> es JavaScript y Hevipelle confirmó que usa Vue.js; dijo que hoy elegiría TypeScript, pero migrar era demasiado grande (<a href="https://www.incrementaldb.com/community/interview/31">entrevista</a>).</p>
+        <p class="tech-line"><b>Hecho con:</b> <strong>Unity (C#)</strong> — el juego figura en la categoría <a href="https://www.mobygames.com/game/137947/ngu-idle">Game Engine: Unity de MobyGames</a>.</p>
         <div class="loop-title">Game loop explicado</div>
         <ol class="loop-steps">
-          <li><b>Acción:</b> comprar dimensiones y subir tickspeed.</li>
-          <li><b>Feedback:</b> la antimateria sube cada vez más rápido; cada dimensión alimenta a la siguiente.</li>
-          <li><b>Recompensa:</b> antimateria y multiplicadores; al llegar a 10 de una dimensión se desbloquea la siguiente.</li>
-          <li><b>Inversión:</b> dimension boosts, galaxias y mejoras que multiplican la producción en cascada.</li>
-          <li><b>Escalada:</b> <strong>Big Crunch</strong> (Infinity Points) → <strong>Eternity</strong> (Eternity Points) → <strong>Reality</strong>; tres capas de prestigio [19][20][31].</li>
+          <li><b>Acción:</b> entrenar estadísticas y luchar contra jefes para avanzar de zona.</li>
+          <li><b>Feedback:</b> números de daño, barras de progreso y drops; el humor absurdo es parte del feedback.</li>
+          <li><b>Recompensa:</b> oro, equipo y desbloqueos de menús y funciones nuevas.</li>
+          <li><b>Inversión:</b> mejoras, entrenamiento NGU (que hace subir los stats lentamente) y gestión de energía/magia.</li>
+          <li><b>Escalada:</b> <strong>Rebirth</strong> reinicia la run a cambio de progreso permanente y desbloquea capas como Evil; cientos de horas de contenido.</li>
         </ol>
-        <p><strong>Mecánicas clave:</strong> 8 dimensiones en cascada; costes iniciales 10, 100, 10⁴… 10²⁴, escalando cada 10 compras; el Big Crunch se desbloquea en el límite de un double IEEE 754 (~1,79-1,80×10³⁰⁸); <code>IP = floor(IP_mult × 10^(log10(AM_max)/308 − 0,75))</code>; la Eternity se alcanza con 1,80×10³⁰⁸ IP y da <code>EP = floor(EP_mult × 5^(log10(IP_max)/308 − 0,7))</code>; incluye scripting para automatizar.</p>
-        <p><strong>Por qué funciona:</strong> el crecimiento exponencial se vuelve visible en cascada; cada capa de prestigio redefine la escala del número y convierte un límite técnico (el double) en un hito.</p>
-        <p><strong>Éxito e impacto:</strong> máximo exponente del prestigio multicapa; su Reality Update llegó tras unos 4,5 años de desarrollo; ~3.488 reseñas en Steam con 91% positivas (foto dic. 2026) y wiki/Comunidad activas [18][19][20].</p>
+        <p><strong>Mecánicas clave:</strong> los stats se entrenan solos con el tiempo (el «NGU» del título: Numbers Going Up), el combate se automatiza y hay una gran cantidad de menús que se abren poco a poco. El chiste es que el juego escupe números y más números.</p>
+        <p><strong>Por qué funciona:</strong> nunca te quedas sin siguiente pantalla que desbloquear; el humor y la variedad de sistemas evitan que se reduzca a una única barra.</p>
+        <p><strong>Éxito e impacto:</strong> <strong>13.140 reseñas</strong> en Steam (95,5% positivas), <strong>500k-1M de owners</strong> y ~2.577 jugadores simultáneos (SteamSpy, dic. 2026); es un culto de Steam con más de 34.500 minutos medios por jugador.</p>
       </div>
     </div>
 
-    <div class="rank-card">
+    <div class="rank-card" id="inc-rustys">
       <div class="rank-num">10</div>
       <div class="rank-body">
-        <h3>Melvor Idle</h3>
-        <div class="rank-meta"><span>2018-2019 · web</span><span>Games by Malcs (Brendan Malcolm)</span><span>Steam 2020 EA · 1.0 18 nov 2021 (Jagex)</span></div>
+        <h3>Rusty's Retirement</h3>
+        <div class="rank-meta"><span>Steam 26 abr 2024</span><span>Mister Morris Games (Jordan Morris)</span><span>500k-1M owners · pago</span></div>
         <figure class="game-shot">
-          <img src="assets/incrementales/melvor-idle.webp" alt="Melvor Idle: habilidades a la izquierda y panel de acción con barra de progreso" loading="lazy" width="960" height="540">
-          <figcaption>Melvor Idle (Steam, 2021). Captura: tienda de Steam. El original web es de 2018-2019.</figcaption>
+          <img src="assets/incrementales/rustys-retirement.webp" alt="Rusty's Retirement: granja idle en una franja inferior con cultivos, robots y edificios" loading="lazy" width="960" height="540">
+          <figcaption>Rusty's Retirement (Steam, 2024). Captura: tienda de Steam.</figcaption>
         </figure>
-        <p class="tech-line"><b>Hecho con:</b> <strong>JavaScript/HTML</strong> — el juego es una aplicación web; el cliente de Steam y las apps móviles son envoltorios de esa misma web (<a href="https://github.com/MelvorIdle/melvoridle.github.io">repositorio</a>; explicado por el desarrollador en <a href="https://www.reddit.com/r/MelvorIdle/comments/vfyxxk/how_is_melvor_idle_game_made/">Reddit</a>).</p>
+        <p class="tech-line"><b>Hecho con:</b> <strong>Unity (C#)</strong> — Jordan Morris lo desarrolló en Unity según <a href="https://en.wikipedia.org/wiki/Rusty%27s_Retirement">Wikipedia</a>; fue creado por un solo desarrollador.</p>
         <div class="loop-title">Game loop explicado</div>
         <ol class="loop-steps">
-          <li><b>Acción:</b> elegir una habilidad o acción (talar, pescar, cocinar, combatir…).</li>
-          <li><b>Feedback:</b> barra de progreso, XP y objetos que caen; maestría por acción.</li>
-          <li><b>Recompensa:</b> XP, recursos y maestría mientras la acción sigue sola.</li>
-          <li><b>Inversión:</b> recursos en crafting, equipo, recetas y mejoras de habilidades.</li>
-          <li><b>Escalada:</b> niveles, maestrías, zonas y jefes; <strong>sin prestigio</strong>: el save persiste y el progreso se acumula. Al volver, se simula hasta 24 h de producción offline [21][22].</li>
+          <li><b>Acción:</b> plantar cultivos en la granja que vive en una franja de la parte inferior de la pantalla mientras haces otras cosas.</li>
+          <li><b>Feedback:</b> los cultivos crecen en tiempo real, los robots cosechan y los números de la granja cambian.</li>
+          <li><b>Recompensa:</b> cosecha y dinero; los primeros robots y mejoras se pagan con ella.</li>
+          <li><b>Inversión:</b> semillas, robots, edificios y mejoras de automatización.</li>
+          <li><b>Escalada:</b> más parcelas, cultivos y cadenas de producción; el progreso sigue mientras trabajas y no hay forma de «perder».</li>
         </ol>
-        <p><strong>Mecánicas clave:</strong> inspirado en RuneScape; 15 habilidades de no combate y 8 de combate en la 1.0, más de 1.100 objetos y 40+ mascotas; maestrías por acción y «Mastery Pool» desde la alpha v0.04 (2019); combate y thieving pueden matarte si no activas el offline.</p>
-        <p><strong>Por qué funciona:</strong> no hay que reiniciar para competir: cada habilidad alimenta a otra (madera → arco → combate → materiales), así que la sesión es planificar qué dejar corriendo mientras estás fuera.</p>
-        <p><strong>Éxito e impacto:</strong> más de <strong>un millón de jugadores</strong> en noviembre de 2021; 92% de reseñas positivas en Steam; demostró que un idle de nicho podía ser publicado por un gran editor (Jagex) y sostener expansiones [21][22][23].</p>
+        <p><strong>Mecánicas clave:</strong> idle de granja en tiempo real, pensado para convivir con otras tareas; automatización con robots y máquinas, progresión cozy sin fail state. La mediana de juego es de ~20 horas y la media de ~44 horas (VGI).</p>
+        <p><strong>Por qué funciona:</strong> reduce la fricción al mínimo: no hay que abrir el juego, ni manejar una economía agresiva. La granja es un acuario que crece debajo de tu trabajo.</p>
+        <p><strong>Éxito e impacto:</strong> <strong>14.036 reseñas</strong> en Steam (96,8% positivas), <strong>500k-1M de owners</strong>, <strong>862.000 unidades vendidas</strong> y ~4,1 M $ de ingresos premium según <a href="https://app.sensortower.com/vgi/game/rusty-s-retirement">Sensor Tower VGI</a> (dic. 2026); uno de los grandes hits indie de 2024.</p>
       </div>
     </div>
   </div>
 
   <div class="callout info">
     <span class="ct">Menciones honoríficas</span>
-    <p><strong>Trimps</strong> (GreenSatellite, 2015): colonia, zonas, mapas y prestigio con <strong>Helium</strong> vía Portal; <strong>Spaceplan</strong> (Jake Hollands, 2016/2017): clicker narrativo de ciencia ficción; <strong>Realm Grinder</strong> (abdicar/reencarnar/ascender); <strong>Cow Clicker</strong> (Ian Bogost, 2010) y <strong>Progress Quest</strong> (2002) como precursores; <strong>Derivative Clicker</strong>, citado por Hevipelle como inspiración del prestigio polinomial. <strong>Kittens Game</strong> entra en la lista principal en lugar de Trimps por su influencia documentada en Universal Paperclips y su presencia en más plataformas [6][7].</p>
+    <p><strong>Nodebuster</strong> (2024 · 14.039 reseñas, 97%): acción y upgrades en una run corta; <strong>Bitburner</strong> (2021 · 7.516 reseñas, 95%): incremental de programación en JavaScript; <strong>Melvor Idle</strong> (Steam 2021 · ~14.900 reseñas): idle de habilidades estilo RuneScape; <strong>Mr.Mine</strong> (2020 · 18.823 reseñas): minería idle de Playsaurus; <strong>Revolution Idle</strong> (2025 · 7.945 reseñas): prestigio y automatización; <strong>Antimatter Dimensions</strong> (Steam 2022 · 4.740 reseñas): prestigio multicapa; <strong>Shakes &amp; Fidget</strong> (Steam · 37.000 reseñas): incremental MMORPG.</p>
   </div>
 
-  <div class="subhead">Cronología breve (2012-2022)</div>
+  <div class="subhead">Cronología Steam (2015-2025)</div>
   <ul class="timeline">
-    <li><b>2010</b>Cow Clicker (precursor); Progress Quest es de 2002.</li>
-    <li><b>2013</b>Candy Box! (abril), A Dark Room (10 jun) y Cookie Clicker (8 ago): el género despega.</li>
-    <li><b>2014</b>Kittens Game (web), Clicker Heroes y AdVenture Capitalist.</li>
-    <li><b>2015</b>Clicker Heroes llega a Steam (13 may); Trimps aparece en Kongregate (12 jul); AdCap estrena eventos limitados.</li>
-    <li><b>2016</b>Egg, Inc. (14 jul); Antimatter Dimensions nace en web.</li>
-    <li><b>2017</b>Spaceplan (versión Devolver, 3 may) y Universal Paperclips (9 oct).</li>
-    <li><b>2018-2019</b>Primeras versiones de Melvor Idle; Cookie Clicker beta Android; A Dark Room en Switch.</li>
-    <li><b>2020-2022</b>Melvor Idle en Steam EA (2020) y 1.0 con Jagex (2021); Cookie Clicker en Steam (2021); Antimatter Dimensions en Steam con Reality Update (2022).</li>
+    <li><b>2015</b>AdVenture Capitalist (30 mar) y Clicker Heroes (13 may) llegan a Steam: arranca la primera hornada de idle games en la plataforma.</li>
+    <li><b>2018-2020</b>Idle Champions (web 2018, Steam 25 mar 2020); NGU Idle (1 oct 2019); Leaf Blower Revolution (4 dic 2020).</li>
+    <li><b>2021</b>Año clave: Cookie Clicker (1 sep), Cell to Singularity (3 nov), Melvor Idle 1.0 (18 nov) y Bitburner (10 dic).</li>
+    <li><b>2022</b>Antimatter Dimensions llega a Steam con la Reality Update (17 dic).</li>
+    <li><b>2024</b>Rusty's Retirement (26 abr) y Nodebuster (13 ago): el idle se vuelve masivo otra vez.</li>
+    <li><b>2025</b>Bongo Cat (5 mar), Revolution Idle (1 may) e IdleOn en Steam (6 nov).</li>
   </ul>
 </article>
 
@@ -1302,16 +1300,16 @@ function update(dt) {                  // ingreso pasivo (idle)
     <table>
       <thead><tr><th>Patrón</th><th>Cómo funciona</th><th>Ejemplos verificados</th><th>Por qué engancha</th></tr></thead>
       <tbody>
-        <tr><td><strong>Coste geométrico</strong></td><td><code>coste(n) = base · r^n</code>; el ROI crece y fuerza a cambiar de generador</td><td>Cookie Clicker ×1.15 [1][2]; Clicker Heroes ×1.07 por nivel de héroe [9]; Universal Paperclips AutoClippers <code>1.1^A + 5</code> [15][16]</td><td>Progresión visible pero no infinita sin nuevas opciones</td></tr>
-        <tr><td><strong>Producción en cascada</strong></td><td>Un generador alimenta al siguiente; el crecimiento es compuesto</td><td>Antimatter Dimensions: 8 dimensiones en cascada [18][19]</td><td>El número «se dispara» y abre la siguiente capa</td></tr>
-        <tr><td><strong>Prestigio</strong></td><td>Reinicio voluntario que convierte el progreso en una moneda/mejora permanente</td><td>Ascensión (Heavenly Chips/niveles, +1% CpS) [1][2]; Hero Souls +10% DPS [8]; Angel Investors +2% [11]; Soul Eggs +10% [13]; Karma/Paragon [6]</td><td>Convierte «reiniciar» en una decisión estratégica y baja el muro</td></tr>
-        <tr><td><strong>Prestigio multicapa</strong></td><td>Varios resets encadenados con su propia moneda</td><td>Clicker Heroes: Ascensión → Transcendencia [8][10]; Antimatter Dimensions: Infinity → Eternity → Reality [18][20]</td><td>Da «otro juego» cuando el anterior ya está dominado</td></tr>
-        <tr><td><strong>Automatización y offline</strong></td><td>El sistema produce sin clic; el juego simula el tiempo ausente con tope</td><td>Gerentes de AdCap [11]; héroes de Clicker Heroes [8]; Melvor Idle 24 h [21][22]</td><td>Convierte el juego en una decisión programada, no en un trabajo</td></tr>
-        <tr><td><strong>Recompensa variable</strong></td><td>Recompensas impredecibles y galletas/eventos temporales</td><td>Galletas doradas de Cookie Clicker [2]; jefes primigenios al 25% [8]; contratos de Egg, Inc. [13]</td><td>Sorpresa y picos de dopamina; rompe la monotonía</td></tr>
+        <tr><td><strong>Coste geométrico</strong></td><td><code>coste(n) = base · r^n</code>; el ROI crece y fuerza a cambiar de generador</td><td>Cookie Clicker ×1.15 [1][2]; Clicker Heroes ×1.07 por nivel de héroe [9]; mejoras de Leaf Blower Revolution con coste creciente</td><td>Progresión visible pero no infinita sin nuevas opciones</td></tr>
+        <tr><td><strong>Producción en cascada</strong></td><td>Un generador alimenta al siguiente; el crecimiento es compuesto</td><td>Cell to Singularity: nodos del árbol que multiplican la producción; IdleOn: cuenta global con varios personajes</td><td>El número «se dispara» y abre la siguiente capa</td></tr>
+        <tr><td><strong>Prestigio</strong></td><td>Reinicio voluntario que convierte el progreso en una moneda/mejora permanente</td><td>Ascensión de Cookie Clicker (Heavenly Chips +1% CpS) [1][2]; Hero Souls +10% DPS de Clicker Heroes [8]; Angel Investors +2% de AdCap [11]; Rebirth de NGU Idle</td><td>Convierte «reiniciar» en una decisión estratégica y baja el muro</td></tr>
+        <tr><td><strong>Prestigio multicapa</strong></td><td>Varios resets encadenados con su propia moneda</td><td>Clicker Heroes: Ascensión → Transcendencia [8][10]; NGU Idle: Rebirth → Evil; Antimatter Dimensions: Infinity → Eternity → Reality [18][20]</td><td>Da «otro juego» cuando el anterior ya está dominado</td></tr>
+        <tr><td><strong>Automatización y offline</strong></td><td>El sistema produce sin clic; el juego simula el tiempo ausente con tope</td><td>Gerentes de AdCap [11]; héroes de Clicker Heroes [8]; Leaf Blower Revolution offline; Rusty's Retirement en tiempo real</td><td>Convierte el juego en una decisión programada, no en un trabajo</td></tr>
+        <tr><td><strong>Recompensa variable</strong></td><td>Recompensas impredecibles y galletas/eventos temporales</td><td>Galletas doradas de Cookie Clicker [2]; jefes primigenios al 25% de Clicker Heroes [8]; cofres y eventos de Idle Champions</td><td>Sorpresa y picos de dopamina; rompe la monotonía</td></tr>
         <tr><td><strong>Decisiones espaciadas</strong></td><td>Al principio cada segundo; después cada minutos u horas</td><td>Modelo de juego idle móvil/social [24]</td><td>Encaja en ratos muertos; el «regreso» se siente recompensado</td></tr>
-        <tr><td><strong>Números enormes</strong></td><td>Escalas de 10³⁰⁸ o más; el juego explora los límites del número</td><td>Antimatter Dimensions: Big Crunch en ~1,79×10³⁰⁸ [18][19]; Universal Paperclips: 3×10⁵⁵ clips [15]</td><td>«Sujetas el crecimiento exponencial con las manos» (Lantz) [15][16]</td></tr>
-        <tr><td><strong>Tema y narrativa</strong></td><td>Una capa de ficción justifica los números y revela capas</td><td>Universal Paperclips (IA maximizadora) [15][17]; A Dark Room y Candy Box! [4][5]</td><td>La sorpresa y el humor sostienen lo que la mecánica ya no da</td></tr>
-        <tr><td><strong>Eventos y capas sociales</strong></td><td>Eventos limitados, contratos, logros, comparación</td><td>Eventos de AdCap [11]; contratos semanales de Egg, Inc. [13][14]</td><td>Razones externas para volver; en exceso caen en FOMO</td></tr>
+        <tr><td><strong>Números enormes</strong></td><td>Escalas de 10³⁰⁸ o más; el juego explora los límites del número</td><td>Antimatter Dimensions: Big Crunch en ~1,79×10³⁰⁸ [18][19]; NGU Idle: stats que crecen sin parar</td><td>«Sujetas el crecimiento exponencial con las manos»</td></tr>
+        <tr><td><strong>Tema y narrativa</strong></td><td>Una capa de ficción justifica los números y revela capas</td><td>Cell to Singularity (evolución y ciencia); NGU Idle (humor absurdo); IdleOn (MMO idle)</td><td>La sorpresa y el humor sostienen lo que la mecánica ya no da</td></tr>
+        <tr><td><strong>Eventos y capas sociales</strong></td><td>Eventos limitados, contratos, logros, comparación</td><td>Eventos de AdCap [11]; campañas y eventos de Idle Champions; MMO global de IdleOn</td><td>Razones externas para volver; en exceso caen en FOMO</td></tr>
       </tbody>
     </table>
   </div>
@@ -1325,7 +1323,7 @@ function update(dt) {                  // ingreso pasivo (idle)
         <li><strong>Sin fracaso:</strong> casi nunca hay «game over»; la progresión es acumulativa y el logro da estructura.</li>
         <li><strong>Automatización:</strong> el juego pasa de pedir clics a pedir decisiones puntuales; se integra en el móvil y en el escritorio.</li>
         <li><strong>Prestigio:</strong> el reinicio es una decisión estratégica y una promesa de «la próxima vez seré más rápido».</li>
-        <li><strong>Capas de ficción:</strong> Universal Paperclips, A Dark Room y Candy Box! demuestran que un tema fuerte puede convertir un contador en una experiencia memorable.</li>
+        <li><strong>Capas de ficción:</strong> Cell to Singularity, Bongo Cat, Rusty's Retirement e IdleOn demuestran que un tema fuerte puede convertir un contador en una experiencia memorable.</li>
         <li><strong>El lado oscuro:</strong> la crítica también los llama «hojas de cálculo glorificadas» y señala su diseño compulsivo; los patrones de retención (pity opaco, FOMO, rachas) pueden ser manipuladores. Diseña con transparencia [24].</li>
       </ol>
     </div>
@@ -1362,7 +1360,7 @@ const ip = (amMax, mult = 1) =&gt;
     <ul>
       <li><strong>Todos estos juegos comparten un núcleo de retroalimentación positiva</strong> con frenos: el coste creciente frena el growth; el prestigio reinicia el stock; los eventos rompen la meseta.</li>
       <li><strong>La curva de números no es «infinita» por accidente:</strong> los motores usan dobles (límite ~1,8×10³⁰⁸) y los juegos lo convierten en un hito (Big Crunch) o en un final (3×10⁵⁵ clips). Más allá de ese límite hacen falta big integers/notación.</li>
-      <li><strong>Las cifras de wikis comunitarias</strong> (Egg, Inc., Universal Paperclips, Clicker Heroes) pueden variar con parches; se citan como documentación de la comunidad y no como especificación oficial.</li>
+      <li><strong>Las cifras de wikis comunitarias</strong> (Clicker Heroes, Cookie Clicker, AdVenture Capitalist) pueden variar con parches; se citan como documentación de la comunidad y no como especificación oficial.</li>
       <li><strong>Copiar el patrón, no los números:</strong> el ×1.15 funciona en un juego de horas; en un juego de 15 minutos con 3 generadores, el ×1.15 puede ser demasiado lento. Ajusta con el <a href="#inc-demo">mini juego</a>.</li>
     </ul>
   </div>
@@ -1380,9 +1378,9 @@ const ip = (amMax, mult = 1) =&gt;
       <ol>
         <li><strong>El tema y el verbo:</strong> ¿qué haces? ¿clic, esperar, gestionar? La fantasía («repostero de papel», «capitalista», «IA que fabrica clips») justifica los números y da personalidad.</li>
         <li><strong>La moneda y las compras:</strong> una moneda principal, 2-3 generadores iniciales con coste geométrico, y al menos una decisión de «qué compro ahora». Regla: la primera compra debe estar al alcance en <strong>30-60 s</strong>.</li>
-        <li><strong>La automatización:</strong> ¿cuándo deja de hacer falta clicar? Los gerentes/héroes/upgrades pasivos son la recompensa que libera al jugador. Decide también el <strong>tiempo offline</strong> (tope y resumen al volver; Melvor Idle usa 24 h).</li>
+        <li><strong>La automatización:</strong> ¿cuándo deja de hacer falta clicar? Los gerentes/héroes/upgrades pasivos son la recompensa que libera al jugador. Decide también el <strong>tiempo offline</strong> (tope y resumen al volver; Leaf Blower Revolution y Melvor Idle lo tienen).</li>
         <li><strong>El prestigio:</strong> define umbral, ganancia (<code>sqrt</code>, <code>cbrt</code>, logarítmica) y multiplicador por token (+10% por Hero Soul/Soul Egg es un estándar de facto). Haz que la decisión de reiniciar sea <em>visible</em> (proyección de ganancia) y <em>reversible en la cabeza</em>: «con estos chips, la próxima run llega al doble de rápido».</li>
-        <li><strong>El final o las capas:</strong> decide si el juego tiene final (Universal Paperclips, A Dark Room) o capas infinitas (AD). Un final memorable vale más que una capa 10 mal pulida.</li>
+        <li><strong>El final o las capas:</strong> decide si el juego tiene final (Nodebuster) o capas infinitas (NGU Idle, Antimatter Dimensions). Un final memorable vale más que una capa 10 mal pulida.</li>
         <li><strong>El ritmo de feedback:</strong> cada compra y cada hito deben verse y oírse; los hitos («primera fábrica», «primer millón») dan estructura. Evita que el jugador solo mire una barra.</li>
       </ol>
       <h4>Primera hora: objetivos de ritmo (heurística, no una regla)</h4>
@@ -1499,23 +1497,14 @@ function load() {
 
 <article class="recipe inc" id="inc-fuentes">
   <div class="recipe-head">
-    <div class="recipe-title-row"><span class="tag inc">Fuentes</span><h3>Fuentes del Top 10 y de las fórmulas</h3></div>
-    <p class="recipe-lead">Investigación cerrada el 25 de diciembre de 2026. Cifras de tiendas = foto fija de esa fecha. Las fórmulas de wikis comunitarias pueden variar según versión.</p>
+    <div class="recipe-title-row"><span class="tag inc">Fuentes</span><h3>Fuentes del Top 10 Steam y de las fórmulas</h3></div>
+    <p class="recipe-lead">Investigación cerrada el 25 de diciembre de 2026. Reseñas, owners y CCU = foto fija de SteamSpy/SteamDB/Steam en esa fecha. Las fórmulas de wikis comunitarias pueden variar según versión.</p>
   </div>
   <div class="card" style="font-size:12.5px;color:var(--muted)">
-    <p>[1] Wikipedia · <a href="https://en.wikipedia.org/wiki/Cookie_Clicker">Cookie Clicker</a> · [2] <a href="https://en.wikipedia.org/wiki/Incremental_game">Incremental game</a> · [3] <a href="https://en.wikipedia.org/wiki/Candy_Box!">Candy Box!</a> · [4] <a href="https://en.wikipedia.org/wiki/A_Dark_Room">A Dark Room</a> · [5] <a href="https://www.newyorker.com/tech/annals-of-technology/a-dark-room-the-best-selling-game-that-no-one-can-explain">The New Yorker · A Dark Room</a></p>
-    <p>[6] <a href="https://wiki.kittensgame.com/en/general-information/game-mechanics">Kittens Game Wiki · Game Mechanics</a> · [7] <a href="https://en.wikipedia.org/wiki/Universal_Paperclips">Universal Paperclips (Wikipedia)</a> · [8] <a href="https://en.wikipedia.org/wiki/Clicker_Heroes">Clicker Heroes (Wikipedia)</a> · [9] <a href="https://clickerheroes.fandom.com/wiki/Formulas">Clicker Heroes Wiki · Formulas</a> · [10] <a href="https://clickerheroes.fandom.com/wiki/Ancient_Souls">Clicker Heroes Wiki · Ancient Souls</a></p>
-    <p>[11] <a href="https://en.wikipedia.org/wiki/AdVenture_Capitalist">AdVenture Capitalist (Wikipedia)</a> · [12] <a href="https://www.pocketgamer.com/adventure-capitalist/adventure-capitalist-interview-hyper-hippo-discuss-how-its-least-favourite-idea/">Pocket Gamer · AdVenture Capitalist interview</a> · [13] <a href="https://en.wikipedia.org/wiki/Egg,_Inc.">Egg, Inc. (Wikipedia)</a> · [14] <a href="https://www.pocketgamer.biz/egg-inc-idle-games-gold-standard/">PocketGamer.biz · Egg, Inc. gold standard</a> · [15] <a href="https://en.wikipedia.org/wiki/Universal_Paperclips">Universal Paperclips (Wikipedia)</a></p>
-    <p>[16] <a href="https://universalpaperclips.fandom.com/wiki/AutoClippers">Universal Paperclips Wiki · AutoClippers</a> · [17] <a href="https://www.wired.com/story/the-way-the-world-ends-not-with-a-bang-but-a-paperclip/">Wired · Universal Paperclips</a> · [18] <a href="https://en.wikipedia.org/wiki/Antimatter_Dimensions">Antimatter Dimensions (Wikipedia)</a> · [19] <a href="https://antimatterdimensions.wiki.gg/wiki/Infinity">AD Wiki · Infinity</a> · [20] <a href="https://antimatterdimensions.wiki.gg/wiki/Eternity">AD Wiki · Eternity</a></p>
-    <p>[21] <a href="https://www.jagex.com/news/melvor-idle-version-1-0-launches-on-pc-and-mobile">Jagex · Melvor Idle 1.0</a> · [22] <a href="https://wiki.melvoridle.com/w/Offline_Progression">Melvor Idle Wiki · Offline Progression</a> · [23] <a href="https://store.steampowered.com/app/1267910/Melvor_Idle/">Steam · Melvor Idle</a> · [24] <a href="https://en.wikipedia.org/wiki/Incremental_game">Wikipedia · Incremental game</a> (contexto y crítica)</p>
-    <p>[25] <a href="https://cookieclicker.fandom.com/wiki/Ascension">Cookie Clicker Wiki · Ascension</a> · [26] <a href="https://candybox.fandom.com/wiki/The_lollipop_farm">Candy Box Wiki · The lollipop farm</a> · [27] <a href="https://adarkroom.fandom.com/wiki/Buildings_(Browser)">A Dark Room Wiki · Buildings</a> · [28] <a href="https://egg-inc.fandom.com/wiki/Earnings_Bonus/Soul_Eggs">Egg, Inc. Wiki · Soul Eggs</a> · [29] <a href="https://adventure-capitalist.fandom.com/wiki/Angel_Investors">AdVenture Capitalist Wiki · Angel Investors</a></p>
-    <p>[30] <a href="https://wiki.kittensgame.com/en/general-information/resources/paragon">Kittens Game Wiki · Paragon</a> · [31] <a href="https://antimatterdimensions.wiki.gg/wiki/Antimatter_Dimensions">Antimatter Dimensions Wiki · Antimatter Dimensions</a> · [32] <a href="https://clickerheroes.fandom.com/wiki/Hero_Souls">Clicker Heroes Wiki · Hero Souls</a> · [33] <a href="https://universalpaperclips.fandom.com/wiki/Wire">Universal Paperclips Wiki · Wire</a> · [34] <a href="https://universalpaperclips.fandom.com/wiki/Public_Demand">Universal Paperclips Wiki · Public Demand</a></p>
-    <p>[35] <a href="https://www.newyorker.com/culture/culture-desk/the-unexpected-philosophical-depths-of-the-clicker-game-universal-paperclips">The New Yorker · The Unexpected Philosophical Depths of Universal Paperclips</a> · Fuentes de Egg, Inc. adicional: <a href="https://play.google.com/store/apps/details?id=com.auxbrain.egginc&hl=en_US">Google Play · Egg, Inc.</a> · <a href="https://egg-inc.fandom.com/wiki/Prestige">Egg, Inc. Wiki · Prestige</a> · <a href="https://egg-inc.fandom.com/wiki/Earnings_Bonus/Soul_Eggs">Soul Eggs (fórmulas comunitarias)</a></p>
-  </div>
-  <div class="callout info">
-    <span class="ct">Lenguajes y motores: fuentes</span>
-    <p><strong>JavaScript/HTML:</strong> <a href="https://cookieclicker.wiki.gg/wiki/JavaScript_files">Cookie Clicker Wiki · JavaScript files</a>; <a href="https://github.com/candybox2/candybox">candybox2/candybox</a>; <a href="https://github.com/doublespeakgames/adarkroom">doublespeakgames/adarkroom</a> (GitHub: JavaScript); <a href="https://bitbucket.org/bloodrizer/kitten-game">bloodrizer/kitten-game</a>; <a href="https://github.com/expectbugs/G2CC/blob/master/games/paperclips/SOURCE.md">Universal Paperclips · SOURCE.md</a>; <a href="https://github.com/IvarK/AntimatterDimensionsSourceCode">AntimatterDimensionsSourceCode</a> y <a href="https://www.incrementaldb.com/community/interview/31">entrevista a Hevipelle</a> (Vue.js); <a href="https://github.com/MelvorIdle/melvoridle.github.io">MelvorIdle/melvoridle.github.io</a> y <a href="https://www.reddit.com/r/MelvorIdle/comments/vfyxxk/how_is_melvor_idle_game_made/">explicación del wrapper</a>.</p>
-    <p><strong>ActionScript/Unity:</strong> <a href="https://blog.playsaurus.com/2022/06/03/porting-clicker-heroes-from-flash-to-unity">Playsaurus · Porting Clicker Heroes from Flash to Unity</a> (ActionScript 3 → Unity/C#); <a href="https://www.indiedb.com/games/adventure-capitalist">IndieDB · AdVenture Capitalist</a> (motor Unity). <strong>Egg, Inc.:</strong> el estudio no publica código ni ficha de motor; Unity/C# es el consenso técnico, marcado como no confirmado.</p>
+    <p><strong>Steam · fichas oficiales y capturas:</strong> <a href="https://store.steampowered.com/app/3419430">Bongo Cat</a> · <a href="https://store.steampowered.com/app/1454400">Cookie Clicker</a> · <a href="https://store.steampowered.com/app/363970">Clicker Heroes</a> · <a href="https://store.steampowered.com/app/346900">AdVenture Capitalist</a> · <a href="https://store.steampowered.com/app/1476970">IdleOn</a> · <a href="https://store.steampowered.com/app/977400">Cell to Singularity</a> · <a href="https://store.steampowered.com/app/1468260">Leaf Blower Revolution</a> · <a href="https://store.steampowered.com/app/627690">Idle Champions</a> · <a href="https://store.steampowered.com/app/1147690">NGU IDLE</a> · <a href="https://store.steampowered.com/app/2666510">Rusty's Retirement</a>.</p>
+    <p><strong>Métricas de éxito (dic. 2026):</strong> <a href="https://steamspy.com/tag/Incremental">SteamSpy · tag Incremental</a> (reseñas, owners, CCU) y <a href="https://steamdb.info/charts?tagid=560542">SteamDB · charts Incremental</a>; <a href="https://store.steampowered.com/app/3419430/Bongo_Cat">Steam · Bongo Cat</a> y <a href="https://steambase.io/games/bongo-cat/reviews">Steambase · Bongo Cat reviews</a> (113.077 reseñas, oct. 2026); <a href="https://app.sensortower.com/vgi/game/cookie-clicker">Sensor Tower VGI · Cookie Clicker</a>; <a href="https://app.sensortower.com/vgi/game/rusty-s-retirement">Sensor Tower VGI · Rusty's Retirement</a> (862k unidades, 4,1 M $); <a href="https://store.steampowered.com/app/3107330/Nodebuster">Steam · Nodebuster</a>; <a href="https://store.steampowered.com/app/1812820/Bitburner">Steam · Bitburner</a>; <a href="https://store.steampowered.com/app/2763740/Revolution_Idle">Steam · Revolution Idle</a>.</p>
+    <p><strong>Lenguajes y motores:</strong> <a href="https://gameranks.gg/games/bongo-cat">Game Ranks · Bongo Cat (Unity 6)</a>; <a href="https://cookieclicker.wiki.gg/wiki/JavaScript_files">Cookie Clicker Wiki · JavaScript files</a>; <a href="https://blog.playsaurus.com/2022/06/03/porting-clicker-heroes-from-flash-to-unity">Playsaurus · Porting Clicker Heroes from Flash to Unity</a>; <a href="https://www.indiedb.com/games/adventure-capitalist">IndieDB · AdVenture Capitalist (Unity)</a>; <a href="https://gameranks.gg/games/idleon">Game Ranks · IdleOn (HTML5)</a>; <a href="https://gameranks.gg/games/cell-to-singularity">Game Ranks · Cell to Singularity (Unity)</a>; <a href="https://gamescrobbler.com/games/leaf-blower-revolution-idle-game">GameScrobbler · Leaf Blower Revolution (GameMaker)</a>; <a href="https://gameranks.gg/games/idle-champions-of-the-forgotten-realms">Game Ranks · Idle Champions (Unity 2022)</a>; <a href="https://www.mobygames.com/game/137947/ngu-idle">MobyGames · NGU Idle (Unity)</a>; <a href="https://en.wikipedia.org/wiki/Rusty%27s_Retirement">Wikipedia · Rusty's Retirement (Unity)</a>.</p>
+    <p><strong>Fórmulas citadas:</strong> [1] <a href="https://cookieclicker.fandom.com/wiki/Ascension">Cookie Clicker Wiki · Ascension</a> · [2] <a href="https://en.wikipedia.org/wiki/Incremental_game">Wikipedia · Incremental game</a> · [8] <a href="https://en.wikipedia.org/wiki/Clicker_Heroes">Wikipedia · Clicker Heroes</a> · [9] <a href="https://clickerheroes.fandom.com/wiki/Formulas">Clicker Heroes Wiki · Formulas</a> · [10] <a href="https://clickerheroes.fandom.com/wiki/Ancient_Souls">Clicker Heroes Wiki · Ancient Souls</a> · [11] <a href="https://en.wikipedia.org/wiki/AdVenture_Capitalist">Wikipedia · AdVenture Capitalist</a> · [12] <a href="https://www.pocketgamer.com/adventure-capitalist/adventure-capitalist-interview-hyper-hippo-discuss-how-its-least-favourite-idea/">Pocket Gamer · Hyper Hippo</a> · [18] <a href="https://en.wikipedia.org/wiki/Antimatter_Dimensions">Wikipedia · Antimatter Dimensions</a> · [19] <a href="https://antimatterdimensions.wiki.gg/wiki/Infinity">AD Wiki · Infinity</a> · [20] <a href="https://antimatterdimensions.wiki.gg/wiki/Eternity">AD Wiki · Eternity</a> · [24] <a href="https://en.wikipedia.org/wiki/Incremental_game">Wikipedia · Incremental game (contexto)</a> · [25] <a href="https://cookieclicker.fandom.com/wiki/Ascension">Ascensión</a> · [29] <a href="https://adventure-capitalist.fandom.com/wiki/Angel_Investors">AdVenture Capitalist Wiki · Angel Investors</a> · [32] <a href="https://clickerheroes.fandom.com/wiki/Hero_Souls">Clicker Heroes Wiki · Hero Souls</a>.</p>
   </div>
 </article>
 
