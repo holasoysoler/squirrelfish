@@ -761,6 +761,17 @@ p code, li code, .card code { font-size: 12.5px; background: var(--panel-2); bor
 .rank-card p:last-child { margin-bottom: 0; }
 .rank-card .loop-line { font-size: 12.8px; color: var(--fg); background: var(--panel-2); border: 1px solid var(--border-soft); border-radius: 9px; padding: 8px 10px; margin: 6px 0; }
 .rank-card .loop-line b { color: var(--inc); font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase; display: block; margin-bottom: 3px; }
+.rank-card .game-shot { margin: 0 0 10px; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: #0a0d18; }
+.rank-card .game-shot img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; object-position: center; }
+.rank-card .game-shot figcaption { font-size: 11px; line-height: 1.45; color: var(--muted); padding: 6px 9px; border-top: 1px solid var(--border-soft); }
+.rank-card .game-shot figcaption a { color: var(--muted); }
+.rank-card .tech-line { font-size: 12.5px; color: var(--muted); margin: 0 0 8px; }
+.rank-card .tech-line b { color: var(--fg); }
+.rank-card .loop-title { font-size: 11px; font-family: var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--inc); margin: 8px 0 4px; }
+.rank-card .loop-steps { margin: 0 0 9px; padding-left: 19px; font-size: 12.8px; color: var(--fg); }
+.rank-card .loop-steps li { margin: 0 0 4px; }
+.rank-card .loop-steps b { color: var(--inc); }
+.rank-card .rank-body { min-width: 0; }
 
 .timeline { list-style: none; padding: 0; margin: 14px 0; border-left: 2px solid var(--border); }
 .timeline li { position: relative; padding: 0 0 12px 16px; font-size: 13.3px; color: var(--muted); }
@@ -890,7 +901,7 @@ p code, li code, .card code { font-size: 12.5px; background: var(--panel-2); bor
   <div class="hero-actions">
     <a class="btn primary" href="luz.html">Empezar por Iluminación →</a>
     <a class="btn" href="movimiento.html#mov-lab">Jugar al lab de plataformas</a>
-    <a class="btn" href="incrementales.html#inc-demo">Probar el incremental</a>
+    <a class="btn" href="incrementales.html#inc-top10">Incrementales: Top 10 con capturas</a>
     <a class="btn" href="pico8.html">Manual de PICO-8</a>
     <a class="btn" href="godot.html">Tutoriales de Godot</a>
   </div>
@@ -982,10 +993,10 @@ p code, li code, .card code { font-size: 12.5px; background: var(--panel-2); bor
       <span class="links"><span>MDA →</span><span>Riesgo-recompensa →</span><span>RNG y pity →</span><span>Combos →</span><span>Catálogo →</span></span>
     </a>
     <a class="game-card" href="incrementales.html" style="text-decoration:none;color:inherit">
-      <div class="meta" style="color:var(--inc)">GÉNERO · TOP 10 + MINI JUEGO</div>
+      <div class="meta" style="color:var(--inc)">GÉNERO · TOP 10 CON CAPTURAS + MINI JUEGO</div>
       <h3>Incrementales</h3>
-      <p>Qué son, por qué enganchan y los 10 más famosos de la historia con su game loop explicado. Incluye un mini incremental jugable con costes geométricos, automatización y prestigio.</p>
-      <span class="links"><span>Mini juego →</span><span>Top 10 →</span><span>Patrones →</span><span>Diseño →</span></span>
+      <p>Los 10 incrementales más exitosos e influyentes con captura, lenguaje/motor, mecánicas y game loop explicado paso a paso. Incluye un mini incremental jugable con costes geométricos, automatización y prestigio.</p>
+      <span class="links"><span>Top 10 con capturas →</span><span>Mini juego →</span><span>Patrones →</span><span>Diseño →</span></span>
     </a>
   </div>
 

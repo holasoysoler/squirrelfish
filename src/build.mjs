@@ -93,8 +93,8 @@ const PAGES = [
     ],
   },
   {
-    id: 'incrementales', file: 'incrementales.html', label: 'Incrementales', title: 'Incrementales: Top 10 · Guía de Game Dev',
-    desc: 'Los 10 juegos incrementales/idle más famosos y su game loop explicado: Cookie Clicker, Candy Box!, A Dark Room, Kittens Game, Clicker Heroes, AdVenture Capitalist, Egg Inc., Universal Paperclips, Antimatter Dimensions y Melvor Idle. Demo jugable incluida.',
+    id: 'incrementales', file: 'incrementales.html', label: 'Incrementales', title: 'Incrementales: Top 10 con capturas y loops · Guía de Game Dev',
+    desc: 'Los 10 juegos incrementales/idle más exitosos e influyentes con captura, lenguaje/motor, mecánicas y game loop explicado: Cookie Clicker, Candy Box!, A Dark Room, Kittens Game, Clicker Heroes, AdVenture Capitalist, Egg Inc., Universal Paperclips, Antimatter Dimensions y Melvor Idle. Demo jugable incluida.',
     content: 'incrementales', js: ['engine', 'demos-inc'],
     anchors: [
       A('incrementales', 'Qué es un incremental'),
