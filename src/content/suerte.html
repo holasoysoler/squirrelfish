@@ -1,0 +1,306 @@
+<section class="page-hero" id="suerte" style="--page-accent: var(--inc)">
+  <div class="crumb"><a href="index.html">Guía</a> / Juegos · azar y riesgo</div>
+  <h1>Juegos de suerte y <em>risk-taking</em></h1>
+  <p class="lead">Cinco juegos de Steam donde la decisión central es arriesgar: una ruleta rusa de copas, sobres de cartas, rascas, cerditos con facturas y una tragaperras infernal. En cada ficha: <strong>captura de Steam</strong>, <strong>lenguaje/motor</strong>, <strong>game loop en cinco pasos</strong>, <strong>mecánicas de azar y valor esperado</strong> y sus cifras de éxito. Incluye un <a href="#suerte-lab">lab jugable de push-your-luck</a> y las fórmulas para diseñar riesgo sin manipular.</p>
+  <div class="steps-pill">
+    <span><b>5</b> juegos de Steam</span><span><b>azar</b> con capturas</span><span><b>EV</b> y varianza</span><span><b>loops</b> paso a paso</span><span><b>fuentes</b> verificadas</span>
+  </div>
+</section>
+
+<div class="callout warn">
+  <span class="ct">Qué tienen en común</span>
+  <p>No son «juegos de casinos» sin más: son <strong>juegos de decisión bajo incertidumbre</strong>. El azar reparte las probabilidades, pero el jugador decide <strong>cuándo arriesgar, cuándo asegurar y qué información comprar</strong>. Cada ficha separa las tres cosas: qué es azar puro, qué puedes controlar y qué se pierde al fallar.</p>
+</div>
+
+<!-- ===================================================== suerte-lab -->
+<article class="recipe inc" id="suerte-lab">
+  <div class="recipe-head">
+    <div class="recipe-title-row"><span class="tag inc">Lab</span><span class="tag demo">▶ jugable</span><h3>Push your luck: cuándo empujar y cuándo cobrar</h3></div>
+    <p class="recipe-lead">Tienes un bote en la mano. Cada <strong>empuje</strong> suma una ganancia y aumenta la probabilidad de quemarlo todo; <strong>cobrar</strong> lo guarda para siempre. El marcador compara el valor esperado de empujar con lo que ya puedes asegurar. Es el núcleo de CloverPit, Drunken Goddess Reflux y de cualquier rasca o ruleta.</p>
+  </div>
+  <div class="recipe-body">
+    <div class="demo" data-demo="mec-push">
+      <div class="screen">
+        <canvas></canvas>
+      </div>
+      <div class="demo-hint">Clic / <kbd>Z</kbd>/<kbd>Space</kbd> empuja · <kbd>X</kbd>/<kbd>C</kbd> cobra · <kbd>R</kbd> reinicia. Sube el <strong>riesgo base</strong> o el <strong>crecimiento</strong> y observa cuándo el EV deja de compensar. El laboratorio es el mismo de <a href="mecanicas.html#mec-push">Mecánicas · push your luck</a>.</div>
+      <div class="demo-bar">
+        <label>Riesgo base <input type="range" data-param="base" min="0.05" max="0.4" step="0.01" value="0.15"></label>
+        <label>Crecimiento del riesgo <input type="range" data-param="grow" min="0" max="0.12" step="0.005" value="0.06"></label>
+        <label>Ganancia por empuje <input type="range" data-param="reward" min="0.5" max="3" step="0.5" value="1"></label>
+        <button type="button" class="btn" data-param="push">Empujar</button>
+        <button type="button" class="btn" data-param="cash">Cobrar</button>
+        <button type="button" class="btn" data-param="reset">Reiniciar</button>
+      </div>
+    </div>
+  </div>
+  <div class="why">
+    <h4>Por qué se hace así</h4>
+    <ul>
+      <li><strong>El riesgo crece con cada empuje:</strong> la tentación de un empuje más es creciente; si el riesgo fuera constante, el EV siempre sería el mismo y no habría tensión.</li>
+      <li><strong>Cobrar tiene valor:</strong> el jugador no juega contra la máquina, juega contra su propia avaricia. El «banco» guardado hace visible lo que puede perder.</li>
+      <li><strong>El EV se muestra, no se esconde:</strong> un juego de azar honesto deja estimar coste, recompensa y riesgo; la decisión es tuya, no un volado a ciegas.</li>
+    </ul>
+  </div>
+</article>
+
+<!-- ===================================================== suerte-top5 -->
+<article class="recipe inc" id="suerte-top5">
+  <div class="recipe-head">
+    <div class="recipe-title-row"><span class="tag inc">Top 5</span><h3>Cinco juegos de Steam para estudiar azar y riesgo</h3></div>
+    <p class="recipe-lead">Los cinco juegos elegidos para estudiar azar y riesgo. Datos de Steam: recomendaciones totales (API de Steam, dic. 2026), porcentaje positivo de la página de Steam y CCU de SteamSpy. Cada ficha lleva captura oficial de Steam, lenguaje/motor con fuente, loop en cinco pasos, mecánicas y éxito. Las cifras de guías comunitarias se marcan como tales.</p>
+  </div>
+
+  <div class="rank-list">
+    <!-- 01 · Drunken Goddess Reflux -->
+    <div class="rank-card" id="suerte-drunken">
+      <div class="rank-num">01</div>
+      <div class="rank-body">
+        <h3>Drunken Goddess Reflux</h3>
+        <div class="rank-meta"><span>8 dic 2026</span><span>Alliance Arts / WHO YOU</span><span>3,59 € · Unreal Engine 5</span></div>
+        <figure class="game-shot">
+          <img src="assets/suerte/drunken-goddess.webp" alt="Drunken Goddess Reflux: la demonio Femme, vasos de chupito y una mano señalando una copa" loading="lazy" width="960" height="540">
+          <figcaption>Drunken Goddess Reflux (Steam, 2026). Captura: <a href="https://store.steampowered.com/app/4150720/Drunken_Goddess_Reflux/">tienda de Steam</a>.</figcaption>
+        </figure>
+        <p class="tech-line"><b>Hecho con:</b> <strong>Unreal Engine 5 (C++/Blueprints)</strong> — engine listado en <a href="https://www.indiedb.com/games/drunken-goddess-reflux">IndieDB</a>; desarrollo de Alliance Arts / WHO YOU.</p>
+        <div class="loop-title">Game loop explicado</div>
+        <ol class="loop-steps">
+          <li><b>Acción:</b> se sirven tres copas con ABV oculto; eliges una para ti y Femme bebe otra (o elige la suya).</li>
+          <li><b>Feedback:</b> el marcador de intoxicación de ambos sube y el juego avisa de quién está cerca de su límite.</li>
+          <li><b>Recompensa:</b> si solo Femme llega a su límite y vomita, ganas el asalto; si solo vomitas tú, pierdes una vela (vida). Si ambos vomitan, se reinicia el asalto.</li>
+          <li><b>Inversión:</b> juegas cartas de <em>Deception</em> (Check, Double-Fist, Cool Off, House Special…) que revelan copas, cambian reglas o protegen tu margen; cuanto más bebes, más reglas se rompen.</li>
+          <li><b>Escalada:</b> 4 capítulos con 3 victorias cada uno, límites de intoxicación que crecen y <strong>11 finales</strong>; un <em>Overkill</em> (superar el límite por 10 o más) da monedas extra y abre eventos.</li>
+        </ol>
+        <p><strong>Mecánicas de azar:</strong> ruleta rusa con información oculta. El ABV de cada copa es una variable aleatoria; las cartas son la herramienta para <em>reducir la varianza</em> (revelar una copa) o <em>aumentar el retorno</em> (forzar a Femme a beber). La decisión de riesgo aparece cada turno: ¿bebo la copa desconocida o gasto una carta para inspeccionarla? Las cifras concretas de ABV (de agua a licores muy fuertes) varían por run y nivel.</p>
+        <p><strong>Por qué funciona:</strong> convierte la ruleta rusa en un juego de faroleo y gestión de recursos: no hay un «botón de suerte», hay una elección entre información y presión. El tema (demonio, copas, reglas que se degradan) justifica que la incertidumbre crezca contigo.</p>
+        <p><strong>Éxito e impacto:</strong> <strong>57.270 recomendaciones totales</strong> en Steam (API de Steam, dic. 2026) y <strong>16.021 reseñas en inglés con 96% positivas</strong> (página de Steam). Lanzado el 8 dic 2026 con 11 finales y el modo extra «99 Showdowns in Hell»; un éxito inmediato para un juego de 3,59 €.</p>
+      </div>
+    </div>
+
+    <!-- 02 · Booster Pack Heroes -->
+    <div class="rank-card" id="suerte-booster">
+      <div class="rank-num">02</div>
+      <div class="rank-body">
+        <h3>Booster Pack Heroes</h3>
+        <div class="rank-meta"><span>10 nov 2026</span><span>zup / Funday Games</span><span>6,78 € · Unity</span></div>
+        <figure class="game-shot">
+          <img src="assets/suerte/booster-pack-heroes.webp" alt="Booster Pack Heroes: héroes y hechizos combatiendo oleadas junto a una torre" loading="lazy" width="960" height="540">
+          <figcaption>Booster Pack Heroes (Steam, 2026). Captura: <a href="https://store.steampowered.com/app/4618570/Booster_Pack_Heroes/">tienda de Steam</a>.</figcaption>
+        </figure>
+        <p class="tech-line"><b>Hecho con:</b> <strong>Unity (C#)</strong> — build web HTML5/Unity en <a href="https://funday-games.itch.io/booster-pack-heroes">itch.io</a> (Unity WebGL) y cliente de Steam; desarrollo de zup / Funday Games.</p>
+        <div class="loop-title">Game loop explicado</div>
+        <ol class="loop-steps">
+          <li><b>Acción:</b> con las monedas de la batalla compras sobres en la tienda; los arrastras y los abres cuando quieras con un clic.</li>
+          <li><b>Feedback:</b> del sobre salen héroes y hechizos que se colocan alrededor de la torre y empiezan a atacar solos.</li>
+          <li><b>Recompensa:</b> sobrevives oleadas de monstruos y ganas <strong>Mastery</strong> y monedas; derrotar al jefe del capítulo abre el siguiente.</li>
+          <li><b>Inversión:</b> gastas Mastery en mejorar héroes y hechizos, desbloquear habilidades y comprar sobres de mejor pool; las misiones suben tus ingresos diarios de monedas.</li>
+          <li><b>Escalada:</b> nuevos capítulos, sobres, héroes, hechizos y retos; cada run fallida deja Mastery para la siguiente, así que la colección crece aunque pierdas.</li>
+        </ol>
+        <p><strong>Mecánicas de azar:</strong> <em>gacha</em> de sobres con pools de rareza (cada sobre puede traer desde un héroe común hasta una <em>foil</em> poderosa) combinado con tower defense y auto-battler. El jugador no controla qué carta sale, pero sí <strong>cuánto invierte en sobres</strong>, qué composición lleva y cuándo abre cada sobre durante la oleada. La economía tiene dos monedas: monedas de run (sobres) y Mastery permanente (mejoras).</p>
+        <p><strong>Por qué funciona:</strong> la apertura de sobres es un pico de dopamina breve, pero el juego lo ata a una decisión táctica: un sobre abierto a tiempo puede salvar la torre. El fracaso no es pérdida total porque siempre queda Mastery.</p>
+        <p><strong>Éxito e impacto:</strong> <strong>5.127 recomendaciones totales</strong> en Steam (API de Steam), <strong>2.832 reseñas en inglés con 95% positivas</strong> (recientes: 93% de 1.610); SteamSpy registra <strong>4.371 positivas / 268 negativas</strong>, 100-200k owners, ~946 jugadores simultáneos y ~486 min de media por jugador (dic. 2026).</p>
+      </div>
+    </div>
+
+    <!-- 03 · Scritchy Scratchy -->
+    <div class="rank-card" id="suerte-scritchy">
+      <div class="rank-num">03</div>
+      <div class="rank-body">
+        <h3>Scritchy Scratchy</h3>
+        <div class="rank-meta"><span>18 mar 2026</span><span>Lunch Money Games / Funday Games</span><span>3,59 € · Unity</span></div>
+        <figure class="game-shot">
+          <img src="assets/suerte/scritchy-scratchy.webp" alt="Scritchy Scratchy: rasca con jackpot, monedas y panel de mejoras de Scratch Bot" loading="lazy" width="960" height="540">
+          <figcaption>Scritchy Scratchy (Steam, 2026). Captura: <a href="https://store.steampowered.com/app/3948120/Scritchy_Scratchy/">tienda de Steam</a>.</figcaption>
+        </figure>
+        <p class="tech-line"><b>Hecho con:</b> <strong>Unity (C#)</strong> — engine Unity en <a href="https://gameranks.gg/games/scritchy-scratchy">Game Ranks</a>; el cliente web de itch.io es un build Unity HTML5.</p>
+        <div class="loop-title">Game loop explicado</div>
+        <ol class="loop-steps">
+          <li><b>Acción:</b> empiezas con el trabajo del día (fregar platos) para juntar el dinero inicial y compra tu primer rasca: <em>Two Win</em>, 10 $.</li>
+          <li><b>Feedback:</b> mueves el ratón para rascar la superficie y revelar los símbolos; el sonido y el brillo avisan del resultado.</li>
+          <li><b>Recompensa:</b> si se cumple la regla del billete (p. ej. dos símbolos iguales) cobras; los premios pueden ser pequeños o un jackpot enorme.</li>
+          <li><b>Inversión:</b> reinviertes en billetes más caros (Mini Scratch 100 $, Apple Tree 1.000 $, Quick Cash 10.000 $…) y en mejoras: más probabilidad/pago, rascar más rápido, más superficie y variantes con reglas propias.</li>
+          <li><b>Escalada:</b> desbloqueas <strong>Scratch Bot</strong> para rascar en automático, y al llenar la barra de progreso puedes hacer <strong>Prestige</strong>: reinicias la run a cambio de <em>Jack Points</em> para mejoras permanentes y retos.</li>
+        </ol>
+        <p><strong>Mecánicas de azar:</strong> cada billete es una lotería con una distribución de premios y reglas distintas: símbolos que deben coincidir, valores positivos y negativos, jackpots o revelaciones encadenadas. La habilidad está en la <em>gestión del bankroll</em>: cuánto arriesgas en billetes caros, cuándo compras mejoras de probabilidad y cuándo activas el bot para automatizar. El juego enseña que un billete puede «tener una trampa» (downside): no todos los billetes baratos son rentables.</p>
+        <p><strong>Por qué funciona:</strong> el gesto de rascar es físico y satisfactorio, y el juego escala ese gesto de «rascar a mano» a «jackpot engine» con el Scratch Bot. El prestigio convierte una racha de mala suerte en progreso permanente.</p>
+        <p><strong>Éxito e impacto:</strong> <strong>22.417 recomendaciones totales</strong> en Steam (API de Steam), <strong>11.514 reseñas en inglés con 95% positivas</strong> (recientes: 96% de 2.642); SteamSpy marca ~<strong>1.681 jugadores simultáneos</strong> y ~978 min de media por jugador (dic. 2026).</p>
+      </div>
+    </div>
+
+    <!-- 04 · Bills Must Be Paid -->
+    <div class="rank-card" id="suerte-bills">
+      <div class="rank-num">04</div>
+      <div class="rank-body">
+        <h3>Bills Must Be Paid</h3>
+        <div class="rank-meta"><span>29 jul 2026</span><span>Rike Games</span><span>4,89 € · Unity</span></div>
+        <figure class="game-shot">
+          <img src="assets/suerte/bills-must-be-paid.webp" alt="Bills Must Be Paid: martillo rompiendo cerditos y monedas saltando por la mesa" loading="lazy" width="960" height="540">
+          <figcaption>Bills Must Be Paid (Steam, 2026). Captura: <a href="https://store.steampowered.com/app/4421010/Bills_Must_Be_Paid/">tienda de Steam</a>.</figcaption>
+        </figure>
+        <p class="tech-line"><b>Hecho con:</b> <strong>Unity (C#)</strong> — engine Unity en <a href="https://gameranks.gg/games/bills-must-be-paid">Game Ranks</a>; desarrollo de Rike Games.</p>
+        <div class="loop-title">Game loop explicado</div>
+        <ol class="loop-steps">
+          <li><b>Acción:</b> golpeas cerditos con el martillo para sacar monedas; cada golpe consume <strong>stamina</strong>.</li>
+          <li><b>Feedback:</b> las monedas saltan, los cerditos huyen o se resisten y la barra de aguante baja hasta que la mano se cansa y la run termina.</li>
+          <li><b>Recompensa:</b> el dinero de los cerditos; algunos sueltan botín aleatorio (desde poco hasta «dinero negro»).</li>
+          <li><b>Inversión:</b> gastas en un árbol de habilidades con varias ramas para romper más fuerte y aguantar más; las facturas aparecen mientras juegas.</li>
+          <li><b>Escalada:</b> si pagas una factura antes de que venza, desbloqueas ventajas y ganas <strong>puntos de legado</strong>; si no, quiebras. Tras la bancarrota reinicias con los puntos de legado y compras anillos/brazaletes que mejoran tu mano para siempre.</li>
+        </ol>
+        <p><strong>Mecánicas de azar:</strong> el azar está en el <strong>loot aleatorio de cada cerdito</strong> y en qué cerdito aparece (algunos corren, otros son perezosos). El jugador controla el ritmo: cada martillazo gasta stamina, así que debe decidir cuánto exprimir la run antes de que se acabe. Las facturas imponen plazos (según guías: 4 runs la mayoría, 8 la renta; intereses del 5% al 25%) y convierten la economía en una carrera contra el calendario.</p>
+        <p><strong>Por qué funciona:</strong> es un incremental <em>activo</em>: el tiempo de sesión está limitado por la stamina, así que no puedes farmear infinitamente; la decisión es cuándo parar de romper cerditos y pagar la factura. La bancarrota no es un game over, es un prestigio que conserva los puntos de legado.</p>
+        <p><strong>Éxito e impacto:</strong> <strong>16.287 recomendaciones totales</strong> en Steam (API de Steam), <strong>7.931 reseñas en inglés con 96% positivas</strong> (recientes: 96% de 1.574); SteamSpy marca ~<strong>565 jugadores simultáneos</strong> y ~365 min de media por jugador (dic. 2026).</p>
+      </div>
+    </div>
+
+    <!-- 05 · CloverPit -->
+    <div class="rank-card" id="suerte-cloverpit">
+      <div class="rank-num">05</div>
+      <div class="rank-body">
+        <h3>CloverPit</h3>
+        <div class="rank-meta"><span>26 sep 2025</span><span>Panik Arcade / Future Friends Games</span><span>5,99 € · Unity</span></div>
+        <figure class="game-shot">
+          <img src="assets/suerte/cloverpit.webp" alt="CloverPit: tragaperras en una celda con 1.552 monedas y 27 spins restantes" loading="lazy" width="960" height="540">
+          <figcaption>CloverPit (Steam, 2025). Captura: <a href="https://store.steampowered.com/app/3314790/CloverPit/">tienda de Steam</a>.</figcaption>
+        </figure>
+        <p class="tech-line"><b>Hecho con:</b> <strong>Unity (C#)</strong> — engine Unity en <a href="https://www.pcgamingwiki.com/wiki/CloverPit">PCGamingWiki</a> y <a href="https://www.mobygames.com/game/248447/cloverpit">MobyGames</a>; desarrollo de Panik Arcade.</p>
+        <div class="loop-title">Game loop explicado</div>
+        <ol class="loop-steps">
+          <li><b>Acción:</b> tiras de la palanca de la tragaperras de la celda; cada tirada cuesta más cuanto más la usas y tienes un número limitado de tiradas por ronda.</li>
+          <li><b>Feedback:</b> los rodillos giran, aparecen combinaciones y monedas; la interfaz muestra deuda, depósitos, interés y rondas restantes.</li>
+          <li><b>Recompensa:</b> monedas de la tirada; depositas parte en el ATM para pagar la deuda del plazo.</li>
+          <li><b>Inversión:</b> compras <strong>charms</strong> y objetos que manipulan la máquina, activan combos y mejoran la siguiente tirada; reinviertes el resto en el siguiente giro.</li>
+          <li><b>Escalada:</b> cada plazo son 3 rondas y la deuda sube (las guías citan 75 monedas en el primer plazo y 200 en el segundo). Si no pagas, se abre la trampilla y mueres; si pagas, sigues un día más y desbloqueas modificadores, <em>seeded runs</em>, <em>Endless Mode</em> y meta-progresión.</li>
+        </ol>
+        <p><strong>Mecánicas de azar:</strong> es un <strong>push-your-luck con presupuesto</strong>: la tragaperras tiene probabilidades y pagos por símbolo, y cada giro cuesta una cantidad creciente que sale de tu propio dinero. No basta con tirar: los charms convierten símbolos concretos en combos y el ATM cobra interés si no pagas a tiempo. El jugador decide cuánto reservar para el próximo giro y cuánto depositar en la deuda; el fallo es el vacío.</p>
+        <p><strong>Por qué funciona:</strong> el juego hace visible la tensión del riesgo: cuanto más apuestas para llegar a la deuda, más caro te sale seguir jugando. La estética de celda y la trampilla convierten cada plazo en una cuenta atrás que se puede perder por poco.</p>
+        <p><strong>Éxito e impacto:</strong> <strong>25.851 recomendaciones totales</strong> en Steam (API de Steam), <strong>13.218 reseñas en inglés con 90% positivas</strong> (recientes: 85% de 370); SteamSpy marca ~<strong>808 jugadores simultáneos</strong> y ~553 min de media por jugador (dic. 2026).</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="callout info">
+    <span class="ct">Menciones de diseño</span>
+    <p>Los cinco comparten una idea: <strong>el azar crea la duda, la mecánica da la agencia</strong>. Drunken oculta el ABV y te da cartas para inspeccionar; Booster convierte el sobre en una decisión de cuándo abrirlo; Scritchy te deja elegir el billete y automatizar; Bills limita la stamina y te obliga a pagar a tiempo; CloverPit te cobra más por seguir jugando. Si diseñas un juego de azar sin una decisión real, solo tienes una máquina tragamonedas.</p>
+  </div>
+</article>
+
+<!-- ===================================================== suerte-matematica -->
+<article class="recipe inc" id="suerte-matematica">
+  <div class="recipe-head">
+    <div class="recipe-title-row"><span class="tag inc">Matemática</span><h3>Probabilidad, valor esperado y riesgo de ruina</h3></div>
+    <p class="recipe-lead">Cuatro fórmulas que separan un juego de azar justo de un casino. Sirven para tunear la economía de los cinco juegos y para auditarlos.</p>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Concepto</th><th>Fórmula</th><th>Qué tunear</th><th>Ejemplo en los juegos</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Valor esperado (EV)</strong></td><td><code>EV = Σ p_i · v_i</code></td><td>Que cada decisión tenga un CV definido y que el jugador pueda calcularlo con la info visible.</td><td>Escoger una copa en Drunken: <code>p(ABV alta)</code> frente al daño que te hace.</td></tr>
+        <tr><td><strong>EV de apostar</strong></td><td><code>EV = p·G − (1−p)·P</code></td><td>Si el premio G es pequeño frente a la pérdida P, la apuesta debe tener p alta; si no, es trampa.</td><td>Un sobre de Booster: monedas gastadas frente a la probabilidad de una carta que salve la torre.</td></tr>
+        <tr><td><strong>Probabilidad acumulada</strong></td><td><code>P(al menos 1 éxito en n) = 1 − (1−p)^n</code></td><td>El pity o la garantía: con p=1% hacen falta ~69 intentos para 50% y ~299 para 95%.</td><td>La barra de Jack Points de Scritchy o los sobres sin foil de Booster.</td></tr>
+        <tr><td><strong>Riesgo de ruina</strong></td><td>Con bankroll B y apuesta a: <code>P(perder todo) ≈ ((1−p)/p)^(B/a)</code> si p ≤ 0,5</td><td>Si el jugador puede quedarse sin bankroll, el juego debe ofrecer un ingreso base o un reset que conserve algo.</td><td>CloverPit: si gastas todo el dinero en palanca y no llegas a la deuda, la trampilla te espera.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="recipe-body text">
+    <div class="prose">
+      <h4>Las cinco decisiones de diseño</h4>
+      <ol>
+        <li><strong>Haz visible la probabilidad o el rango de resultado.</strong> El jugador puede aceptar perder, pero no ser engañado. En Drunken, las copas son idénticas: la incertidumbre es el juego; en Scritchy las probabilidades y pagos por billete son parte de la información.</li>
+        <li><strong>Distingue azar de skill.</strong> Un buen juego de azar siempre tiene una palanca de skill: información (Check), timing (abrir un sobre en la oleada), gestión de bankroll (cuánto depositar en el ATM) o selección (qué billete comprar).</li>
+        <li><strong>Separa la varianza del retorno.</strong> Dos juegos pueden tener el mismo EV y sentirse opuestos: un pago raro y gigante (jackpot) da varianza alta y decisiones distintas que pagos frecuentes y pequeños. Enséñalo con el lab de push-your-luck.</li>
+        <li><strong>El fallo debe ser proporcional.</strong> Perder una run entera en un solo clic aleatorio es frustrante; que el fallo cueste la run pero conserve progreso permanente (Mastery, Jack Points, puntos de legado) convierte el azar en una lección.</li>
+        <li><strong>Pity, garantías y transparencia.</strong> Si un jugador lleva 50 sobres sin un héroe raro, un contador de garantía es más ético y más divertido que un azar sin memoria; si existe, muéstralo.</li>
+      </ol>
+      <h4>Del azar al juego: qué aporta cada uno</h4>
+      <div class="table-wrap">
+        <table class="mini-table">
+          <thead><tr><th>Juego</th><th>Tipo de suerte</th><th>Control del jugador</th><th>Fallo</th></tr></thead>
+          <tbody>
+            <tr><td>Drunken Goddess Reflux</td><td>Información oculta + ruleta rusa</td><td>Elegir copa, gastar cartas, leer a Femme</td><td>Vomitar: pierdes una vela; si ambos, se repite</td></tr>
+            <tr><td>Booster Pack Heroes</td><td>Gacha de sobres</td><td>Cuándo comprar/abrir, composición, mejoras</td><td>La torre cae; conservas Mastery</td></tr>
+            <tr><td>Scritchy Scratchy</td><td>Lotería de billetes</td><td>Qué billete, cuánto arriesgar, prestigio y bot</td><td>Billete perdedor; la run continúa</td></tr>
+            <tr><td>Bills Must Be Paid</td><td>Loot aleatorio + plazos</td><td>Ritmo de martillazos, pagos, árbol de skills</td><td>Bancarrota; conservas puntos de legado</td></tr>
+            <tr><td>CloverPit</td><td>Tragaperras + push your luck</td><td>Spins, compra de charms, depósito en ATM</td><td>No pagar la deuda: cae la trampilla</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="why">
+    <h4>Por qué se hace así</h4>
+    <ul>
+      <li><strong>El Cerebro recuerda las pérdidas más que las ganancias:</strong> un fallo injusto arruina la confianza en el sistema. Por eso los juegos con azar fuerte deben mostrar reglas, probabilidades y consecuencias antes de la apuesta.</li>
+      <li><strong>La varianza es emoción:</strong> si todos los resultados fueran iguales no habría historia que contar. Un jackpot o un Overkill es memorable porque es raro.</li>
+      <li><strong>La agencia es el límite ético:</strong> cuando el jugador puede influir en el resultado (información, timing, gestión), el azar se convierte en un juego de decisiones; cuando no, es una máquina de tragamonedas.</li>
+    </ul>
+  </div>
+</article>
+
+<!-- ===================================================== suerte-diseno -->
+<article class="recipe inc" id="suerte-diseno">
+  <div class="recipe-head">
+    <div class="recipe-title-row"><span class="tag inc">Diseño</span><h3>Checklist para diseñar un juego de azar honesto</h3></div>
+    <p class="recipe-lead">Lo que puedes copiar de estos cinco juegos sin copiar sus números.</p>
+  </div>
+  <div class="recipe-body text">
+    <div class="prose">
+      <ul>
+        <li><strong>Define la apuesta:</strong> qué pierdes si falla (vela, run, deuda, monedas) y qué ganas si aciertas. Si la pérdida no duele, no hay decisión; si duele demasiado, el jugador deja de jugar.</li>
+        <li><strong>Da información antes de decidir:</strong> probabilidades, rangos, símbolos, cooldowns. La incertidumbre debe ser sobre el resultado, no sobre las reglas.</li>
+        <li><strong>Ofrece una salida:</strong> cobrar, asegurar, pagar la factura, depositar en el ATM, comprar una garantía. Todo juego de riesgo necesita un botón de «no arriesgar».</li>
+        <li><strong>Convierte el fallo en progreso:</strong> Mastery, Jack Points, puntos de legado, monedas de tutorial. La muerte debe enseñar algo.</li>
+        <li><strong>Separa suerte de habilidad en la UI:</strong> muestra qué parte fue azar y qué parte fue tu decisión; es la diferencia entre aprender y culpar a la máquina.</li>
+        <li><strong>Prueba con un simulador Monte Carlo:</strong> 1.000.000 de runs te dicen el EV real, el 1% peor y el mejor; tus jugadores lo descubrirán en la primera semana.</li>
+        <li><strong>No vendas solo azar:</strong> si el juego no tiene una decisión interesante más allá de pulsar un botón, el jugador se irá cuando el número deje de subir.</li>
+      </ul>
+    </div>
+    <div class="code-panel" data-lang="js" data-file="montecarlo.js">
+<pre><code>// Monte Carlo: estima EV, varianza y riesgo de ruina de una apuesta
+function simulate({ bankroll = 100, stake = 10, p = 0.45, gain = 1.5, runs = 100000 }) {
+  let ruined = 0, finalSum = 0, finalSumSq = 0;
+  for (let r = 0; r &lt; runs; r++) {
+    let b = bankroll;
+    while (b &gt;= stake) {
+      b -= stake;
+      if (Math.random() &lt; p) b += stake * (1 + gain);  // recupera stake + beneficio
+      if (b &lt;= 0) { ruined++; break; }
+    }
+    finalSum += b; finalSumSq += b * b;
+  }
+  const mean = finalSum / runs;
+  const variance = finalSumSq / runs - mean * mean;
+  return { mean, sd: Math.sqrt(variance), ruinPct: (ruined / runs) * 100 };
+}
+
+// Si ruinPct es alta, el jugador necesita ingresos base o un tope de apuesta.
+// Si EV por apuesta es negativo y no hay skill, estás diseñando un casino.
+const ev = (p, gain, stake) =&gt; p * stake * gain - (1 - p) * stake;
+console.log('EV por apuesta:', ev(0.45, 1.5, 10), simulate({ bankroll: 100, stake: 10 }));</code></pre>
+    </div>
+  </div>
+  <div class="why">
+    <h4>Por qué se hace así</h4>
+    <ul>
+      <li><strong>Los números que ves no son los que siente el jugador:</strong> una pérdida del 45% puede parecer «mala suerte»; el riesgo de ruina es la métrica que de verdad decide si la sesión es divertida o frustrante.</li>
+      <li><strong>El simulador no cuesta código:</strong> con 10 líneas tienes el EV real de tu economía y puedes detectar exploits antes de publicar.</li>
+    </ul>
+  </div>
+</article>
+
+<!-- ===================================================== suerte-fuentes -->
+<article class="recipe inc" id="suerte-fuentes">
+  <div class="recipe-head">
+    <div class="recipe-title-row"><span class="tag inc">Fuentes</span><h3>Fuentes de los 5 juegos y de las mecánicas</h3></div>
+    <p class="recipe-lead">Investigación cerrada el 25 de diciembre de 2026. Cifras de Steam = foto fija de esa fecha. Las guías comunitarias se citan como tales y pueden variar con parches.</p>
+  </div>
+  <div class="card" style="font-size:12.5px;color:var(--muted)">
+    <p><strong>Steam · fichas oficiales y capturas:</strong> <a href="https://store.steampowered.com/app/4150720/Drunken_Goddess_Reflux/">Drunken Goddess Reflux</a> · <a href="https://store.steampowered.com/app/4618570/Booster_Pack_Heroes/">Booster Pack Heroes</a> · <a href="https://store.steampowered.com/app/3948120/Scritchy_Scratchy/">Scritchy Scratchy</a> · <a href="https://store.steampowered.com/app/4421010/Bills_Must_Be_Paid/">Bills Must Be Paid</a> · <a href="https://store.steampowered.com/app/3314790/CloverPit/">CloverPit</a>.</p>
+    <p><strong>Métricas (dic. 2026):</strong> API de Steam (<code>recommendations.total</code>) para recomendaciones totales; página de Steam para el porcentaje de reseñas en inglés; <a href="https://steamspy.com/tag/Incremental">SteamSpy</a> / <a href="https://steamspy.com/api.php?request=appdetails">appdetails</a> para owners, positivas/negativas, CCU y minutos medios. Los porcentajes de Steam son de las reseñas en inglés mostradas por la página; las recomendaciones totales incluyen todos los idiomas.</p>
+    <p><strong>Lenguajes y motores:</strong> <a href="https://www.indiedb.com/games/drunken-goddess-reflux">IndieDB · Drunken Goddess Reflux (Unreal Engine 5)</a>; <a href="https://funday-games.itch.io/booster-pack-heroes">itch.io · Booster Pack Heroes (HTML5/Unity WebGL)</a>; <a href="https://gameranks.gg/games/scritchy-scratchy">Game Ranks · Scritchy Scratchy (Unity)</a>; <a href="https://gameranks.gg/games/bills-must-be-paid">Game Ranks · Bills Must Be Paid (Unity)</a>; <a href="https://www.pcgamingwiki.com/wiki/CloverPit">PCGamingWiki · CloverPit (Unity)</a> y <a href="https://www.mobygames.com/game/248447/cloverpit">MobyGames · CloverPit (Unity)</a>.</p>
+    <p><strong>Guías y mecánicas:</strong> <a href="https://game8.co/articles/reviews/drunken-goddess-reflux-review">Game8 · Drunken Goddess Reflux Review</a>; <a href="https://alliance-arts.co.jp/en/products/drunken-goddess-reflux">Alliance Arts · Drunken Goddess Reflux</a>; <a href="https://boosterpackheroeswiki.vercel.app/guides/beginner-guide">Booster Pack Heroes · Beginner Guide</a>; <a href="https://www.fundaygames.dk/bph">Funday Games · Booster Pack Heroes</a>; <a href="https://scritchyscratchy.cc/how-to-play-scritchy-scratchy">Scritchy Scratchy · How to play</a>; <a href="https://www.neonlightsmedia.com/blog/scritchy-scratchy-prestige-jackpot-points-guide">Scritchy Scratchy · Prestige &amp; Jack Points</a>; <a href="https://rikegames.com/bills-must-be-paid">Rike Games · Bills Must Be Paid</a>; <a href="https://justgameguides.com/game/bills-must-be-paid">JustGameGuides · Bills Must Be Paid</a> (4/8 runs, interés 5-25%); <a href="https://cloverpit.wiki.gg/wiki/ATM">CloverPit Wiki · ATM</a> y <a href="https://www.gametruth.com/guides/cloverpit-beginner-guide-debt-slot-machine-tips">GameTruth · CloverPit Beginner's Guide</a> (75 → 200 monedas).</p>
+  </div>
+  <div class="callout info">
+    <span class="ct">Nota de precisión</span>
+    <p>Las cifras de probabilidad, deuda inicial o intereses que provienen de guías (CloverPit, Bills, Scritchy) están marcadas como «según guías» en el texto y pueden cambiar con parches. No hay odds oficiales publicadas de los sobres de Booster Pack Heroes ni del ABV de Drunken Goddess Reflux; el análisis de azar se centra en las decisiones y en las reglas verificables de Steam.</p>
+  </div>
+</article>

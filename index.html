@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Guía interactiva de game dev: fundamentos de iluminación, física, movimiento, gameplay loops, mecánicas, incrementales, PICO-8, Godot 4 y zine de MBoffin. Con demos jugables, código y validación contra los manuales.">
+<meta name="description" content="Guía interactiva de game dev: fundamentos de iluminación, física, movimiento, gameplay loops, mecánicas, incrementales, juegos de suerte y riesgo, PICO-8, Godot 4 y zine de MBoffin. Con demos jugables, código y validación contra los manuales.">
 <meta name="color-scheme" content="dark light">
 <title>Manual de Campo · Guía de Game Dev</title>
 <style>/* ============================================================
@@ -866,6 +866,7 @@ p code, li code, .card code { font-size: 12.5px; background: var(--panel-2); bor
     <a href="loops.html" data-has-demo="1">Gameplay loops <span class="play">▶</span></a>
     <a href="mecanicas.html" data-has-demo="1">Mecánicas <span class="play">▶</span></a>
     <a href="incrementales.html" data-has-demo="1">Incrementales · Top 10 <span class="play">▶</span></a>
+    <a href="suerte.html" data-has-demo="1">Suerte y riesgo · 5 juegos <span class="play">▶</span></a>
   </div>
   <div class="nav-group">
     <div class="nav-label"><span class="dot pico"></span>Manuales y zine</div>
@@ -881,27 +882,28 @@ p code, li code, .card code { font-size: 12.5px; background: var(--panel-2); bor
   </div>
 </nav>
     <div class="sidebar-foot">
-      <strong style="color:var(--muted)">13 páginas · 100% offline.</strong> Cada página es autocontenida, sin dependencias externas.
+      <strong style="color:var(--muted)">14 páginas · 100% offline.</strong> Cada página es autocontenida, sin dependencias externas.
       Los cartuchos <code>.p8</code> se descargan desde PICO-8/Zine y se abren con <code>LOAD</code>. Las demos de técnicas y de Godot son simulaciones en canvas del comportamiento descrito.
     </div>
   </aside>
   <div class="scrim" id="scrim"></div>
   <main id="main">
 <section class="hero" id="inicio">
-  <div class="hero-eyebrow">Guía de game dev · edición 2 · 13 páginas</div>
+  <div class="hero-eyebrow">Guía de game dev · edición 2 · 14 páginas</div>
   <h1>Aprende a hacer juegos <span class="grad">sin pelear con el motor</span></h1>
   <p class="hero-sub">Una guía de campo expandible: <strong>fundamentos</strong> de iluminación, física, movimiento, gameplay loops, mecánicas e incrementales, más los <strong>manuales destilados</strong> de PICO-8, Godot 4 y el zine de MBoffin. Cada técnica trae demo jugable, código y el porqué de cada decisión. El contenido de los manuales está <a href="validacion.html">validado por un agente independiente</a> contra las fuentes originales.</p>
   <div class="hero-stats">
-    <div class="stat-chip"><b>13</b> páginas autocontenidas</div>
-    <div class="stat-chip"><b>75</b> recetas</div>
-    <div class="stat-chip"><b>33</b> demos interactivas</div>
-    <div class="stat-chip"><b>59</b> paneles de código</div>
+    <div class="stat-chip"><b>14</b> páginas autocontenidas</div>
+    <div class="stat-chip"><b>80</b> recetas</div>
+    <div class="stat-chip"><b>34</b> demos interactivas</div>
+    <div class="stat-chip"><b>60</b> paneles de código</div>
     <div class="stat-chip"><b>12</b> carts .p8</div>
   </div>
   <div class="hero-actions">
     <a class="btn primary" href="luz.html">Empezar por Iluminación →</a>
     <a class="btn" href="movimiento.html#mov-lab">Jugar al lab de plataformas</a>
     <a class="btn" href="incrementales.html#inc-top10">Incrementales: Top 10 de Steam</a>
+    <a class="btn" href="suerte.html">Suerte y riesgo: 5 juegos</a>
     <a class="btn" href="pico8.html">Manual de PICO-8</a>
     <a class="btn" href="godot.html">Tutoriales de Godot</a>
   </div>
@@ -998,6 +1000,12 @@ p code, li code, .card code { font-size: 12.5px; background: var(--panel-2); bor
       <p>Los 10 incrementales más exitosos de Steam (Bongo Cat, Cookie Clicker, Clicker Heroes, AdVenture Capitalist, IdleOn, Cell to Singularity, Leaf Blower Revolution, Idle Champions, NGU Idle y Rusty's Retirement) con captura, lenguaje/motor, mecánicas y game loop paso a paso.</p>
       <span class="links"><span>Top 10 de Steam →</span><span>Mini juego →</span><span>Patrones →</span><span>Diseño →</span></span>
     </a>
+    <a class="game-card" href="suerte.html" style="text-decoration:none;color:inherit">
+      <div class="meta" style="color:var(--inc)">GÉNERO · AZAR Y RIESGO · 5 JUEGOS</div>
+      <h3>Suerte y riesgo</h3>
+      <p>Cinco juegos de Steam donde decides cuánto arriesgar: Drunken Goddess Reflux, Booster Pack Heroes, Scritchy Scratchy, Bills Must Be Paid y CloverPit. Captura, motor, loop paso a paso, probabilidad/EV y lab de push-your-luck.</p>
+      <span class="links"><span>Los 5 juegos →</span><span>Lab push-your-luck →</span><span>EV y ruina →</span><span>Diseño →</span></span>
+    </a>
   </div>
 
   <div class="subhead">Manuales destilados</div>
@@ -1046,7 +1054,7 @@ p code, li code, .card code { font-size: 12.5px; background: var(--panel-2); bor
 
   <div class="callout tip">
     <span class="ct">Tres rutas según lo que quieras hoy</span>
-    <p><strong>Game feel:</strong> <a href="movimiento.html">Movimiento</a> → <a href="fisica.html">Física</a> → <a href="luz.html">Iluminación</a>. <strong>Diseñar algo que enganche:</strong> <a href="loops.html">Gameplay loops</a> → <a href="mecanicas.html">Mecánicas</a> → <a href="incrementales.html">Incrementales</a>. <strong>Ponerte a programar ya:</strong> <a href="pico8.html">PICO-8</a> → <a href="godot.html">Godot 4</a> → <a href="zine.html">Zine</a>.</p>
+    <p><strong>Game feel:</strong> <a href="movimiento.html">Movimiento</a> → <a href="fisica.html">Física</a> → <a href="luz.html">Iluminación</a>. <strong>Diseñar algo que enganche:</strong> <a href="loops.html">Gameplay loops</a> → <a href="mecanicas.html">Mecánicas</a> → <a href="incrementales.html">Incrementales</a> → <a href="suerte.html">Suerte y riesgo</a>. <strong>Ponerte a programar ya:</strong> <a href="pico8.html">PICO-8</a> → <a href="godot.html">Godot 4</a> → <a href="zine.html">Zine</a>.</p>
   </div>
 </section>
 

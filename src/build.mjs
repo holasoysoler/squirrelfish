@@ -15,7 +15,7 @@ const A = (id, label, play = false) => ({ id, label, play });
 const PAGES = [
   {
     id: 'inicio', file: 'index.html', label: 'Inicio', title: 'Manual de Campo · Guía de Game Dev',
-    desc: 'Guía interactiva de game dev: fundamentos de iluminación, física, movimiento, gameplay loops, mecánicas, incrementales, PICO-8, Godot 4 y zine de MBoffin. Con demos jugables, código y validación contra los manuales.',
+    desc: 'Guía interactiva de game dev: fundamentos de iluminación, física, movimiento, gameplay loops, mecánicas, incrementales, juegos de suerte y riesgo, PICO-8, Godot 4 y zine de MBoffin. Con demos jugables, código y validación contra los manuales.',
     content: 'home', js: [],
     anchors: [A('inicio', 'Portada'), A('como-usar', 'Cómo usar'), A('mapa', 'Mapa de la guía'), A('ruta', 'Ruta de skills')],
   },
@@ -107,6 +107,19 @@ const PAGES = [
     ],
   },
   {
+    id: 'suerte', file: 'suerte.html', label: 'Suerte y riesgo', title: 'Juegos de suerte y riesgo · Guía de Game Dev',
+    desc: 'Cinco juegos de azar y risk-taking de Steam con captura, lenguaje/motor, game loop, mecánicas de probabilidad y valor esperado: Drunken Goddess Reflux, Booster Pack Heroes, Scritchy Scratchy, Bills Must Be Paid y CloverPit.',
+    content: 'suerte', js: ['engine', 'demos-mecanicas'],
+    anchors: [
+      A('suerte', 'Azar y riesgo'),
+      A('suerte-lab', 'Lab push-your-luck', true),
+      A('suerte-top5', 'Los 5 juegos de Steam'),
+      A('suerte-matematica', 'Probabilidad, EV y ruina'),
+      A('suerte-diseno', 'Diseñar azar honesto'),
+      A('suerte-fuentes', 'Fuentes'),
+    ],
+  },
+  {
     id: 'pico8', file: 'pico8.html', label: 'PICO-8 · Manual oficial', title: 'PICO-8 · Manual oficial · Guía de Game Dev',
     desc: 'Resumen interactivo del manual oficial de PICO-8 v0.2.7: bucle, paleta, input, movimiento, salto, tiles, cámara, animación, disparos, luz con paleta/fillp, audio y gotchas.',
     content: 'pico8', js: ['engine', 'demos-pico'],
@@ -195,6 +208,7 @@ const NAV = [
       { label: 'Gameplay loops', href: 'loops.html', page: 'loops', play: true },
       { label: 'Mecánicas', href: 'mecanicas.html', page: 'mecanicas', play: true },
       { label: 'Incrementales · Top 10', href: 'incrementales.html', page: 'incrementales', play: true },
+      { label: 'Suerte y riesgo · 5 juegos', href: 'suerte.html', page: 'suerte', play: true },
     ],
   },
   {
